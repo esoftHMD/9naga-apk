@@ -30,18 +30,18 @@ jobs:
         run: |
           npx cap add android
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          mkdir -p android/app/src/main/res/drawable
+          cp www/badge.png android/app/src/main/res/drawable/ic_stat_9naga.png
           for dir in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
             cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher.png
             cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher_round.png
-            cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher_foreground.png
           done
           npx cap sync android
 
-      - name: Tambahkan Izin Foreground Service ke AndroidManifest
+      - name: Tambahkan Izin Notifikasi & Foreground Service
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>/g' $MANIFEST
-          sed -i 's/<\/application>/    <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false" \/>\n    <\/application>/g' $MANIFEST
 
       - name: Kompilasi File APK
         run: |
