@@ -1516,13 +1516,19 @@ async function mulaiLayananDetikNative() {
     }
 
     // Jalankan Foreground Service awal
+    try {
     await ForegroundService.startForegroundService({
-        id: 9915,
-        title: '9Naga — BarokaAllah',
-        body: 'Nyiapaghi petongan bâkto Istiwak...',
-        smallIcon: 'ic_launcher',
-        notificationChannelId: '9naga_realtime_channel'
-    });
+            id: 9915,
+            title: '9Naga — BarokaAllah',
+            body: 'Nyiapaghi petongan bâkto Istiwak...',
+            smallIcon: 'ic_stat_9naga',
+            notificationChannelId: '9naga_realtime_channel'
+        });
+    } catch (err) {
+        console.error("Gagal mulai layanan detik:", err);
+        return;
+    }
+
 
     // Perbarui isi notifikasi setiap 1 detik secara terus-menerus
     setInterval(async function() {
