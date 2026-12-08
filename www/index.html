@@ -1501,7 +1501,7 @@ window.addEventListener("appinstalled", function() {
 
 </script>
 
-    <script>
+<script>
 let intervalDetikNative = null;
 let layananNativeAktif = false;
 
@@ -1520,11 +1520,12 @@ async function mulaiLayananDetikNative() {
             }
 
             await LocalNotifications.createChannel({
-                id: '9naga_realtime_channel',
-                name: 'Jam Istiwak & Sholat Real-Time',
+                id: '9naga_realtime_v2',
+                name: 'Jam Istiwak Real-Time',
                 description: 'Menampilkan waktu Istiwak dan hitung mundur sholat per detik',
-                importance: 3,
-                visibility: 1
+                importance: 4,
+                visibility: 1,
+                vibration: false
             });
         }
 
@@ -1533,7 +1534,7 @@ async function mulaiLayananDetikNative() {
             title: '9Naga — BarokaAllah',
             body: 'Nyiapaghi petongan bâkto Istiwak...',
             smallIcon: 'ic_stat_9naga',
-            notificationChannelId: '9naga_realtime_channel'
+            notificationChannelId: '9naga_realtime_v2'
         });
 
         layananNativeAktif = true;
@@ -1579,7 +1580,7 @@ async function mulaiLayananDetikNative() {
                 title: `${teksSholat ? teksSholat + ' | ' : ''}Istiwak ${teksIstiwakDetik}`,
                 body: `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`,
                 smallIcon: 'ic_stat_9naga',
-                notificationChannelId: '9naga_realtime_channel'
+                notificationChannelId: '9naga_realtime_v2'
             });
         }, 1000);
 
@@ -1605,11 +1606,10 @@ async function hentikanLayananDetikNative() {
         btnNotif.classList.remove("text-warning");
         btnNotif.classList.add("text-white-50");
         btnNotif.title = "Notifikasi Obâna Bâkto (Mati)";
-        document.getElementById("status-notif-titik").className = "position-absolute top-0 end-0 translate-middle p-1 bg-secondary border border-dark rounded-circle";
+        document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-secondary border border-dark rounded-circle";
     }
 }
 
-// Hubungkan tombol lonceng di header agar bisa menyalakan/mematikan notifikasi detik APK
 const fungsiNotifWebAsli = aktifkanNotifWaktu;
 aktifkanNotifWaktu = async function() {
     if (window.Capacitor && window.Capacitor.isNativePlatform()) {
@@ -1627,6 +1627,7 @@ window.addEventListener('DOMContentLoaded', function() {
     setTimeout(mulaiLayananDetikNative, 2000);
 });
 </script>
+
 
 
 </body>
