@@ -29,6 +29,11 @@ jobs:
       - name: Buat Proyek Android Otomatis
         run: |
           npx cap add android
+          mkdir -p assets
+          cp www/logo.png assets/icon-only.png
+          cp www/logo.png assets/icon-foreground.png
+          cp www/logo.png assets/splash.png
+          npx capacitor-assets generate --android --iconBackgroundColor '#00595c' --splashBackgroundColor '#00595c'
           npx cap sync android
 
       - name: Tambahkan Izin Foreground Service ke AndroidManifest
