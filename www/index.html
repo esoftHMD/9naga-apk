@@ -1500,77 +1500,134 @@ window.addEventListener("appinstalled", function() {
 });
 
 </script>
-<script>
-// Jembatan Native Capacitor untuk Update Notifikasi Per Detik di Latar Belakang
+
+    <script>
+let intervalDetikNative = null;
+let layananNativeAktif = false;
+
 async function mulaiLayananDetikNative() {
-    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return false;
 
-    const { ForegroundService } = window.Capacitor.Plugins;
-    const { LocalNotifications } = window.Capacitor.Plugins;
+    const { ForegroundService, LocalNotifications } = window.Capacitor.Plugins;
+    if (!ForegroundService) return false;
 
-    if (!ForegroundService) return;
-
-    // Minta izin notifikasi Android 13+
-    if (LocalNotifications) {
-        await LocalNotifications.requestPermissions();
-    }
-
-    // Jalankan Foreground Service awal
     try {
-    await ForegroundService.startForegroundService({
+        if (LocalNotifications) {
+            const perm = await LocalNotifications.requestPermissions();
+            if (perm.display !== 'granted') {
+                alert("Izin notifikasi ditolak. Aktifkan izin notifikasi di Setelan Aplikasi 9Naga.");
+                return false;
+            }
+
+            await LocalNotifications.createChannel({
+                id: '9naga_realtime_channel',
+                name: 'Jam Istiwak & Sholat Real-Time',
+                description: 'Menampilkan waktu Istiwak dan hitung mundur sholat per detik',
+                importance: 3,
+                visibility: 1
+            });
+        }
+
+        await ForegroundService.startForegroundService({
             id: 9915,
             title: '9Naga — BarokaAllah',
             body: 'Nyiapaghi petongan bâkto Istiwak...',
             smallIcon: 'ic_stat_9naga',
             notificationChannelId: '9naga_realtime_channel'
         });
-    } catch (err) {
-        console.error("Gagal mulai layanan detik:", err);
-        return;
-    }
 
+        layananNativeAktif = true;
+        localStorage.setItem("9naga_notif_aktif", "1");
 
-    // Perbarui isi notifikasi setiap 1 detik secara terus-menerus
-    setInterval(async function() {
-        let now = new Date();
-        let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
-        let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
-        let hajat = document.getElementById("input-hajat")?.value || "umum";
-        let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
-        let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
-
-        // Hitung Jam Istiwak + Detik Real-time
-        let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
-        let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
-        let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
-        let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
-
-        // Hitung Mundur Sholat + Detik Real-time
-        let teksSholat = "";
-        if (jadwalSholatLive.length > 0) {
-            let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
-            let selisih = ((target.menit * 60) > totalDetikLokal)
-                ? ((target.menit * 60) - totalDetikLokal)
-                : ((86400 - totalDetikLokal) + (target.menit * 60));
-            teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
+        const btnNotif = document.getElementById("btn-notif-waktu");
+        if (btnNotif) {
+            btnNotif.classList.remove("text-white-50");
+            btnNotif.classList.add("text-warning");
+            btnNotif.title = "Notifikasi Obâna Bâkto (Aktif)";
+            document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
         }
 
-        let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
-        let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
+        if (intervalDetikNative) clearInterval(intervalDetikNative);
 
-        await ForegroundService.updateForegroundService({
-            id: 9915,
-            title: `${teksSholat} | Istiwak ${teksIstiwakDetik}`,
-            body: `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`,
-            smallIcon: 'ic_launcher'
-        });
-    }, 1000);
+        intervalDetikNative = setInterval(async function() {
+            let now = new Date();
+            let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
+            let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
+            let hajat = document.getElementById("input-hajat")?.value || "umum";
+            let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
+            let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+
+            let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+            let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
+            let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
+            let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
+
+            let teksSholat = "";
+            if (jadwalSholatLive.length > 0) {
+                let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
+                let selisih = ((target.menit * 60) > totalDetikLokal)
+                    ? ((target.menit * 60) - totalDetikLokal)
+                    : ((86400 - totalDetikLokal) + (target.menit * 60));
+                teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
+            }
+
+            let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
+            let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
+
+            await ForegroundService.updateForegroundService({
+                id: 9915,
+                title: `${teksSholat ? teksSholat + ' | ' : ''}Istiwak ${teksIstiwakDetik}`,
+                body: `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`,
+                smallIcon: 'ic_stat_9naga',
+                notificationChannelId: '9naga_realtime_channel'
+            });
+        }, 1000);
+
+        return true;
+    } catch (err) {
+        alert("Gagal menyalakan layanan notifikasi: " + (err.message || err));
+        return false;
+    }
 }
 
+async function hentikanLayananDetikNative() {
+    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+    const { ForegroundService } = window.Capacitor.Plugins;
+    if (intervalDetikNative) clearInterval(intervalDetikNative);
+    if (ForegroundService) {
+        await ForegroundService.stopForegroundService();
+    }
+    layananNativeAktif = false;
+    localStorage.setItem("9naga_notif_aktif", "0");
+
+    const btnNotif = document.getElementById("btn-notif-waktu");
+    if (btnNotif) {
+        btnNotif.classList.remove("text-warning");
+        btnNotif.classList.add("text-white-50");
+        btnNotif.title = "Notifikasi Obâna Bâkto (Mati)";
+        document.getElementById("status-notif-titik").className = "position-absolute top-0 end-0 translate-middle p-1 bg-secondary border border-dark rounded-circle";
+    }
+}
+
+// Hubungkan tombol lonceng di header agar bisa menyalakan/mematikan notifikasi detik APK
+const fungsiNotifWebAsli = aktifkanNotifWaktu;
+aktifkanNotifWaktu = async function() {
+    if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+        if (layananNativeAktif) {
+            await hentikanLayananDetikNative();
+        } else {
+            await mulaiLayananDetikNative();
+        }
+    } else {
+        fungsiNotifWebAsli();
+    }
+};
+
 window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(mulaiLayananDetikNative, 1500);
+    setTimeout(mulaiLayananDetikNative, 2000);
 });
 </script>
+
 
 </body>
 </html>
