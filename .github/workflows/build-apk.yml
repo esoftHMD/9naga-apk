@@ -30,16 +30,11 @@ jobs:
         run: |
           npx cap add android
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
-          convert www/logo.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
-          convert www/logo.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
-          convert www/logo.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
-          convert www/logo.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
-          convert www/logo.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
-          convert www/logo.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
-          convert www/logo.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
-          convert www/logo.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
-          convert www/logo.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
-          convert www/logo.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
+          for dir in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher.png
+            cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher_round.png
+            cp www/logo.png android/app/src/main/res/mipmap-$dir/ic_launcher_foreground.png
+          done
           npx cap sync android
 
       - name: Tambahkan Izin Foreground Service ke AndroidManifest
