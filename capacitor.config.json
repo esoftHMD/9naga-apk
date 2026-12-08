@@ -1,7 +1,8 @@
 {
   "appId": "net.barokaallah.sembilannaga",
-  "appName": "9Naga",
+  "appName": "9Naghâh",
   "webDir": "www",
+  "backgroundColor": "#00595c",
   "server": {
     "androidScheme": "https"
   }
