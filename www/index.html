@@ -1336,6 +1336,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                 : "";
             let isiTemplate = isi.replace(analisa.verdict.jam_istiwak, "{{ISTIWAK}}");
             window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, isiTemplate);
+            return;
         }
         // ------------------------------------
         const opsiNotif = {
