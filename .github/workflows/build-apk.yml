@@ -26,14 +26,20 @@ jobs:
       - name: Instal Plugin Capacitor
         run: npm install
 
-      - name: Buat Proyek Android Otomatis
+      - name: Buat Proyek Android & Pasang Ikon 9Naga
         run: |
           npx cap add android
-          mkdir -p assets
-          cp www/logo.png assets/icon-only.png
-          cp www/logo.png assets/icon-foreground.png
-          cp www/logo.png assets/splash.png
-          npx capacitor-assets generate --android --iconBackgroundColor '#00595c' --splashBackgroundColor '#00595c'
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          convert www/logo.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+          convert www/logo.png -resize 48x48 android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png
+          convert www/logo.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+          convert www/logo.png -resize 72x72 android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png
+          convert www/logo.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+          convert www/logo.png -resize 96x96 android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png
+          convert www/logo.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+          convert www/logo.png -resize 144x144 android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png
+          convert www/logo.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          convert www/logo.png -resize 192x192 android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png
           npx cap sync android
 
       - name: Tambahkan Izin Foreground Service ke AndroidManifest
