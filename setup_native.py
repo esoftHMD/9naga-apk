@@ -15,10 +15,14 @@ import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
+import java.util.Calendar;
+import java.util.Locale;
 
 public class RealtimeNotifService extends Service {
-    public static String judulNotif = "9Naga — BarokaAllah";
-    public static String isiNotif = "Nyiapaghi petongan bakto Istiwak...";
+    public static int koreksiIstiwakDetik = 0;
+    public static String daftarJadwal = "Imsak:240,Sobbu:250,Dhuhur:700,Ashar:890,Maghrib:1055,Isya:1125";
+    public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
+    
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
 
@@ -44,15 +48,68 @@ public class RealtimeNotifService extends Service {
         handler.postDelayed(ticker, 1000);
     }
 
+    private String[] bangunTeksRealtime() {
+        Calendar now = Calendar.getInstance();
+        int totalDetikLokal = (now.get(Calendar.HOUR_OF_DAY) * 3600) + (now.get(Calendar.MINUTE) * 60) + now.get(Calendar.SECOND);
+
+        // Hitung Jam Istiwak Mandiri (JJ:MM:DD)
+        int totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
+        int jamIst12 = (totalDetikIstiwak / 3600) % 12;
+        if (jamIst12 == 0) jamIst12 = 12;
+        int mntIst = (totalDetikIstiwak % 3600) / 60;
+        int dtkIst = totalDetikIstiwak % 60;
+        String teksIstiwak = String.format(Locale.US, "%02d:%02d:%02d", jamIst12, mntIst, dtkIst);
+
+        // Cari Jadwal Sholat Berikutnya
+        String namaTarget = "Imsak";
+        int menitTarget = 240;
+        boolean ketemu = false;
+
+        String[] items = daftarJadwal.split(",");
+        for (int i = 0; i < items.length; i++) {
+            String[] pair = items[i].split(":");
+            if (pair.length == 2) {
+                int mnt = Integer.parseInt(pair[1]);
+                if (i == 0) {
+                    namaTarget = pair[0];
+                    menitTarget = mnt;
+                }
+                if ((mnt * 60) > totalDetikLokal && !ketemu) {
+                    namaTarget = pair[0];
+                    menitTarget = mnt;
+                    ketemu = true;
+                }
+            }
+        }
+
+        int jamSholat = menitTarget / 60;
+        int mntSholat = menitTarget % 60;
+        int targetDetik = menitTarget * 60;
+        int selisih = (targetDetik > totalDetikLokal)
+            ? (targetDetik - totalDetikLokal)
+            : ((86400 - totalDetikLokal) + targetDetik);
+        int jamSisa = selisih / 3600;
+        int mntSisa = (selisih % 3600) / 60;
+        int dtkSisa = selisih % 60;
+
+        String judul = String.format(Locale.US, "🕌 %s %02d:%02d (-%02d:%02d:%02d)", namaTarget, jamSholat, mntSholat, jamSisa, mntSisa, dtkSisa);
+        String isiFinal = templateIsi.replace("{{ISTIWAK}}", teksIstiwak);
+
+        return new String[]{judul, isiFinal};
+    }
+
     private Notification buatNotifikasi() {
         Intent intent = new Intent(this, MainActivity.class);
         PendingIntent pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
+        String[] teks = bangunTeksRealtime();
+
         Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
             ? new Notification.Builder(this, "9naga_native_ch")
             : new Notification.Builder(this);
-        return b.setContentTitle(judulNotif)
-            .setContentText(isiNotif)
-            .setStyle(new Notification.BigTextStyle().bigText(isiNotif))
+
+        return b.setContentTitle(teks[0])
+            .setContentText(teks[1])
+            .setStyle(new Notification.BigTextStyle().bigText(teks[1]))
             .setSmallIcon(R.drawable.ic_stat_9naga)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
@@ -96,9 +153,14 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
-                public void updateNotif(String judul, String isi) {
-                    RealtimeNotifService.judulNotif = judul;
-                    RealtimeNotifService.isiNotif = isi;
+                public void syncData(int koreksiDetik, String jadwalStr, String templateIsi) {
+                    RealtimeNotifService.koreksiIstiwakDetik = koreksiDetik;
+                    if (jadwalStr != null && !jadwalStr.isEmpty()) {
+                        RealtimeNotifService.daftarJadwal = jadwalStr;
+                    }
+                    if (templateIsi != null && !templateIsi.isEmpty()) {
+                        RealtimeNotifService.templateIsi = templateIsi;
+                    }
                 }
                 @JavascriptInterface
                 public void mulaiService() { jalankanLayanan(); }
@@ -157,4 +219,4 @@ m = m.replace("</application>", srv, 1)
 with open(m_path, "w") as f:
     f.write(m)
 
-print("Konfigurasi native berhasil!")
+print("Konfigurasi native 6 baris berhasil!")
