@@ -1170,7 +1170,8 @@ function aktifkanNotifWaktu() {
 
 
 function cekPerubahanWaktuNotif(kirimLangsung = false) {
-    if (!notifAktif || Notification.permission !== "granted") return;
+    const isNativeAndroid = (typeof window.Android9Naga !== "undefined" && typeof layananNativeAktif !== "undefined" && layananNativeAktif);
+    if (!isNativeAndroid && (!notifAktif || Notification.permission !== "granted")) return;
 
     let now     = new Date();
     let lat     = parseFloat(document.getElementById("input-lat").value) || -7.01;
