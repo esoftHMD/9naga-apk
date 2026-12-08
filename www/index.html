@@ -177,30 +177,33 @@
             <details class="small text-secondary bg-white p-2 rounded border mb-3">
                 <summary class="cursor-pointer fw-semibold text-toska">Ator Lokasi GPS & Koreksi Hijriah</summary>
                 <div class="mt-2 pt-2 border-top">
-                    <div class="row g-2 mb-2">
-                        <div class="col-6">
-                            <label class="form-label mb-1">Lintang (Lat)</label>
-                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm">
+                    <div class="row g-1 align-items-end mb-2">
+                        <div class="col-3">
+                            <label class="form-label mb-1" style="font-size: 11px;">Lat</label>
+                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm px-1 text-center">
+                        </div>
+                        <div class="col-3">
+                            <label class="form-label mb-1" style="font-size: 11px;">Lon</label>
+                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm px-1 text-center">
                         </div>
                         <div class="col-6">
-                            <label class="form-label mb-1">Bujur (Lon)</label>
-                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm">
+                            <div class="d-flex gap-1">
+                                <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm px-2 flex-fill">
+                                    📍
+                                </button>
+                                <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat (41%)" class="btn btn-outline-success btn-sm px-2 flex-fill">
+                                    🔊
+                                </button>
+                                <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan (41%)" class="btn btn-outline-primary btn-sm px-2 flex-fill">
+                                    🕌
+                                </button>
+                                <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm px-2">
+                                    ⏹
+                                </button>
+                            </div>
                         </div>
                     </div>
-                    <div class="d-flex gap-1 mb-2">
-                        <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm flex-fill">
-                            📍 GPS
-                        </button>
-                        <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat (Volume 41%)" class="btn btn-outline-success btn-sm flex-fill">
-                            🔊 Sholawat
-                        </button>
-                        <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan (Volume 41%)" class="btn btn-outline-primary btn-sm flex-fill">
-                            🕌 Adzan
-                        </button>
-                        <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm">
-                            ⏹
-                        </button>
-                    </div>
+
 
 
                     <div>
@@ -284,25 +287,55 @@ const audioSholawat = new Audio('sholawat.mp3');
 audioSholawat.preload = 'auto';
 
 function stopAudioSholawat() {
-    audioSholawat.pause();
-    audioSholawat.currentTime = 0;
+    try {
+        audioSholawat.pause();
+        audioSholawat.currentTime = 0;
+    } catch (e) {}
+
+    try {
+        if (typeof audioTesWeb !== 'undefined' && audioTesWeb) {
+            audioTesWeb.pause();
+            audioTesWeb.currentTime = 0;
+        }
+    } catch (e) {}
+
+    try {
+        if (typeof window.Android9Naga !== 'undefined' && window.Android9Naga !== null) {
+            window.Android9Naga.stopAudioNative();
+        }
+    } catch (e) {}
+
     const btnStop = document.getElementById('btn-stop-sholawat');
     if (btnStop) btnStop.classList.add('d-none');
 }
 
+
 function tesSuaraNative(jenis) {
-    if (window.Android9Naga && window.Android9Naga.tesAudioNative) {
-        window.Android9Naga.tesAudioNative(jenis);
+    stopAudioSholawat();
+    if (typeof window.Android9Naga !== 'undefined' && window.Android9Naga !== null) {
+        try {
+            window.Android9Naga.tesAudioNative(jenis);
+            const btnStop = document.getElementById('btn-stop-sholawat');
+            if (btnStop) btnStop.classList.remove('d-none');
+            return;
+        } catch (e) {}
+    }
+
+    const file = (jenis === 'adzan') ? 'adzan.mp3' : 'sholawat.mp3';
+    audioTesWeb = new Audio(file);
+    audioTesWeb.volume = 0.41;
+    audioTesWeb.play().then(function() {
         const btnStop = document.getElementById('btn-stop-sholawat');
         if (btnStop) btnStop.classList.remove('d-none');
-    } else {
-        // Fallback jika dibuka lewat browser biasa
-        const file = (jenis === 'adzan') ? 'adzan.mp3' : 'sholawat.mp3';
-        const audioTes = new Audio(file);
-        audioTes.volume = 0.41;
-        audioTes.play().catch(() => alert("File " + file + " ta’ ètemmo."));
-    }
+    }).catch(function() {
+        alert("File " + file + " ta’ ètemmo otabâ èblokir browser.");
+    });
+    audioTesWeb.addEventListener('ended', function() {
+        const btnStop = document.getElementById('btn-stop-sholawat');
+        if (btnStop) btnStop.classList.add('d-none');
+    });
 }
+
 
 audioSholawat.addEventListener('play', function() {
     const btnStop = document.getElementById('btn-stop-sholawat');
