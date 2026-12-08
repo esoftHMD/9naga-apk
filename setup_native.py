@@ -104,7 +104,7 @@ public class MainActivity extends BridgeActivity {
                 public void mulaiService() { jalankanLayanan(); }
                 @JavascriptInterface
                 public void stopService() {
-                    stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
+                    MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
                 }
             }, "Android9Naga");
         }
