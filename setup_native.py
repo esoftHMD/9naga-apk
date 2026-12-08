@@ -5,9 +5,16 @@ os.makedirs(pkg, exist_ok=True)
 
 srv_java = """package net.barokaallah.sembilannaga;
 
-import android.app.*;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.app.Service;
 import android.content.Intent;
-import android.os.*;
+import android.os.Build;
+import android.os.Handler;
+import android.os.IBinder;
+import android.os.Looper;
 
 public class RealtimeNotifService extends Service {
     public static String judulNotif = "9Naga — BarokaAllah";
@@ -19,16 +26,13 @@ public class RealtimeNotifService extends Service {
     public void onCreate() {
         super.onCreate();
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_LOW);
+            NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_HIGH);
+            ch.setSound(null, null);
+            ch.enableVibration(false);
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
         }
-        Notification notif = buatNotifikasi();
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(9915, notif, 1073741824);
-        } else {
-            startForeground(9915, notif);
-        }
+        startForeground(9915, buatNotifikasi());
         ticker = new Runnable() {
             @Override
             public void run() {
@@ -143,17 +147,14 @@ with open(m_path, "r") as f:
 
 perms = '''<uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'''
 m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
 
-srv = '''    <service android:name=".RealtimeNotifService" android:foregroundServiceType="specialUse" android:exported="false">
-        <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Real-time prayer and Istiwak time display" />
-    </service>
+srv = '''    <service android:name=".RealtimeNotifService" android:exported="false" />
 </application>'''
 m = m.replace("</application>", srv, 1)
 
 with open(m_path, "w") as f:
     f.write(m)
 
-print("Sukses konfigurasi native Android!")
+print("Konfigurasi native berhasil!")
