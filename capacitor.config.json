@@ -1,0 +1,8 @@
+{
+  "appId": "net.barokaallah.sembilannaga",
+  "appName": "9Naga BarokaAllah",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  }
+}

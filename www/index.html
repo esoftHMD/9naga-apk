@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="mad">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9Naga — BarokaAllah</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00595c">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    
+    <!-- Bootstrap 5 Lokal & Mesin Hisab JS -->
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <script src="bootstrap.bundle.min.js" defer></script>
+    <script src="hisab-madura.js"></script>
+    <script src="referensi-kitab.js"></script>
+
+    <style>
+        body { background-color: #f5f5f4; color: #292524;  font-size: 13px !important; line-height: 15px; font-family: calibri;}
+        .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding-bottom: 2rem; }
+        .bg-toska,.text-bg-success { background-color: #00595c !important; color: #ffffff !important; }
+        .btn-toska { background-color: #00595c; border-color: #00595c; color: #ffffff; }
+        .btn-toska:hover { background-color: #004446; border-color: #004446; color: #ffffff; }
+        .text-toska { color: #00595c !important; }
+        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .cursor-pointer { cursor: pointer; }
+        .baris-jadwal:hover { background-color: #f0fdfa !important; }
+        .baris-terpilih { background-color: rgba(0, 153, 158, 0.12) !important; border-left: 4px solid #00999E; }
+        .kartu-shadow {box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(0, 0, 0, 0.25) !important;}
+        .bg-grad-hijau {background: linear-gradient(141deg, #146c43 33%, #00595c 41%) !important;color: #ffffff !important;}
+        .bg-grad-orange {background: linear-gradient(141deg, #b45309 33%, #00595c 41%) !important;color: #ffffff !important;}
+        .bg-grad-merah {background: linear-gradient(141deg, #881337 33%,#00595c 41%) !important;color: #ffffff !important;}
+        .header-nav-pill {background: transparent;border: none;padding: 0;display: inline-flex;align-items: center;gap: 4px;}
+        .btn-header-icon {width: 41px;height: 41px;padding: 0;display: inline-flex;align-items: center;justify-content: center;border-radius: 5px;border: none;background: transparent;color: rgba(255, 255, 255, 0.9);transition: all 0.18s ease;position: relative;}
+        .btn-header-icon:hover, .btn-header-icon:active {background: rgba(255, 255, 255, 0.22);color: #ffffff;transform: scale(1.06);}
+        .btn-header-icon.aktif {background: rgba(255, 255, 255, 0.22);color: #facc15 !important;}
+        .header-divider {width: 1px;height: 18px;background: rgba(255, 255, 255, 0.25);margin: 0 2px;}
+        td > .badge.px-2.py-2{font-size: 11px;}
+        @media (max-width: 420px) {.header-nav-pill { gap: 1px; }.btn-header-icon { width: 32px; height: 32px; }.btn-header-icon svg { width: 18px; height: 18px; }}
+
+
+    </style>
+</head>
+<body class="bg-toska">
+
+<div class="app-shell">
+
+        <!-- HEADER + LIVE CLOCK -->
+    <div class="bg-toska pt-3 px-3 pb-4">
+
+        <div class="d-flex justify-content-between align-items-center gap-2">
+            <a href="index.html" title="Bâli ka Halaman Otama (Samangkèn)" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white shrink-0">
+                <img src="logo.png" alt="Logo 9Naga" width="38" height="38" class="rounded-3 bg-white p-1 shadow-sm border">
+                <div class="lh-1">
+                    <h1 class="h6 fw-bold mb-1">9Naga</h1>
+                    <small class="text-white-50" style="font-size: 11px;">BarokaAllah</small>
+                </div>
+            </a>
+
+            <!-- MENU IKON POJOK KANAN ATAS (TANPA BACKGROUND & LEBIH BESAR) -->
+            <div class="header-nav-pill">
+                <!-- 1. Lompat Waktu Terbaik (⚡) -->
+                <button type="button" onclick="lompatKeWaktuTerbaik()" title="Langsong Lompat ka Bâkto Palèng Saè" class="btn-header-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                </button>
+
+                <!-- 2. Daftar Waktu Terbaik 30 Hari (📅) -->
+                <button type="button" onclick="bukaDaftarWaktuSae()" title="Daftar Bâkto Saè 30 Arè" class="btn-header-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </button>
+
+                <!-- 3. Kembali ke Waktu Sekarang (🕒) -->
+                <button type="button" onclick="setWaktuSekarang()" title="Bâli ka Bâkto Samangkèn" class="btn-header-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </button>
+
+                <!-- 4. Buka / Tutup Form Pencarian (🔍) -->
+                <button type="button" id="btn-toggle-form" onclick="toggleFormHisab()" title="Bukka’ / Totop Form Pencarian" class="btn-header-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                </button>
+
+                <span class="header-divider"></span>
+
+                <!-- 5. Rujukan Tabel & Rumus Kitab (📚) -->
+                <button type="button" onclick="bukaModalRujukan('semua')" title="Rujukan Tabel & Rumus Kitab" class="btn-header-icon">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+                </button>
+
+                <!-- 6. Notifikasi Perubahan Waktu (🔔) -->
+                <button type="button" id="btn-notif-waktu" onclick="aktifkanNotifWaktu()" title="Notifikasi Obâna Bâkto (Mati)" class="btn-header-icon text-white-50">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                    <span id="status-notif-titik" class="position-absolute top-0 end-0 translate-middle p-1 bg-secondary border border-dark rounded-circle" style="margin-top: 6px; margin-right: -2px;"></span>
+                </button>
+
+                <!-- 7. Install PWA -->
+                <button type="button" id="btn-install-pwa" title="Pasang Aplikasi ka Layar HP" class="d-none btn-header-icon text-info">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                </button>
+
+                <!-- 8. Update PWA -->
+                <button type="button" id="btn-update-pwa" title="✨ Bâdâ Versi Anyar! Klik ka’angghuy Muat Ulang" class="d-none btn-header-icon text-warning">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+                    <span class="position-absolute top-0 end-0 translate-middle p-1 bg-danger border border-light rounded-circle" style="margin-top: 6px; margin-right: -2px;"></span>
+                </button>
+
+                <!-- 9. Stop Audio Sholawat (Muncul otomatis saat sholawat berputar) -->
+                <button type="button" id="btn-stop-sholawat" onclick="stopAudioSholawat()" title="Ambuwâghi Sholawat (Stop Audio)" class="d-none btn-header-icon text-danger bg-white shadow-sm ms-1">
+                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+                </button>
+            </div>
+
+
+
+        </div>
+
+        <!-- INFO TANGGAL HARI INI -->
+
+
+
+
+        <div class="mt-3 p-2 rounded-3 text-center border border-white border-opacity-25" style="background: rgba(0,0,0,0.2); ">
+            <div id="live-tgl-masehi" class="fw-semibold text-white">...</div>
+            <div id="live-tgl-hijriah" class="fw-semibold text-warning border-top border-white border-opacity-10 pt-1 mt-1">...</div>
+        </div>
+
+        <!-- LIVE CLOCK BERJALAN + SHOLAT LIVE -->
+        <div class="mt-2 p-2 rounded-3 border border-white border-opacity-25" style="background: rgba(0,0,0,0.25);">
+            <div class="row g-1 align-items-center font-mono">
+                <div class="col-4 text-start">
+                    <span class="d-block text-uppercase text-white-50 font-sans" style="font-size: 10px;">Jhâm WIB</span>
+                    <span id="live-lokal" class="fs-6 fw-bold text-white">--:--:--</span>
+                </div>
+                <div class="col-4 text-center border-start border-end border-white border-opacity-25 px-1">
+                    <span id="sholat-berikut-nama" class="d-block text-info fw-bold font-sans text-truncate" style="font-size: 10px;">--</span>
+                    <span id="sholat-berikut-sisa" class="fw-bold text-white" style="font-size: 13px;">--:--:--</span>
+                </div>
+                <div class="col-4 text-end">
+                    <span class="d-block text-uppercase text-warning font-sans" style="font-size: 10px;">Jhâm Istiwak</span>
+                    <span id="live-istiwak" class="fs-6 fw-bold text-warning">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- GRID 8 WAKTU SHOLAT HARI INI (SESUAI GPS) -->
+            <div id="live-grid-sholat" class="row g-1 mt-2 pt-2 border-top border-white border-opacity-10 text-center"></div>
+        </div>
+
+    </div>
+
+
+    <!-- FORM INPUT PENCARIAN (Tersembunyi secara default) -->
+    <div id="wadah-form-hisab" class="d-none bg-toska px-0 pb-4">
+        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-3 shadow-sm">
+            <div class="row g-2 mb-2">
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Tanggal Masehi</label>
+                    <input type="date" id="input-tanggal" class="form-control form-control-sm">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Jhâm (WIB)</label>
+                    <input type="time" id="input-jam" class="form-control form-control-sm">
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Tojjhuwân / Hajat</label>
+                <select id="input-hajat" class="form-select form-select-sm">
+                    <option value="umum">Kabhutoan Umum / Kalowar Bengko</option>
+                    <option value="nikah">Akad Nikah / Bâkalan</option>
+                    <option value="dagang">Adâghâng / Mokka' Usaha Anyar</option>
+                    <option value="safar">Ajhâlân Jhâu (Safar)</option>
+                    <option value="bangun">Maddek Bengko / Ngallè</option>
+                    <option value="melaut">Alajâr / Nyarè Jhuko' (Tasè')</option>
+                </select>
+            </div>
+
+            <details class="small text-secondary bg-white p-2 rounded border mb-3">
+                <summary class="cursor-pointer fw-semibold text-toska">Ator Lokasi GPS & Koreksi Hijriah</summary>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label mb-1">Lintang (Lat)</label>
+                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label mb-1">Bujur (Lon)</label>
+                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm">
+                        </div>
+                    </div>
+                    <button type="button" onclick="ambilGPS()" class="btn btn-outline-secondary btn-sm w-100 mb-2">
+                        📍 Ghuna'aghi Lokasi GPS Samangkèn
+                    </button>
+                    <button type="button" onclick="tesSuaraSholawat()" class="btn btn-outline-success btn-sm w-100 mb-2">
+                        🔊 Tes Sowara Sholawat
+                    </button>
+
+                    <div>
+                        <label class="form-label mb-1">Koreksi Kalender Hijriah</label>
+                        <select id="input-koreksi" class="form-select form-select-sm">
+                            <option value="0">0 Arè (Hisab Standar)</option>
+                            <option value="1" selected>+1 Arè (Rukyat / NU Madura)</option>
+                            <option value="-1">-1 Arè</option>
+                        </select>
+                    </div>
+                </div>
+            </details>
+
+            <button type="submit" class="btn btn-toska btn-sm fw-bold w-100 d-inline-flex align-items-center justify-content-center gap-1 py-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="18" x2="14" y2="18"/></svg>
+                <span>Ètong Bâkto</span>
+            </button>
+
+
+
+
+
+
+        </form>
+    </div>
+
+        <!-- WADAH UTAMA HASIL RENDER -->
+    <div id="hasil-container" class="p-2 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
+
+
+    <!-- WADAH MODAL RUJUKAN (Diisi oleh referensi-kitab.js) -->
+    <div id="wadah-modal-rujukan"></div>
+
+
+        <!-- MODAL DAFTAR WAKTU TERBAIK 30 HARI -->
+    <div class="modal fade" id="modalWaktuSae" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0">✨ Pèlèyan Bâkto Palèng Saè</h5>
+                        <small class="text-white-50" style="font-size:11px;" id="subjudul-waktu-sae">30 Arè Ka Adâ’</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="p-2 bg-light border-bottom d-flex gap-1">
+                    <button type="button" id="btn-filter-sae-75" onclick="saringModalSae(75, this)" class="btn btn-toska btn-sm fw-bold flex-fill btn-filter-sae" style="font-size: 11px;">
+                        Sakabbhina (≥ 75%)
+                    </button>
+                    <button type="button" id="btn-filter-sae-85" onclick="saringModalSae(85, this)" class="btn btn-outline-success btn-sm fw-bold flex-fill btn-filter-sae" style="font-size: 11px;">
+                        🌟 Istimewa (≥ 85%)
+                    </button>
+                </div>
+                <div class="modal-body p-0 small">
+                    <table class="table table-sm mb-0 small">
+                        <tbody id="isi-modal-waktu-sae"></tbody>
+                    </table>
+                </div>
+
+                <div class="modal-footer bg-light py-2">
+                    <span class="me-auto text-muted" style="font-size: 11px;" id="info-jumlah-sae"></span>
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+                
+            </div>
+        </div>
+    </div>
+
+
+</div>
+
+<script>
+const hisab = new HisabMaduraJS();
+let koreksiIstiwakDetik = 0;
+let notifAktif = false;
+let blokTerakhirNotif = '';
+let jadwalSholatLive = [];
+let tglSholatAktif = '';
+let sholawatTerakhirDiputar = '';
+const audioSholawat = new Audio('sholawat.mp3');
+audioSholawat.preload = 'auto';
+
+function stopAudioSholawat() {
+    audioSholawat.pause();
+    audioSholawat.currentTime = 0;
+    const btnStop = document.getElementById('btn-stop-sholawat');
+    if (btnStop) btnStop.classList.add('d-none');
+}
+
+function tesSuaraSholawat() {
+    if (!audioSholawat.paused) {
+        stopAudioSholawat();
+        return;
+    }
+    audioSholawat.currentTime = 0;
+    audioSholawat.play().catch(function(err) {
+        alert("File sholawat.mp3 ta’ ètemmo otabâ èblokir browser.");
+    });
+}
+
+audioSholawat.addEventListener('play', function() {
+    const btnStop = document.getElementById('btn-stop-sholawat');
+    if (btnStop) btnStop.classList.remove('d-none');
+});
+
+audioSholawat.addEventListener('ended', function() {
+    const btnStop = document.getElementById('btn-stop-sholawat');
+    if (btnStop) btnStop.classList.add('d-none');
+});
+
+
+
+
+const namaBulanMasehi = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+const namaHariMasehi  = ['Ahad', 'Sennin', 'Salasa', 'Rebbhu', 'Kemmis', "Juma'at", 'Satto'];
+
+function formatTanggalMasehi(tglStr) {
+    let [y, m, d] = tglStr.split('-').map(Number);
+    let dt = new Date(y, m - 1, d);
+    return `${namaHariMasehi[dt.getDay()]}, ${String(d).padStart(2, '0')} ${namaBulanMasehi[m]} ${y} M`;
+}
+
+
+function toggleFormHisab() {
+    const wadahForm = document.getElementById('wadah-form-hisab');
+    const btnEl     = document.getElementById('btn-toggle-form');
+    if (!wadahForm || !btnEl) return;
+
+    const sedangTutup = wadahForm.classList.contains('d-none');
+    if (sedangTutup) {
+        wadahForm.classList.remove('d-none');
+        btnEl.classList.add('aktif');
+        wadahForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        wadahForm.classList.add('d-none');
+        btnEl.classList.remove('aktif');
+    }
+}
+
+
+
+function setWaktuSekarang() {
+    let now = new Date();
+    document.getElementById('input-tanggal').value = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
+    document.getElementById('input-jam').value = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+    prosesHitung();
+}
+
+function prosesHitung(event) {
+    if (event) {
+        event.preventDefault();
+        toggleFormHisab();
+    }
+
+    let tglInput   = document.getElementById('input-tanggal').value;
+    let jamInput   = document.getElementById('input-jam').value;
+    let hajatInput = document.getElementById('input-hajat').value;
+    let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
+    let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
+    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 0;
+
+    let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
+
+    let hasil = hisab.analisisWaktu(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi);
+    let daftarPerubahan = hisab.daftarPerJamIstiwak(tahun, bulan, tanggal, latInput, lonInput, 7, hajatInput, koreksi, jamInput);
+
+    // Update Live Header & Jadwal Sholat Hari Ini (Hanya dipengaruhi waktu aktif & GPS)
+    let now = new Date();
+    let hasilLive = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`, latInput, lonInput, 7, 'umum', koreksi);
+    koreksiIstiwakDetik = hasilLive.verdict.koreksi_detik;
+    document.getElementById('live-tgl-masehi').textContent  = formatTanggalMasehi(`${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`);
+    document.getElementById('live-tgl-hijriah').textContent = `${hasilLive.verdict.info_waktu} — ${hasilLive.verdict.tgl_hijriah}`;
+
+    tglSholatAktif = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
+    jadwalSholatLive = hisab.hitungJadwalSholat(now.getFullYear(), now.getMonth() + 1, now.getDate(), latInput, lonInput, 7);
+    const wadahGridHeader = document.getElementById('live-grid-sholat');
+    if (wadahGridHeader) {
+        wadahGridHeader.innerHTML = jadwalSholatLive.map(s => `
+            <div class="col-3">
+                <div id="box-sholat-${s.id}" class="px-1 py-1 rounded-2 border border-white border-opacity-10" style="background: rgba(0,0,0,0.18);">
+                    <span class="d-block text-white-50" style="font-size: 10px;">${s.nama}</span>
+                    <strong class="font-mono text-white" style="font-size: 11px;">${s.jam}</strong>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    let v = hasil.verdict;
+    let p = hasil.panduan;
+    let r = hasil.rincian_kitab;
+
+    let bgKartu = 'bg-grad-hijau';
+    if (v.warna_kartu === 'amber') bgKartu = 'bg-grad-orange';
+    if (v.warna_kartu === 'rose')  bgKartu = 'bg-grad-merah';
+
+    let htmlPeringatan = '';
+    if (p.peringatan.length > 0) {
+        htmlPeringatan = `
+        <div class="alert alert-warning mt-3 py-2 px-3 small mb-0">
+            <strong class="d-block mb-1">⚠️ Pèngèt / Pantangan:</strong>
+            <ul class="mb-0 ps-3">
+                ${p.peringatan.map(w => `<li>${w}</li>`).join('')}
+            </ul>
+        </div>`;
+    }
+    let htmlIkhtiar = '';
+    if (v.skor < 65 || p.peringatan.length > 0) {
+        htmlIkhtiar = `
+        <div class="alert alert-warning mt-2 py-2 px-3 small mb-0 border-warning">
+            <strong class="d-block mb-1 text-dark">🤲 Ikhtiar & Sedekah Tolak Bala (Kitab Mujarrobat):</strong>
+            <span class="text-dark">${p.ikhtiar}</span>
+        </div>`;
+    }
+
+
+    // Pemetaan nomor urut (1-16) ke ID tabel rujukan di referensi-kitab.js
+
+
+    const mapTargetRef = {
+        1: "ref-1", 2: "ref-2", 3: "ref-3", 4: "ref-4", 5: "ref-5",
+        6: "ref-6", 7: "ref-6", 8: "ref-8", 9: "ref-9", 10: "ref-10",
+        11: "ref-11", 12: "ref-12", 13: "ref-13", 14: "ref-14", 15: "ref-15",
+        16: "ref-16", 17: "ref-17", 18: "ref-18", 19: "ref-19", 20: "ref-20", 21: "ref-21"
+    };
+
+    const mapIkonRincian = {
+        1: "🕑", 2: "⭐", 3: "🕌", 4: "🌿", 5: "⏳",
+        6: "📅", 7: "⚠️", 8: "🌌", 9: "☀️", 10: "🔄",
+        11: "🐉", 12: "🌙", 13: "👻", 14: "⛏️", 15: "💒",
+        16: "⛵", 17: "🤲", 18: "🚪", 19: "🩺", 20: "🌸", 21: "📿"
+    };
+
+
+    let htmlRincian = "";
+    let idx = 0;
+    for (let [kunci, nilai] of Object.entries(r)) {
+        idx++;
+        let targetId    = mapTargetRef[idx] || "ref-1";
+        let ikonItem    = mapIkonRincian[idx] || "•";
+        let labelBersih = kunci.replace(/^\d+\.\s*/, "");
+
+        ///if (idx === 1) {
+        //    htmlRincian += `<div class="px-1 py-3 fw-bold border-bottom text-toska fs-6" style="background-color: #e6f4f1;">🕒 Petongan Jhâm</div>`;
+        //} else if (idx === 6) {
+        //    htmlRincian += `<div class="px-1 py-3 fw-bold border-bottom border-top text-toska fs-6" style="background-color: #e6f4f1;">📆 Petongan Arè, Bulân & Taonan</div>`;
+        //} else if (idx === 11) {
+        //    htmlRincian += `<div class="px-1 py-3 fw-bold border-bottom border-top text-toska fs-6" style="background-color: #e6f4f1;">🧭 Kompas Nagheh & Pantangan</div>`;
+        //}
+
+        htmlRincian += `
+        <div onclick="bukaModalRujukan(&quot;${targetId}&quot;)" title="Klik ka’angghuy ngoladi tabel rujukan" class="px-1 py-1 border-bottom d-flex flex-column flex-sm-row justify-content-between gap-1 cursor-pointer baris-jadwal">
+            <span class="text-secondary fw-medium">
+                <b>${ikonItem} ${labelBersih}</b> :
+                ${nilai}</span>
+        </div>`;
+    }
+
+
+
+
+
+
+
+    let [jDicari, mDicari = 0] = jamInput.split(':').map(Number);
+    let menitDicari = (jDicari * 60) + mDicari;
+
+
+    
+
+    const cocokBintangMap = {
+        "Syams": "Ngadhebbi pangobâsa, urusan resmi",
+        "Qamar": "Safar, adâghâng, mokka’ usaha",
+        "Mirrikh": "Jhâuwi akabin & safar",
+        "Athorid": "Nolès, ajhâr, akad jhuwâl-belli",
+        "Musytari": "Akabin, hajatan rajâ, maddek bengko",
+        "Zuhroh": "Bâkalan, akabin, silaturahmi",
+        "Zuhal": "Tertahan; coma cocok atanè / ngalè"
+    };
+
+    let nowLive = new Date();
+    let tglLiveStr = `${nowLive.getFullYear()}-${hisab.pad2(nowLive.getMonth() + 1)}-${hisab.pad2(nowLive.getDate())}`;
+    let menitLiveSekarang = (nowLive.getHours() * 60) + nowLive.getMinutes();
+
+    
+
+    let htmlJadwal = daftarPerubahan.map(function(row) {
+        let badgeStyle = "text-bg-success";
+        let ikonBaris  = "🟢";
+        if (row.warna_kartu === "amber") {
+            badgeStyle = "text-bg-warning";
+            ikonBaris  = "🟡";
+        }
+        if (row.warna_kartu === "rose") {
+            badgeStyle = "text-bg-danger";
+            ikonBaris  = "🔴";
+        }
+
+        let isSelected = (row.mulai_lokal_menit <= row.selesai_lokal_menit)
+            ? (menitDicari >= row.mulai_lokal_menit && menitDicari < row.selesai_lokal_menit)
+            : (menitDicari >= row.mulai_lokal_menit || menitDicari < row.selesai_lokal_menit);
+
+        let isLiveNow = (row.tgl_masehi === tglLiveStr) && (
+            (row.mulai_lokal_menit <= row.selesai_lokal_menit)
+                ? (menitLiveSekarang >= row.mulai_lokal_menit && menitLiveSekarang < row.selesai_lokal_menit)
+                : (menitLiveSekarang >= row.mulai_lokal_menit || menitLiveSekarang < row.selesai_lokal_menit)
+        );
+
+        // 1. Ambil Hari saja tanpa Weton (contoh: "Malèm Sennin" atau "Arè Sennin")
+        let bagianWaktu = row.waktu_hijriah.split(" ");
+        let hariSajaFmt = bagianWaktu.length >= 2
+            ? `${bagianWaktu[0]} ${bagianWaktu[1]}`
+            : row.waktu_hijriah;
+
+        // 2. Hitung Jam Mulai & Jam Akhir (AM/PM)
+        let [jamMulai24, mntMulai] = row.jam_mulai_input.split(":").map(Number);
+        let ampmMulai  = jamMulai24 >= 12 ? "PM" : "AM";
+        let jamMulai12 = jamMulai24 % 12 || 12;
+
+        let totalMntSelesai = (row.selesai_lokal_menit + 1440) % 1440;
+        let jamAkhir24  = Math.floor(totalMntSelesai / 60);
+        let mntAkhir    = totalMntSelesai % 60;
+        let ampmAkhir   = jamAkhir24 >= 12 ? "PM" : "AM";
+        let jamAkhir12  = jamAkhir24 % 12 || 12;
+
+        // 3. Hilangkan AM/PM pertama jika sama dengan AM/PM akhir
+        let rentangJamAmPm = (ampmMulai === ampmAkhir)
+            ? `${hisab.pad2(jamMulai12)}:${hisab.pad2(mntMulai)} - ${hisab.pad2(jamAkhir12)}:${hisab.pad2(mntAkhir)} ${ampmAkhir}`
+            : `${hisab.pad2(jamMulai12)}:${hisab.pad2(mntMulai)} ${ampmMulai} - ${hisab.pad2(jamAkhir12)}:${hisab.pad2(mntAkhir)} ${ampmAkhir}`;
+
+        let durasiRapat = row.durasi_teks.replace(" mnt", "mnt");
+
+        // 4. Analisis Lengkap per Blok Waktu
+        let analisaBlok = row.analisa;
+        let rk = analisaBlok.rincian_kitab;
+
+
+        let bintangStr     = rk["2. Sa’at Bintang"] || rk["2. Sa'at Bintang"] || "";
+        let nabiStr        = rk["3. Sa’at Nabbih"]  || rk["3. Sa'at Nabbih"]  || "";
+        let unsurStr       = rk["4. Sa’at Alam"]    || rk["4. Sa'at Alam"]    || "";
+        let dhejehStr      = rk["5. Sa’at Jhèjèh"]  || rk["5. Sa'at Jhèjèh"]  || "";
+        let manzilStr      = rk["8. Posisi Bulân"]  || "";
+        let naghehDinahStr = rk["11. Nagheh Dinah"] || "";
+        let naghehBulenStr = rk["12. Nagheh Bulen"] || "";
+        let rijalStr       = rk["13. Rijalul Ghaib"] || "";
+        let kalaStr        = rk["14. Ngalè Tana"]    || "";
+        let wangkeStr      = rk["15. Hajhât Rajâ"]   || "";
+        let taseStr        = rk["16. Arè Tasè’"]     || rk["16. Arè Tasè'"] || "";
+
+        // Ekstrak Bintang + Kecocokan
+        let bagianBintang      = bintangStr.split(" — ");
+        let namaBintangInti    = bagianBintang[0].split(" (")[0].trim();
+        let statusBintang      = bagianBintang[1] ? bagianBintang[1].trim() : "";
+        let kecocokanBintang   = cocokBintangMap[namaBintangInti] ? ` (${cocokBintangMap[namaBintangInti]})` : "";
+        let infoBintangLengkap = `${statusBintang}${kecocokanBintang}`;
+
+        // Ekstrak Nabi & Unsur Alam
+        let namaNabiLengkap  = nabiStr.replace(/^Nabi\s+/i, "").replace(/\s+(AS|SAW)\s+/i, " ").trim();
+        let namaUnsurLengkap = unsurStr.replace(/\s*\([^)]+\)\s*\(/, " (").trim();
+
+        // Ekstrak Sa'at Jhèjèh + Keterangan
+        let bagianDhejeh      = dhejehStr.split(" — ");
+        let namaDhejeh        = bagianDhejeh[0].trim();
+        let ketDhejeh         = (bagianDhejeh[1] && bagianDhejeh[1].includes(" • "))
+            ? ` (${bagianDhejeh[1].split(" • ")[1].trim()})`
+            : "";
+        let infoDhejehLengkap = `${namaDhejeh}${ketDhejeh}`;
+
+        // Ekstrak Status Inti Manzil Bulân
+        let statusManzil = manzilStr.split(" — ")[0];
+        if (statusManzil.includes("(") && statusManzil.includes(")")) {
+            statusManzil = statusManzil.split("(")[1].split(")")[0].trim();
+        }
+
+        // Ekstrak Arah Naga & Rijalul Ghaib
+        let arahNaghehDinah = naghehDinahStr.includes("Cèthak è ")
+            ? naghehDinahStr.split("Cèthak è ")[1].replace(")", "").trim()
+            : naghehDinahStr;
+
+        let arahNaghehBulen = naghehBulenStr.includes("Posisi è ")
+            ? naghehBulenStr.split("Posisi è ")[1].replace(" Jhâuwi", "").trim()
+            : naghehBulenStr;
+
+        let arahRijal = rijalStr.includes("Posisi è ")
+            ? rijalStr.split("Posisi è ")[1].replace(")", "").trim()
+            : rijalStr;
+
+        // Ekstrak Status Aktivitas
+        let statusKala      = kalaStr.startsWith("Aktif") ? "Aktif" : "Aman";
+        let statusWangke    = wangkeStr.startsWith("Aman") ? "Aman" : wangkeStr;
+        let infoTaseLengkap = taseStr.trim();
+
+        let badgeLive = isLiveNow
+            ? `<span class="badge bg-toska text-white ms-1" style="font-size: 10px;">Samangkèn</span>`
+            : "";
+
+        return `
+        <tr data-skor="${row.skor}" class="${isSelected ? "baris-terpilih" : ""} baris-jadwal cursor-pointer">
+            <td onclick="toggleDetailJadwal(this)" class="px-0 py-0 ps-2 align-middle">
+                <div class="d-flex align-items-center flex-wrap gap-1">
+                    <span class="fw-bold text-dark">${ikonBaris} ${hariSajaFmt}, ${rentangJamAmPm}</span>
+                    <span class="text-muted" style="font-size: 11px;">(${durasiRapat})</span>
+                    ${badgeLive}
+                    <span class="ikon-lipat text-muted ms-1" style="font-size: 11px;">▾</span>
+                </div>
+                <div class="detail-blok-jadwal d-none text-secondary mt-1 lh-base" style="font-size: 11px;">
+                    <div class="border-start border-5 border-warning ps-2 ms-3">${analisaBlok.verdict.info_waktu}<br>${formatTanggalMasehi(row.tgl_masehi)}<br>${analisaBlok.verdict.tgl_hijriah}</div>
+                    <div>🌿${namaUnsurLengkap}</div>
+                    <div>⏳${infoDhejehLengkap}</div>
+                    <div>🧭${analisaBlok.panduan.arah_sae} 👕${analisaBlok.panduan.warna_klambhi}</div>
+                    <div>🕌${namaNabiLengkap}</div>
+                    <div>🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}</div>
+                    <div>⭐${infoBintangLengkap}</div>
+                    <div>🌌${statusManzil} 💒${statusWangke} ⛏️${statusKala}</div>
+                    <div>⛵${infoTaseLengkap}</div>
+                </div>
+
+            </td>
+            <td onclick="pilihBlokWaktu(&quot;${row.tgl_masehi}&quot;, &quot;${row.jam_mulai_input}&quot;)" class="px-1 py-2 align-middle text-end">
+                <span class="badge ${badgeStyle} px-2 py-2 fw-bold">${row.skor}%</span>
+            </td>
+        </tr>`;
+    }).join("");
+
+
+
+
+    // Cari blok waktu aktif untuk menghitung sisa durasi ke waktu berikutnya
+    let blokAktifKartu = daftarPerubahan.find(function(row) {
+        return (row.mulai_lokal_menit <= row.selesai_lokal_menit)
+            ? (menitDicari >= row.mulai_lokal_menit && menitDicari < row.selesai_lokal_menit)
+            : (menitDicari >= row.mulai_lokal_menit || menitDicari < row.selesai_lokal_menit);
+    });
+
+    let infoSisaDurasi = '';
+    if (blokAktifKartu) {
+        let sisaMenit = (blokAktifKartu.selesai_lokal_menit - menitDicari + 1440) % 1440;
+        let sisaTeks = sisaMenit >= 60
+            ? (sisaMenit % 60 > 0 ? `${Math.floor(sisaMenit / 60)} jhâm ${sisaMenit % 60} mnt` : `${Math.floor(sisaMenit / 60)} jhâm`)
+            : `${sisaMenit} mnt`;
+
+        // Hitung tanggal Masehi saat blok berikutnya dimulai (antisipasi lewat tengah malam 00:00)
+        let tglBerikutnya = blokAktifKartu.tgl_masehi;
+        if (blokAktifKartu.selesai_lokal_menit < blokAktifKartu.mulai_lokal_menit) {
+            let [yB, mB, dB] = blokAktifKartu.tgl_masehi.split('-').map(Number);
+            let dtNext = new Date(yB, mB - 1, dB + 1);
+            tglBerikutnya = `${dtNext.getFullYear()}-${hisab.pad2(dtNext.getMonth() + 1)}-${hisab.pad2(dtNext.getDate())}`;
+        }
+        let jamBerikutnya = `${hisab.pad2(Math.floor(blokAktifKartu.selesai_lokal_menit / 60))}:${hisab.pad2(blokAktifKartu.selesai_lokal_menit % 60)}`;
+
+        infoSisaDurasi = `
+        <span onclick="pilihBlokWaktu('${tglBerikutnya}', '${jamBerikutnya}')" title="Klik ka’angghuy ngoladi bâkto saterrossa (${jamBerikutnya} WIB)" class="badge rounded-pill border border-white border-opacity-25 text-white fw-normal ms-auto cursor-pointer" style="background: rgba(0,0,0,0.22); font-size: 11px;">
+            ⏱️ Karè ${sisaTeks} ➔ ${jamBerikutnya}
+        </span>`;
+    }
+
+
+
+
+    document.getElementById('hasil-container').innerHTML = `
+        <!-- KARTU UTAMA -->
+        <div class="${bgKartu} kartu-shadow text-light p-2 rounded-2 shadow-lg">
+            <div class="p-2 rounded-3 border border-white border-opacity-25 text-center small" style="background: rgba(0,0,0,0.18);">
+                <strong class="d-block">${formatTanggalMasehi(tglInput)}</strong>
+                <div class="border-top border-white border-opacity-10 pt-1 mt-1 fw-bold">${v.info_waktu} — ${v.tgl_hijriah}</div>
+                <div class="d-flex justify-content-between align-items-center border-top border-white border-opacity-10 pt-2 mt-2 font-mono text-start">
+                    <div>
+                        <span class="d-block text-uppercase opacity-75 font-sans" style="">Jhâm Lokal</span>
+                        <strong>${jamInput} WIB</strong>
+                    </div>
+                    <div class="text-end">
+                        <span class="d-block text-uppercase font-sans" style="">Jhâm Istiwak</span>
+                        <strong class="">${v.jam_istiwak}</strong>
+                    </div>
+                </div>
+            </div>
+
+
+
+            <div class="mt-3 d-flex align-items-center flex-wrap gap-2">
+                <span class="display-6 fw-bolder mb-0">${v.skor}%</span>
+                <span class="fs-5 fw-bold">${v.status}</span>
+                ${infoSisaDurasi}
+            </div>
+
+
+            <p class="mt-1 mb-2 small opacity-90">${v.ringkasan}</p>
+
+            ${htmlPeringatan}
+            ${htmlIkhtiar}
+
+            <div class="row g-2 mt-2 small">
+                <div class="col-6">
+                    <div class="pt-2 pe-3 ps-3 rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                        <span class="text-light d-block mb-1" style="">Arah Saè</span>
+                        <strong class="text-white fs-5 d-block">${p.arah_sae}</strong>
+                        <span class="text-light d-block mt-1" style="">Jhâuwi: ${p.arah_pantangan.join(', ')}</span>
+                    </div>
+                </div>
+                <div class="col-6">
+                    <div class="p-3 text-end rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                        <div class="float-end ms-3 ms-3 shadow-md border border-dark" style="width: 43px; height: 43px; border-radius:50%;">
+                            <div class="spinner-grow m-0" role="status" style="width: 41px; height: 41px; background-color: ${p.hex_warna};"></div>
+                        </div>
+                        <span class="text-light d-block mb-1" style="">Bhârna se Saè</span>
+                        <strong class="text-white fs-5">${p.warna_klambhi}</strong>
+                    </div>
+                </div>
+            </div>
+            <div class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
+                ${htmlRincian}
+            </div>
+
+            <div class="pt-2 border-top small border-white border-opacity-25 d-flex justify-content-between opacity-75" style="">
+                <span>${v.jadwal_surya}</span>
+                <span>GPS: ${latInput.toFixed(2)}, ${lonInput.toFixed(2)}</span>
+            </div>
+        </div>
+
+        
+        
+        <!-- PANDUAN PRAKTIS -->
+        
+
+        <!-- ACCORDION BOOTSTRAP 5: RINCIAN 16 KITAB & JADWAL WAKTU -->
+        <div class="accordion mt-3 shadow-sm" id="accordionHisab">
+            <!-- Item 2: Jadwal Perubahan Waktu + Filter Cepat -->
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal">
+                        <div>
+                            <span class="d-block">🕒 Jadwal Obâ’na Bâkto (<span id="jumlah-blok-tampil">${daftarPerubahan.length}</span> Bâkto)</span>
+                            <small class="fw-normal text-white-50" style="font-size: 11px;">${v.info_waktu} — ${v.tgl_hijriah}</small>
+                        </div>
+                    </button>
+                </h2>
+                <div id="collapseJadwal" class="accordion-collapse collapse show">
+                    <div class="accordion-body p-0">
+                        <!-- BARIS FILTER CEPAT -->
+                        <div class="p-2 bg-light border-bottom d-flex gap-1 overflow-auto">
+                            <button type="button" data-filter="semua" class="btn btn-toska btn-sm fw-bold flex-fill btn-filter-jadwal" style="font-size: 11px;">
+                                Sakabbhina
+                            </button>
+                            <button type="button" data-filter="sae" class="btn btn-outline-success btn-sm fw-bold flex-fill btn-filter-jadwal" style="font-size: 11px;">
+                                🟢 Sangat Beccè’
+                            </button>
+                            <button type="button" data-filter="aman" class="btn btn-outline-warning text-dark btn-sm fw-bold flex-fill btn-filter-jadwal" style="font-size: 11px;">
+                                🟡 Aman
+                            </button>
+                            <button type="button" data-filter="jhube" class="btn btn-outline-danger btn-sm fw-bold flex-fill btn-filter-jadwal" style="font-size: 11px;">
+                                🔴 Jhubâ’
+                            </button>
+                        </div>
+
+
+                        <table class="table table-sm mb-0 small">
+                            <tbody id="tbody-jadwal-waktu">${htmlJadwal}</tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+
+
+        </div>
+    `;
+}
+
+function pilihBlokWaktu(tanggalMasehi, jamLokal) {
+    document.getElementById("input-tanggal").value = tanggalMasehi;
+    document.getElementById("input-jam").value = jamLokal;
+    prosesHitung();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+
+
+let modalWaktuSaeBS = null;
+
+function bukaDaftarWaktuSae() {
+    let tglInput   = document.getElementById('input-tanggal').value;
+    let jamInput   = document.getElementById('input-jam').value;
+    let hajatEl    = document.getElementById('input-hajat');
+    let hajatInput = hajatEl.value;
+    let namaHajat  = hajatEl.options[hajatEl.selectedIndex].text;
+    let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
+    let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
+    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 1;
+
+    let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
+    let daftarSae = hisab.daftarWaktuTerbaikSebulan(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi, 30);
+
+    document.getElementById('subjudul-waktu-sae').textContent = `30 Arè molaè ${formatTanggalMasehi(tglInput)} • ${namaHajat}`;
+    const wadahIsi = document.getElementById('isi-modal-waktu-sae');
+
+    // Reset tombol filter ke posisi aktif "Sakabbhina (≥ 75%)"
+    const btn75 = document.getElementById('btn-filter-sae-75');
+    const btn85 = document.getElementById('btn-filter-sae-85');
+    btn75.className = 'btn btn-toska btn-sm fw-bold flex-fill btn-filter-sae';
+    btn85.className = 'btn btn-outline-success btn-sm fw-bold flex-fill btn-filter-sae';
+
+    const cocokBintangMap = {
+        "Syams": "Ngadhebbi pangobâsa, urusan resmi",
+        "Qamar": "Safar, adâghâng, mokka’ usaha",
+        "Mirrikh": "Jhâuwi akabin & safar",
+        "Athorid": "Nolès, ajhâr, akad jhuwâl-belli",
+        "Musytari": "Akabin, hajatan rajâ, maddek bengko",
+        "Zuhroh": "Bâkalan, akabin, silaturahmi",
+        "Zuhal": "Tertahan; coma cocok atanè / ngalè"
+    };
+
+    if (daftarSae.length === 0) {
+        wadahIsi.innerHTML = `<tr><td colspan="2" class="p-4 text-center text-muted">Tadâ’ bâkto sè skorra ≥ 75% dâlem 30 arè ka adâ’ ka’angghuy hajat ka’dinto.</td></tr>`;
+    } else {
+        let grupTgl = "";
+        wadahIsi.innerHTML = daftarSae.map(row => {
+            let headerTgl = "";
+            if (row.tgl_masehi !== grupTgl) {
+                grupTgl = row.tgl_masehi;
+                headerTgl = `
+                <tr data-tgl-grup="${row.tgl_masehi}" class="header-grup-sae">
+                    <td colspan="2" class="px-2 py-2 fw-bold bg-toska border-bottom border-top text-white">
+                        📅 ${formatTanggalMasehi(row.tgl_masehi)}
+                    </td>
+                </tr>`;
+            }
+
+            let badgeStyle = "text-bg-success";
+            let ikonBaris  = "🟢";
+
+            // 1. Ambil Hari saja tanpa Weton
+            let bagianWaktu = row.waktu_hijriah.split(" ");
+            let hariSajaFmt = bagianWaktu.length >= 2
+                ? `${bagianWaktu[0]} ${bagianWaktu[1]}`
+                : row.waktu_hijriah;
+
+            // 2. Hitung Jam Mulai & Jam Akhir (AM/PM)
+            let [jamMulai24, mntMulai] = row.jam_mulai_input.split(":").map(Number);
+            let ampmMulai  = jamMulai24 >= 12 ? "PM" : "AM";
+            let jamMulai12 = jamMulai24 % 12 || 12;
+
+            let totalMntSelesai = (row.selesai_lokal_menit + 1440) % 1440;
+            let jamAkhir24  = Math.floor(totalMntSelesai / 60);
+            let mntAkhir    = totalMntSelesai % 60;
+            let ampmAkhir   = jamAkhir24 >= 12 ? "PM" : "AM";
+            let jamAkhir12  = jamAkhir24 % 12 || 12;
+
+            let rentangJamAmPm = (ampmMulai === ampmAkhir)
+                ? `${hisab.pad2(jamMulai12)}:${hisab.pad2(mntMulai)} - ${hisab.pad2(jamAkhir12)}:${hisab.pad2(mntAkhir)} ${ampmAkhir}`
+                : `${hisab.pad2(jamMulai12)}:${hisab.pad2(mntMulai)} ${ampmMulai} - ${hisab.pad2(jamAkhir12)}:${hisab.pad2(mntAkhir)} ${ampmAkhir}`;
+
+            let durasiRapat = row.durasi_teks.replace(" mnt", "mnt");
+
+            // 3. Ambil Analisis Lengkap per Blok Waktu
+            let analisaBlok = row.analisa;
+            let rk = analisaBlok.rincian_kitab;
+
+            let bintangStr     = rk["2. Sa’at Bintang"] || rk["2. Sa'at Bintang"] || "";
+            let nabiStr        = rk["3. Sa’at Nabbih"]  || rk["3. Sa'at Nabbih"]  || "";
+            let unsurStr       = rk["4. Sa’at Alam"]    || rk["4. Sa'at Alam"]    || "";
+            let dhejehStr      = rk["5. Sa’at Jhèjèh"]  || rk["5. Sa'at Jhèjèh"]  || "";
+            let manzilStr      = rk["8. Posisi Bulân"]  || "";
+            let naghehDinahStr = rk["11. Nagheh Dinah"] || "";
+            let naghehBulenStr = rk["12. Nagheh Bulen"] || "";
+            let rijalStr       = rk["13. Rijalul Ghaib"] || "";
+            let kalaStr        = rk["14. Ngalè Tana"]    || "";
+            let wangkeStr      = rk["15. Hajhât Rajâ"]   || "";
+            let taseStr        = rk["16. Arè Tasè’"]     || rk["16. Arè Tasè'"] || "";
+
+            let bagianBintang      = bintangStr.split(" — ");
+            let namaBintangInti    = bagianBintang[0].split(" (")[0].trim();
+            let statusBintang      = bagianBintang[1] ? bagianBintang[1].trim() : "";
+            let kecocokanBintang   = cocokBintangMap[namaBintangInti] ? ` (${cocokBintangMap[namaBintangInti]})` : "";
+            let infoBintangLengkap = `${statusBintang}${kecocokanBintang}`;
+
+            let namaNabiLengkap  = nabiStr.replace(/^Nabi\s+/i, "").replace(/\s+(AS|SAW)\s+/i, " ").trim();
+            let namaUnsurLengkap = unsurStr.replace(/\s*\([^)]+\)\s*\(/, " (").trim();
+
+            let bagianDhejeh      = dhejehStr.split(" — ");
+            let namaDhejeh        = bagianDhejeh[0].trim();
+            let ketDhejeh         = (bagianDhejeh[1] && bagianDhejeh[1].includes(" • "))
+                ? ` (${bagianDhejeh[1].split(" • ")[1].trim()})`
+                : "";
+            let infoDhejehLengkap = `${namaDhejeh}${ketDhejeh}`;
+
+            let statusManzil = manzilStr.split(" — ")[0];
+            if (statusManzil.includes("(") && statusManzil.includes(")")) {
+                statusManzil = statusManzil.split("(")[1].split(")")[0].trim();
+            }
+
+            let arahNaghehDinah = naghehDinahStr.includes("Cèthak è ")
+                ? naghehDinahStr.split("Cèthak è ")[1].replace(")", "").trim()
+                : naghehDinahStr;
+
+            let arahNaghehBulen = naghehBulenStr.includes("Posisi è ")
+                ? naghehBulenStr.split("Posisi è ")[1].replace(" Jhâuwi", "").trim()
+                : naghehBulenStr;
+
+            let arahRijal = rijalStr.includes("Posisi è ")
+                ? rijalStr.split("Posisi è ")[1].replace(")", "").trim()
+                : rijalStr;
+
+            let statusKala      = kalaStr.startsWith("Aktif") ? "Aktif" : "Aman";
+            let statusWangke    = wangkeStr.startsWith("Aman") ? "Aman" : wangkeStr;
+            let infoTaseLengkap = taseStr.trim();
+
+            return `
+            ${headerTgl}
+            <tr data-tgl-item="${row.tgl_masehi}" data-skor="${row.skor}" class="item-waktu-sae baris-jadwal cursor-pointer">
+                <td onclick="toggleDetailJadwal(this)" class="ps-4 pe-0 py-1 align-middle">
+                    <div class="d-flex align-items-center flex-wrap gap-1">
+                        <span class="fw-bold text-dark">${ikonBaris} ${hariSajaFmt}, ${rentangJamAmPm}</span>
+                        <span class="text-muted" style="font-size: 11px;">(${durasiRapat})</span>
+                        <span class="ikon-lipat text-muted ms-1" style="font-size: 11px;">▾</span>
+                    </div>
+                    <div class="detail-blok-jadwal d-none text-secondary mt-1 lh-base" style="font-size: 11px;">
+                        <div class="border-start border-5 border-warning ps-2 ms-3">${analisaBlok.verdict.info_waktu}<br>${formatTanggalMasehi(row.tgl_masehi)}<br>${analisaBlok.verdict.tgl_hijriah}</div>
+                        <div>🌿${namaUnsurLengkap}</div>
+                        <div>⏳${infoDhejehLengkap}</div>
+                        <div>🧭${analisaBlok.panduan.arah_sae} 👕${analisaBlok.panduan.warna_klambhi}</div>
+                        <div>🕌${namaNabiLengkap}</div>
+                        <div>🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}</div>
+                        <div>⭐${infoBintangLengkap}</div>
+                        <div>🌌${statusManzil} 💒${statusWangke} ⛏️${statusKala}</div>
+                        <div>⛵${infoTaseLengkap}</div>
+                    </div>
+
+                </td>
+                <td onclick="pilihDariModalSae('${row.tgl_masehi}', '${row.jam_mulai_input}')" class="pe-2 ps-1 py-2 align-middle text-end" title="Klik ka’angghuy mèlè bâkto ka’dinto">
+                    <span class="badge ${badgeStyle} px-2 py-2 fw-bold">${row.skor}%</span>
+                </td>
+            </tr>`;
+        }).join('');
+    }
+
+    document.getElementById('info-jumlah-sae').textContent = `${daftarSae.length} bâkto ètemmo`;
+
+    if (!modalWaktuSaeBS) {
+        modalWaktuSaeBS = new bootstrap.Modal(document.getElementById('modalWaktuSae'));
+    }
+    modalWaktuSaeBS.show();
+}
+
+function saringModalSae(minSkor, btnKlik) {
+    document.querySelectorAll('.btn-filter-sae').forEach(b => {
+        b.classList.remove('btn-toska', 'btn-success', 'text-white');
+        b.classList.add('btn-outline-success');
+    });
+    btnKlik.classList.remove('btn-outline-success');
+    btnKlik.classList.add(minSkor === 75 ? 'btn-toska' : 'btn-success', 'text-white');
+
+    let tampil = 0;
+    let tglTerlihat = new Set();
+
+    document.querySelectorAll('.item-waktu-sae').forEach(el => {
+        let skor = parseInt(el.getAttribute('data-skor'), 10) || 0;
+        if (skor >= minSkor) {
+            el.classList.remove('d-none');
+            tglTerlihat.add(el.getAttribute('data-tgl-item'));
+            tampil++;
+        } else {
+            el.classList.add('d-none');
+        }
+    });
+
+    // Sembunyikan header tanggal jika tidak ada item yang cocok di tanggal tersebut
+    document.querySelectorAll('.header-grup-sae').forEach(hdr => {
+        let tgl = hdr.getAttribute('data-tgl-grup');
+        if (tglTerlihat.has(tgl)) hdr.classList.remove('d-none');
+        else hdr.classList.add('d-none');
+    });
+
+    document.getElementById('info-jumlah-sae').textContent = `${tampil} bâkto ètemmo`;
+}
+
+function pilihDariModalSae(tglMasehi, jamLokal) {
+    if (modalWaktuSaeBS) modalWaktuSaeBS.hide();
+    pilihBlokWaktu(tglMasehi, jamLokal);
+}
+
+function lompatKeWaktuTerbaik() {
+    let tglInput   = document.getElementById('input-tanggal').value;
+    let jamInput   = document.getElementById('input-jam').value;
+    let hajatInput = document.getElementById('input-hajat').value;
+    let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
+    let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
+    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 1;
+
+    let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
+    let blokTerbaik = hisab.cariWaktuTerbaikBerikutnya(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi, 7);
+
+    if (blokTerbaik) {
+        pilihBlokWaktu(blokTerbaik.tgl_masehi, blokTerbaik.jam_mulai_input);
+    } else {
+        alert("Tadâ’ bâkto sè skorra ≥ 75% dâlem 7 arè ka adâ’ ka’angghuy hajat ka’dinto.");
+    }
+}
+
+
+function toggleDetailJadwal(el) {
+    const kotakDetail = el.querySelector(".detail-blok-jadwal");
+    const ikonPanah   = el.querySelector(".ikon-lipat");
+    if (!kotakDetail) return;
+
+    const sedangTutup = kotakDetail.classList.contains("d-none");
+    if (sedangTutup) {
+        kotakDetail.classList.remove("d-none");
+        if (ikonPanah) ikonPanah.textContent = "▴";
+    } else {
+        kotakDetail.classList.add("d-none");
+        if (ikonPanah) ikonPanah.textContent = "▾";
+    }
+}
+
+document.addEventListener("click", function(e) {
+    const tombolAktif = e.target.closest(".btn-filter-jadwal");
+    if (!tombolAktif) return;
+
+    const kategori = tombolAktif.getAttribute("data-filter");
+    const barisSemua = document.querySelectorAll("#tbody-jadwal-waktu tr");
+    const tombolSemua = document.querySelectorAll(".btn-filter-jadwal");
+    let hitungTampil = 0;
+
+    // Reset gaya semua tombol filter
+    tombolSemua.forEach(function(btn) {
+        const tipe = btn.getAttribute("data-filter");
+        btn.classList.remove("btn-toska", "btn-success", "btn-warning", "btn-danger", "text-white", "text-dark");
+        if (tipe === "semua") btn.classList.add("btn-outline-secondary");
+        if (tipe === "sae")   btn.classList.add("btn-outline-success");
+        if (tipe === "aman")  btn.classList.add("btn-outline-warning", "text-dark");
+        if (tipe === "jhube") btn.classList.add("btn-outline-danger");
+    });
+
+    // Aktifkan warna tombol yang diklik
+    tombolAktif.classList.remove("btn-outline-secondary", "btn-outline-success", "btn-outline-warning", "btn-outline-danger");
+    if (kategori === "semua") tombolAktif.classList.add("btn-toska", "text-white");
+    if (kategori === "sae")   tombolAktif.classList.add("btn-success", "text-white");
+    if (kategori === "aman")  tombolAktif.classList.add("btn-warning", "text-dark");
+    if (kategori === "jhube") tombolAktif.classList.add("btn-danger", "text-white");
+
+    // Saring baris jadwal berdasarkan kategori
+    barisSemua.forEach(function(tr) {
+        const skor = parseInt(tr.getAttribute("data-skor"), 10) || 0;
+        let tampilkan = true;
+
+        if (kategori === "sae" && skor < 75) tampilkan = false;
+        if (kategori === "aman" && skor < 50) tampilkan = false;
+        if (kategori === "jhube" && skor >= 50) tampilkan = false;
+
+        if (tampilkan) {
+            tr.classList.remove("d-none");
+            hitungTampil++;
+        } else {
+            tr.classList.add("d-none");
+        }
+    });
+
+    const labelJumlah = document.getElementById("jumlah-blok-tampil");
+    if (labelJumlah) labelJumlah.textContent = hitungTampil;
+});
+
+
+
+
+function ambilGPS() {
+    if (!navigator.geolocation) {
+        alert("Browser ta’ nolongè GPS.");
+        return;
+    }
+    navigator.geolocation.getCurrentPosition(function(pos) {
+        document.getElementById("input-lat").value = pos.coords.latitude.toFixed(4);
+        document.getElementById("input-lon").value = pos.coords.longitude.toFixed(4);
+        prosesHitung();
+    });
+}
+
+function updateLiveClock() {
+    let now = new Date();
+    let tglHariIni = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
+
+    // Hitung ulang otomatis jika berganti hari (lewat tengah malam)
+    if (tglSholatAktif !== tglHariIni) {
+        tglSholatAktif = tglHariIni;
+        let lat = parseFloat(document.getElementById("input-lat").value) || -7.01;
+        let lon = parseFloat(document.getElementById("input-lon").value) || 113.86;
+        jadwalSholatLive = hisab.hitungJadwalSholat(now.getFullYear(), now.getMonth() + 1, now.getDate(), lat, lon, 7);
+
+        const wadahGridHeader = document.getElementById("live-grid-sholat");
+        if (wadahGridHeader) {
+            wadahGridHeader.innerHTML = jadwalSholatLive.map(s => `
+                <div class="col-3">
+                    <div id="box-sholat-${s.id}" class="px-1 py-1 rounded-2 border border-white border-opacity-10" style="background: rgba(0,0,0,0.18);">
+                        <span class="d-block text-white-50" style="font-size: 10px;">${s.nama}</span>
+                        <strong class="font-mono text-white" style="font-size: 11px;">${s.jam}</strong>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    document.getElementById("live-lokal").textContent = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}:${hisab.pad2(now.getSeconds())}`;
+
+    let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+    let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
+
+    let jamIst24 = Math.floor(totalDetikIstiwak / 3600);
+    let jamIst12 = jamIst24 % 12 || 12;
+    document.getElementById("live-istiwak").textContent = `${hisab.pad2(jamIst12)}:${hisab.pad2((totalDetikIstiwak % 3600) / 60)}:${hisab.pad2(totalDetikIstiwak % 60)}`;
+
+    // Hitung mundur real-time ke waktu Sholat / Imsak / Thulu' / Dhuha berikutnya
+    const elNama = document.getElementById("sholat-berikut-nama");
+    const elSisa = document.getElementById("sholat-berikut-sisa");
+
+    if (elNama && elSisa && jadwalSholatLive.length > 0) {
+        let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal);
+        let selisihDetik = 0;
+
+        if (target) {
+            selisihDetik = (target.menit * 60) - totalDetikLokal;
+        } else {
+            target = jadwalSholatLive[0];
+            selisihDetik = (86400 - totalDetikLokal) + (target.menit * 60);
+        }
+
+        let sJam = Math.floor(selisihDetik / 3600);
+        let sMnt = Math.floor((selisihDetik % 3600) / 60);
+        let sDtk = selisihDetik % 60;
+
+        elNama.textContent = `➔ ${target.nama} (${target.jam})`;
+        elSisa.textContent = `-${hisab.pad2(sJam)}:${hisab.pad2(sMnt)}:${hisab.pad2(sDtk)}`;
+
+        // Sorot kotak waktu berikutnya di grid header
+        jadwalSholatLive.forEach(s => {
+            const box = document.getElementById(`box-sholat-${s.id}`);
+            if (!box) return;
+            if (s.id === target.id) {
+                box.classList.remove("border-white", "border-opacity-10");
+                box.classList.add("border-warning");
+                box.style.background = "rgba(250, 204, 21, 0.22)";
+            } else {
+                box.classList.remove("border-warning");
+                box.classList.add("border-white", "border-opacity-10");
+                box.style.background = "rgba(0,0,0,0.18)";
+            }
+        });
+    }
+}
+
+
+
+function aktifkanNotifWaktu() {
+    if (!("Notification" in window)) {
+        alert("Browser ta’ nolongè fitur notifikasi.");
+        return;
+    }
+
+    // Buka kunci izin audio di browser saat pengguna klik tombol lonceng
+    audioSholawat.play().then(() => {
+        audioSholawat.pause();
+        audioSholawat.currentTime = 0;
+    }).catch(() => {});
+
+    Notification.requestPermission().then(function(izin) {
+        if (izin === "granted") {
+            notifAktif = true;
+            localStorage.setItem("9naga_notif_aktif", "1");
+            const btnNotif = document.getElementById("btn-notif-waktu");
+            btnNotif.classList.remove("text-white-50");
+            btnNotif.classList.add("text-warning");
+            btnNotif.title = "Notifikasi Obâna Bâkto (Aktif)";
+            document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
+            cekPerubahanWaktuNotif(true);
+        }
+    });
+}
+
+
+
+function cekPerubahanWaktuNotif(kirimLangsung = false) {
+    if (!notifAktif || Notification.permission !== "granted") return;
+
+    let now     = new Date();
+    let lat     = parseFloat(document.getElementById("input-lat").value) || -7.01;
+    let lon     = parseFloat(document.getElementById("input-lon").value) || 113.86;
+    let hajat   = document.getElementById("input-hajat").value || "umum";
+    let koreksi = parseInt(document.getElementById("input-koreksi").value, 10) || 1;
+    let jamStr  = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+
+    let analisa = hisab.analisisWaktu(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        now.getDate(),
+        jamStr,
+        lat,
+        lon,
+        7,
+        hajat,
+        koreksi
+    );
+
+    let daftarBlok = hisab.daftarPerJamIstiwak(
+        now.getFullYear(),
+        now.getMonth() + 1,
+        now.getDate(),
+        lat,
+        lon,
+        7,
+        hajat,
+        koreksi,
+        jamStr
+    );
+
+    let menitSekarang = (now.getHours() * 60) + now.getMinutes();
+    let blokAktif = daftarBlok.find(function(row) {
+        return (row.mulai_lokal_menit <= row.selesai_lokal_menit)
+            ? (menitSekarang >= row.mulai_lokal_menit && menitSekarang < row.selesai_lokal_menit)
+            : (menitSekarang >= row.mulai_lokal_menit || menitSekarang < row.selesai_lokal_menit);
+    });
+
+    let infoDurasiLive = "";
+    if (blokAktif) {
+        let sisaMenit = (blokAktif.selesai_lokal_menit - menitSekarang + 1440) % 1440;
+        let sisaTeks = sisaMenit >= 60
+            ? `${Math.floor(sisaMenit / 60)} jhâm ${sisaMenit % 60} mnt`
+            : `${sisaMenit} mnt`;
+        infoDurasiLive = ` Karè ${sisaTeks}`;
+    }
+
+    // Hitung mundur waktu Sholat / Imsak / Thulu' / Dhuha berikutnya
+    let daftarSholatNotif = hisab.hitungJadwalSholat(now.getFullYear(), now.getMonth() + 1, now.getDate(), lat, lon, 7);
+    let targetSholat = daftarSholatNotif.find(s => s.menit > menitSekarang);
+    let selisihMntSholat = 0;
+
+    if (targetSholat) {
+        selisihMntSholat = targetSholat.menit - menitSekarang;
+    } else {
+        targetSholat = daftarSholatNotif[0];
+        selisihMntSholat = (1440 - menitSekarang) + targetSholat.menit;
+    }
+
+    let sisaSholatTeks = selisihMntSholat >= 60
+        ? (selisihMntSholat % 60 > 0 ? `${Math.floor(selisihMntSholat / 60)} jhâm ${selisihMntSholat % 60} mnt` : `${Math.floor(selisihMntSholat / 60)} jhâm`)
+        : `${selisihMntSholat} mnt`;
+
+    // Cek apakah sedang dalam masa 41 menit sebelum Sobbu, Thulu', Dhuhur, Asar, Maghrib, Isya'
+    const daftarTargetTarhim = ['subuh', 'thuluk', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+    let isMasaTarhim = daftarTargetTarhim.includes(targetSholat.id) && selisihMntSholat > 0 && selisihMntSholat <= 41;
+
+    let infoSholatNotif = isMasaTarhim
+        ? `📿 Sholawat • ${selisihMntSholat} mnt polè ${targetSholat.nama} (${targetSholat.jam})`
+        : `🕌 ${targetSholat.nama} - ${targetSholat.jam} WIB ⏱️ -${sisaSholatTeks}`;
+
+    
+    // --- PEMICU SHOLAWAT 41 MENIT SEBELUM SUBUH, THULU', DZUHUR, ASHAR, MAGHRIB, ISYA ---
+    const daftarTargetSholawat = ['subuh', 'thuluk', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+    let tglHariIniKey = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
+
+    for (let s of daftarSholatNotif) {
+        if (!daftarTargetSholawat.includes(s.id)) continue;
+
+        let selisihKeWaktu = s.menit - menitSekarang;
+        // Antisipasi jika Subuh esok hari (saat pengecekan dilakukan lewat pukul 23:19)
+        if (s.id === 'subuh' && menitSekarang > s.menit) {
+            selisihKeWaktu = (1440 - menitSekarang) + s.menit;
+        }
+
+        if (selisihKeWaktu === 41) {
+            let kunciSholawat = `${tglHariIniKey}|${s.id}`;
+            if (sholawatTerakhirDiputar !== kunciSholawat) {
+                sholawatTerakhirDiputar = kunciSholawat;
+                audioSholawat.currentTime = 0;
+                audioSholawat.play().catch(err => console.log("Audio butuh interaksi klik layar:", err));
+            }
+        }
+    }
+
+    let bintangSekarang     = analisa.rincian_kitab["2. Sa’at Bintang"] || analisa.rincian_kitab["2. Sa'at Bintang"];
+    let nabiSekarang        = analisa.rincian_kitab["3. Sa’at Nabbih"]  || analisa.rincian_kitab["3. Sa'at Nabbih"];
+    let unsurSekarang       = analisa.rincian_kitab["4. Sa’at Alam"]    || analisa.rincian_kitab["4. Sa'at Alam"];
+    let dhejehSekarang      = analisa.rincian_kitab["5. Sa’at Jhèjèh"]  || analisa.rincian_kitab["5. Sa'at Jhèjèh"];
+    let manzilSekarang      = analisa.rincian_kitab["8. Posisi Bulân"]  || "";
+    let naghehDinahSekarang = analisa.rincian_kitab["11. Nagheh Dinah"] || "";
+    let naghehBulenSekarang = analisa.rincian_kitab["12. Nagheh Bulen"] || "";
+    let rijalSekarang       = analisa.rincian_kitab["13. Rijalul Ghaib"] || "";
+    let kalaSekarang        = analisa.rincian_kitab["14. Ngalè Tana"]    || "";
+    let wangkeSekarang      = analisa.rincian_kitab["15. Hajhât Rajâ"]   || "";
+    let taseSekarang        = analisa.rincian_kitab["16. Arè Tasè’"]     || analisa.rincian_kitab["16. Arè Tasè'"] || "";
+
+    let kunciBlok  = `${analisa.verdict.skor}|${bintangSekarang}|${nabiSekarang}|${unsurSekarang}|${dhejehSekarang}|${kalaSekarang}|${targetSholat.id}`;
+    let kunciMenit = `${kunciBlok}|${menitSekarang}`;
+
+    let isBlokBaru = (blokTerakhirNotif !== "" && !blokTerakhirNotif.startsWith(kunciBlok));
+
+    if (kirimLangsung || blokTerakhirNotif !== kunciMenit) {
+        blokTerakhirNotif = kunciMenit;
+
+        let bagianBintang = bintangSekarang.split(" — ");
+        let statusBintang = bagianBintang[1] ? bagianBintang[1].trim() : "";
+
+        let namaNabi   = nabiSekarang.split(" (")[0].replace("Nabi ", "").replace(" AS", "").replace(" SAW", "");
+        let namaUnsur  = unsurSekarang.split(" (")[0];
+        let namaDhejeh = dhejehSekarang.split(" — ")[0];
+
+        let statusManzil = manzilSekarang.split(" — ")[0];
+        if (statusManzil.includes("(") && statusManzil.includes(")")) {
+            statusManzil = statusManzil.split("(")[1].split(")")[0].trim();
+        }
+
+        let arahNaghehDinah = naghehDinahSekarang.includes("Cèthak è ")
+            ? naghehDinahSekarang.split("Cèthak è ")[1].replace(")", "").trim()
+            : naghehDinahSekarang;
+
+        let arahNaghehBulen = naghehBulenSekarang.includes("Posisi è ")
+            ? naghehBulenSekarang.split("Posisi è ")[1].replace(" Jhâuwi", "").trim()
+            : naghehBulenSekarang;
+
+        let arahRijal = rijalSekarang.includes("Posisi è ")
+          ? rijalSekarang.split("Posisi è ")[1].replace(")", "").trim()
+          : rijalSekarang;
+
+
+        let statusKala   = kalaSekarang.startsWith("Aktif") ? "Aktif" : "Aman";
+        let statusWangke = wangkeSekarang.startsWith("Aman") ? "Aman" : wangkeSekarang;
+        let statusTase   = taseSekarang.split(" (")[0].trim();
+
+        let tglAsli = analisa.verdict.tgl_hijriah;
+        let tglHijriahNotif = tglAsli;
+        if (tglAsli.includes("(") && tglAsli.includes(")")) {
+            let angkaTanggal = tglAsli.split(" ")[0];
+            let bulanMadura  = tglAsli.split("(")[1].split(")")[0];
+            let tahunHijriah = tglAsli.split(")")[1].trim();
+            tglHijriahNotif  = `${angkaTanggal} ${bulanMadura} ${tahunHijriah}`;
+        }
+
+        let ikonStatus = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
+        let judul      = `${infoSholatNotif}`;
+        let isi        = `${ikonStatus} ${analisa.verdict.skor}% ${analisa.verdict.status} ⏱️${infoDurasiLive}\n📅${analisa.verdict.info_waktu}, ${tglHijriahNotif} 🕑${analisa.verdict.jam_istiwak}\n🌿${namaUnsur} ⏳${namaDhejeh} 🧭${analisa.panduan.arah_sae} 👕${analisa.panduan.warna_klambhi}\n🕌${namaNabi} 🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}\n⭐${statusBintang} 🌌${statusManzil}\n⛵${statusTase} 💒${statusWangke} ⛏️${statusKala}`;
+
+        const opsiNotif = {
+            body: isi,
+            icon: "logo.png",
+            badge: "badge.png",
+            tag: "9naga-status-aktif",
+            renotify: (kirimLangsung || isBlokBaru),
+            silent: !(kirimLangsung || isBlokBaru),
+            requireInteraction: true // Ubah dari false menjadi true agar terus tampil
+        };
+
+
+        if ("serviceWorker" in navigator) {
+            navigator.serviceWorker.ready.then(function(reg) {
+                if (kirimLangsung || isBlokBaru) {
+                    reg.getNotifications({ tag: "9naga-status-aktif" }).then(function(list) {
+                        list.forEach(n => n.close());
+                        reg.showNotification(judul, opsiNotif);
+                    });
+                } else {
+                    reg.showNotification(judul, opsiNotif);
+                }
+            }).catch(function() {
+                new Notification(judul, opsiNotif);
+            });
+        } else {
+            new Notification(judul, opsiNotif);
+        }
+    }
+}
+
+
+
+window.addEventListener("DOMContentLoaded", function() {
+    setWaktuSekarang();
+    updateLiveClock();
+    setInterval(updateLiveClock, 1000);
+
+    // Fungsi penjadwalan presisi setiap pergantian menit (detik ke-00)
+    function jalankanSinkronMenit() {
+        let sekarang = new Date();
+        // Hitung sisa milidetik menuju detik ke-00 berikutnya (+50ms toleransi)
+        let sisaMs = ((60 - sekarang.getSeconds()) * 1000) - sekarang.getMilliseconds() + 50;
+
+        setTimeout(function() {
+            cekPerubahanWaktuNotif(false);
+            jalankanSinkronMenit(); // Jadwalkan ulang untuk menit berikutnya
+        }, sisaMs);
+    }
+
+    jalankanSinkronMenit();
+
+    document.addEventListener("visibilitychange", function() {
+        if (!document.hidden) {
+            updateLiveClock();
+            cekPerubahanWaktuNotif(false);
+        }
+    });
+
+    window.addEventListener("focus", function() {
+        updateLiveClock();
+        cekPerubahanWaktuNotif(false);
+    });
+
+    if (localStorage.getItem("9naga_notif_aktif") === "1" && "Notification" in window && Notification.permission === "granted") {
+        notifAktif = true;
+        const btnNotif = document.getElementById("btn-notif-waktu");
+        btnNotif.classList.remove("text-white-50");
+        btnNotif.classList.add("text-warning");
+        btnNotif.title = "Notifikasi Obâna Bâkto (Aktif)";
+        document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
+        cekPerubahanWaktuNotif(true);
+    }
+});
+
+
+
+let swBaruMenunggu = null;
+
+if ("serviceWorker" in navigator) {
+    window.addEventListener("load", function() {
+        navigator.serviceWorker.register("./sw.js").then(function(reg) {
+            if (reg.waiting) {
+                swBaruMenunggu = reg.waiting;
+                tampilkanBannerUpdate();
+            }
+
+            reg.addEventListener("updatefound", function() {
+                const swInstall = reg.installing;
+                if (!swInstall) return;
+
+                swInstall.addEventListener("statechange", function() {
+                    if (swInstall.state === "installed" && navigator.serviceWorker.controller) {
+                        swBaruMenunggu = swInstall;
+                        tampilkanBannerUpdate();
+                    }
+                });
+            });
+        });
+
+        let sedangReload = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function() {
+            if (!sedangReload) {
+                sedangReload = true;
+                window.location.reload();
+            }
+        });
+    });
+}
+
+function tampilkanBannerUpdate() {
+    const btnUpdate = document.getElementById("btn-update-pwa");
+    if (!btnUpdate) return;
+    btnUpdate.classList.remove("d-none");
+}
+
+document.addEventListener("click", function(e) {
+    const btn = e.target.closest("#btn-update-pwa");
+    if (!btn) return;
+
+    btn.disabled = true;
+    btn.title = "Nganyarraghi...";
+    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+
+    if (swBaruMenunggu) {
+        swBaruMenunggu.postMessage({ type: "SKIP_WAITING" });
+    }
+
+    setTimeout(function() {
+        window.location.reload();
+    }, 600);
+});
+
+
+
+let deferredPrompt;
+const btnInstall = document.getElementById("btn-install-pwa");
+
+function tampilkanBannerInstall() {
+    if (!btnInstall) return;
+    btnInstall.classList.remove("d-none");
+}
+
+function tutupBannerInstall() {
+    if (!btnInstall) return;
+    btnInstall.classList.add("d-none");
+}
+
+window.addEventListener("beforeinstallprompt", function(e) {
+    e.preventDefault();
+    deferredPrompt = e;
+    tampilkanBannerInstall();
+});
+
+if (btnInstall) {
+    btnInstall.addEventListener("click", function() {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        deferredPrompt.userChoice.then(function(res) {
+            if (res.outcome === "accepted") {
+                tutupBannerInstall();
+            }
+            deferredPrompt = null;
+        });
+    });
+}
+
+window.addEventListener("appinstalled", function() {
+    tutupBannerInstall();
+});
+
+</script>
+<script>
+// Jembatan Native Capacitor untuk Update Notifikasi Per Detik di Latar Belakang
+async function mulaiLayananDetikNative() {
+    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
+
+    const { ForegroundService } = window.Capacitor.Plugins;
+    const { LocalNotifications } = window.Capacitor.Plugins;
+
+    if (!ForegroundService) return;
+
+    // Minta izin notifikasi Android 13+
+    if (LocalNotifications) {
+        await LocalNotifications.requestPermissions();
+    }
+
+    // Jalankan Foreground Service awal
+    await ForegroundService.startForegroundService({
+        id: 9915,
+        title: '9Naga — BarokaAllah',
+        body: 'Nyiapaghi petongan bâkto Istiwak...',
+        smallIcon: 'ic_launcher',
+        notificationChannelId: '9naga_realtime_channel'
+    });
+
+    // Perbarui isi notifikasi setiap 1 detik secara terus-menerus
+    setInterval(async function() {
+        let now = new Date();
+        let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
+        let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
+        let hajat = document.getElementById("input-hajat")?.value || "umum";
+        let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
+        let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+
+        // Hitung Jam Istiwak + Detik Real-time
+        let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+        let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
+        let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
+        let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
+
+        // Hitung Mundur Sholat + Detik Real-time
+        let teksSholat = "";
+        if (jadwalSholatLive.length > 0) {
+            let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
+            let selisih = ((target.menit * 60) > totalDetikLokal)
+                ? ((target.menit * 60) - totalDetikLokal)
+                : ((86400 - totalDetikLokal) + (target.menit * 60));
+            teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
+        }
+
+        let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
+        let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
+
+        await ForegroundService.updateForegroundService({
+            id: 9915,
+            title: `${teksSholat} | Istiwak ${teksIstiwakDetik}`,
+            body: `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`,
+            smallIcon: 'ic_launcher'
+        });
+    }, 1000);
+}
+
+window.addEventListener('DOMContentLoaded', function() {
+    setTimeout(mulaiLayananDetikNative, 1500);
+});
+</script>
+
+</body>
+</html>

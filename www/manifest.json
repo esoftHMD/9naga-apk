@@ -1,0 +1,48 @@
+{
+  "id": "/",
+  "name": "9Naga — BarokaAllah",
+  "short_name": "9Naga",
+  "description": "Aplikasi 9Naga — BarokaAllah",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#00595c",
+  "theme_color": "#00595c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/logo-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/logo-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/screenshot-1.png",
+      "sizes": "738x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Halaman Utama 9Naga"
+    },
+    {
+      "src": "/screenshot-2.png",
+      "sizes": "738x1600",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Fitur Unggulan 9Naga"
+    }
+  ]
+}
