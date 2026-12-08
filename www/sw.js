@@ -9,6 +9,7 @@ const ASSETS_OFFLINE = [
     './manifest.json',
     './badge.png',
     './logo.png',
+    './adzan.mp3',
     './sholawat.mp3',
     './logo-192.png',
     './logo-512.png',
