@@ -24,6 +24,7 @@ import java.util.Calendar;
 import java.util.Locale;
 
 public class RealtimeNotifService extends Service {
+    public static RealtimeNotifService instance = null;
     public static int koreksiIstiwakDetik = 0;
     public static String daftarJadwal = "Imsak:240,Sobbu:250,Dhuhur:700,Ashar:890,Maghrib:1055,Isya:1125";
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
@@ -38,6 +39,7 @@ public class RealtimeNotifService extends Service {
     @Override
     public void onCreate() {
         super.onCreate();
+        instance = this;
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
@@ -68,7 +70,7 @@ public class RealtimeNotifService extends Service {
         sedangBunyi = false;
     }
 
-    private void putarAudioRaw(String namaRes) {
+    public void putarAudioRaw(String namaRes) {
         if (!audioAktif) return;
         try {
             int resId = getResources().getIdentifier(namaRes, "raw", getPackageName());
@@ -76,7 +78,7 @@ public class RealtimeNotifService extends Service {
 
             stopAudio();
 
-            // Set volume Alarm ke 41%
+            // Paksa volume Alarm ke 41% meski volume HP dalam posisi 0
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
                 int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
@@ -153,7 +155,6 @@ public class RealtimeNotifService extends Service {
                 if (isWaktuUtama) {
                     int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
 
-                    // 21 menit = 1260 detik sebelum adzan -> Putar Sholawat
                     if (sisaKeWaktu == 1260) {
                         String keySholawat = tglKey + "|sholawat|" + nm;
                         if (!kunciAudioTerakhir.equals(keySholawat)) {
@@ -161,7 +162,6 @@ public class RealtimeNotifService extends Service {
                             putarAudioRaw("sholawat");
                         }
                     } else if (sisaKeWaktu == 0) {
-                        // Tepat masuk waktu sholat -> Putar Adzan
                         String keyAdzan = tglKey + "|adzan|" + nm;
                         if (!kunciAudioTerakhir.equals(keyAdzan)) {
                             kunciAudioTerakhir = keyAdzan;
@@ -227,6 +227,7 @@ public class RealtimeNotifService extends Service {
 
     @Override
     public void onDestroy() {
+        instance = null;
         handler.removeCallbacks(ticker);
         stopAudio();
         super.onDestroy();
@@ -282,6 +283,12 @@ public class MainActivity extends BridgeActivity {
                 public void stopAudioNative() {
                     RealtimeNotifService.stopAudio();
                 }
+                @JavascriptInterface
+                public void tesAudioNative(String jenis) {
+                    if (RealtimeNotifService.instance != null) {
+                        RealtimeNotifService.instance.putarAudioRaw(jenis);
+                    }
+                }
             }, "Android9Naga");
         }
         if (Build.VERSION.SDK_INT >= 33) {
@@ -323,7 +330,8 @@ with open(m_path, "r") as f:
 
 perms = '''<uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />'''
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'''
 m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
 
 srv = '''    <service android:name=".RealtimeNotifService" android:exported="false" />
@@ -333,4 +341,4 @@ m = m.replace("</application>", srv, 1)
 with open(m_path, "w") as f:
     f.write(m)
 
-print("Konfigurasi native + sholawat 21 mnt + adzan volume 41% berhasil!")
+print("Konfigurasi native + tes audio 41% berhasil!")
