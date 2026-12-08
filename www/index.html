@@ -1328,7 +1328,15 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
         let ikonStatus = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
         let judul      = `${infoSholatNotif}`;
         let isi        = `${ikonStatus} ${analisa.verdict.skor}% ${analisa.verdict.status} ⏱️${infoDurasiLive}\n📅${analisa.verdict.info_waktu}, ${tglHijriahNotif} 🕑${analisa.verdict.jam_istiwak}\n🌿${namaUnsur} ⏳${namaDhejeh} 🧭${analisa.panduan.arah_sae} 👕${analisa.panduan.warna_klambhi}\n🕌${namaNabi} 🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}\n⭐${statusBintang} 🌌${statusManzil}\n⛵${statusTase} 💒${statusWangke} ⛏️${statusKala}`;
-
+        // --- TAMBAHKAN 7 BARIS INI DI SINI ---
+        if (window.Android9Naga && typeof layananNativeAktif !== 'undefined' && layananNativeAktif) {
+            let jadwalStr = (typeof jadwalSholatLive !== 'undefined' && jadwalSholatLive.length > 0)
+                ? jadwalSholatLive.map(s => `${s.nama}:${s.menit}`).join(",")
+                : "";
+            let isiTemplate = isi.replace(analisa.verdict.jam_istiwak, "{{ISTIWAK}}");
+            window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, isiTemplate);
+        }
+        // ------------------------------------
         const opsiNotif = {
             body: isi,
             icon: "logo.png",
@@ -1504,50 +1512,6 @@ window.addEventListener("appinstalled", function() {
 <script>
 let layananNativeAktif = true;
 
-function kirimDataKeNotifAndroid() {
-    if (!window.Android9Naga || !layananNativeAktif) return;
-
-    let now = new Date();
-    let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
-    let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
-    let hajat = document.getElementById("input-hajat")?.value || "umum";
-    let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
-    let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
-
-    let jadwalStr = "";
-    if (jadwalSholatLive.length > 0) {
-        jadwalStr = jadwalSholatLive.map(s => `${s.nama}:${s.menit}`).join(",");
-    }
-
-    let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
-    let ikonStatus = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
-
-    // Ambil teks dinamis dari DOM/analisis
-    let infoDurasiLive = document.getElementById("live-durasi")?.innerText?.trim() || "";
-    let tglHijriahNotif = document.getElementById("txt-hijriah")?.innerText?.trim() || "";
-    let namaUnsur = analisa.unsur?.nama || document.getElementById("txt-unsur")?.innerText?.trim() || "";
-    let namaDhejeh = analisa.dhejeh?.nama || document.getElementById("txt-dhejeh")?.innerText?.trim() || "";
-    let namaNabi = analisa.nabi?.nama || document.getElementById("txt-nabi")?.innerText?.trim() || "";
-    let arahNaghehDinah = analisa.nagheh_dinah?.arah || document.getElementById("txt-nagheh-dinah")?.innerText?.trim() || "";
-    let arahNaghehBulen = analisa.nagheh_bulen?.arah || document.getElementById("txt-nagheh-bulen")?.innerText?.trim() || "";
-    let arahRijal = analisa.rijalul_ghaib?.arah || document.getElementById("txt-rijal")?.innerText?.trim() || "";
-    let statusBintang = analisa.bintang?.status || document.getElementById("txt-bintang")?.innerText?.trim() || "";
-    let statusManzil = analisa.manzil?.nama || document.getElementById("txt-manzil")?.innerText?.trim() || "";
-    let statusTase = analisa.tase?.status || document.getElementById("txt-tase")?.innerText?.trim() || "";
-    let statusWangke = analisa.wangke?.status || document.getElementById("txt-wangke")?.innerText?.trim() || "";
-    let statusKala = analisa.kala?.status || document.getElementById("txt-kala")?.innerText?.trim() || "";
-
-    let templateIsi = `${ikonStatus} ${analisa.verdict.skor}% ${analisa.verdict.status} ⏱️${infoDurasiLive}\n` +
-        `📅${analisa.verdict.info_waktu}, ${tglHijriahNotif} 🕑{{ISTIWAK}}\n` +
-        `🌿${namaUnsur} ⏳${namaDhejeh} 🧭${analisa.panduan.arah_sae} 👕${analisa.panduan.warna_klambhi}\n` +
-        `🕌${namaNabi} 🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}\n` +
-        `⭐${statusBintang} 🌌${statusManzil}\n` +
-        `⛵${statusTase} 💒${statusWangke} ⛏️${statusKala}`;
-
-    window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, templateIsi);
-}
-
-
 const fungsiNotifWebAsli = aktifkanNotifWaktu;
 aktifkanNotifWaktu = function() {
     if (window.Android9Naga) {
@@ -1564,7 +1528,7 @@ aktifkanNotifWaktu = function() {
             btnNotif.classList.remove("text-white-50");
             btnNotif.classList.add("text-warning");
             document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
-            kirimDataKeNotifAndroid();
+            cekPerubahanWaktuNotif(false);
         }
     } else {
         fungsiNotifWebAsli();
@@ -1577,13 +1541,11 @@ window.addEventListener('DOMContentLoaded', function() {
         btnNotif.classList.remove("text-white-50");
         btnNotif.classList.add("text-warning");
         document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
-        setInterval(kirimDataKeNotifAndroid, 1000);
+        setTimeout(function() { cekPerubahanWaktuNotif(false); }, 1500);
+        setInterval(function() { cekPerubahanWaktuNotif(false); }, 5000);
     }
 });
 </script>
-
-
-
-
 </body>
 </html>
+
