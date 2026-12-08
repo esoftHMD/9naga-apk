@@ -1502,121 +1502,58 @@ window.addEventListener("appinstalled", function() {
 </script>
 
 <script>
-let intervalDetikNative = null;
-let layananNativeAktif = false;
+let layananNativeAktif = true;
 
-async function mulaiLayananDetikNative() {
-    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return false;
+function kirimDataKeNotifAndroid() {
+    if (!window.Android9Naga || !layananNativeAktif) return;
 
-    const { ForegroundService, LocalNotifications } = window.Capacitor.Plugins;
-    if (!ForegroundService) return false;
+    let now = new Date();
+    let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
+    let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
+    let hajat = document.getElementById("input-hajat")?.value || "umum";
+    let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
+    let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
 
-    try {
-        if (LocalNotifications) {
-            const perm = await LocalNotifications.requestPermissions();
-            if (perm.display !== 'granted') {
-                alert("Izin notifikasi ditolak. Aktifkan izin notifikasi di Setelan Aplikasi 9Naga.");
-                return false;
-            }
+    let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
+    let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
+    let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
+    let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
 
-            await LocalNotifications.createChannel({
-                id: '9naga_realtime_v2',
-                name: 'Jam Istiwak Real-Time',
-                description: 'Menampilkan waktu Istiwak dan hitung mundur sholat per detik',
-                importance: 4,
-                visibility: 1,
-                vibration: false
-            });
-        }
-
-        await ForegroundService.startForegroundService({
-            id: 9915,
-            title: '9Naga — BarokaAllah',
-            body: 'Nyiapaghi petongan bâkto Istiwak...',
-            smallIcon: 'ic_stat_9naga',
-            notificationChannelId: '9naga_realtime_v2'
-        });
-
-        layananNativeAktif = true;
-        localStorage.setItem("9naga_notif_aktif", "1");
-
-        const btnNotif = document.getElementById("btn-notif-waktu");
-        if (btnNotif) {
-            btnNotif.classList.remove("text-white-50");
-            btnNotif.classList.add("text-warning");
-            btnNotif.title = "Notifikasi Obâna Bâkto (Aktif)";
-            document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
-        }
-
-        if (intervalDetikNative) clearInterval(intervalDetikNative);
-
-        intervalDetikNative = setInterval(async function() {
-            let now = new Date();
-            let lat = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
-            let lon = parseFloat(document.getElementById("input-lon")?.value) || 113.86;
-            let hajat = document.getElementById("input-hajat")?.value || "umum";
-            let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
-            let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
-
-            let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
-            let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
-            let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
-            let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
-
-            let teksSholat = "";
-            if (jadwalSholatLive.length > 0) {
-                let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
-                let selisih = ((target.menit * 60) > totalDetikLokal)
-                    ? ((target.menit * 60) - totalDetikLokal)
-                    : ((86400 - totalDetikLokal) + (target.menit * 60));
-                teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
-            }
-
-            let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
-            let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
-
-            await ForegroundService.updateForegroundService({
-                id: 9915,
-                title: `${teksSholat ? teksSholat + ' | ' : ''}Istiwak ${teksIstiwakDetik}`,
-                body: `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`,
-                smallIcon: 'ic_stat_9naga',
-                notificationChannelId: '9naga_realtime_v2'
-            });
-        }, 1000);
-
-        return true;
-    } catch (err) {
-        alert("Gagal menyalakan layanan notifikasi: " + (err.message || err));
-        return false;
+    let teksSholat = "";
+    if (jadwalSholatLive.length > 0) {
+        let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
+        let selisih = ((target.menit * 60) > totalDetikLokal)
+            ? ((target.menit * 60) - totalDetikLokal)
+            : ((86400 - totalDetikLokal) + (target.menit * 60));
+        teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
     }
-}
 
-async function hentikanLayananDetikNative() {
-    if (!window.Capacitor || !window.Capacitor.isNativePlatform()) return;
-    const { ForegroundService } = window.Capacitor.Plugins;
-    if (intervalDetikNative) clearInterval(intervalDetikNative);
-    if (ForegroundService) {
-        await ForegroundService.stopForegroundService();
-    }
-    layananNativeAktif = false;
-    localStorage.setItem("9naga_notif_aktif", "0");
+    let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
+    let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
 
-    const btnNotif = document.getElementById("btn-notif-waktu");
-    if (btnNotif) {
-        btnNotif.classList.remove("text-warning");
-        btnNotif.classList.add("text-white-50");
-        btnNotif.title = "Notifikasi Obâna Bâkto (Mati)";
-        document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-secondary border border-dark rounded-circle";
-    }
+    let judul = `${teksSholat ? teksSholat + ' | ' : ''}Istiwak ${teksIstiwakDetik}`;
+    let isi = `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`;
+
+    window.Android9Naga.updateNotif(judul, isi);
 }
 
 const fungsiNotifWebAsli = aktifkanNotifWaktu;
-aktifkanNotifWaktu = async function() {
-    if (window.Capacitor && window.Capacitor.isNativePlatform()) {
+aktifkanNotifWaktu = function() {
+    if (window.Android9Naga) {
+        const btnNotif = document.getElementById("btn-notif-waktu");
         if (layananNativeAktif) {
-            await hentikanLayananDetikNative();
+            window.Android9Naga.stopService();
+            layananNativeAktif = false;
+            btnNotif.classList.remove("text-warning");
+            btnNotif.classList.add("text-white-50");
+            document.getElementById("status-notif-titik").className = "position-absolute top-0 end-0 translate-middle p-1 bg-secondary border border-dark rounded-circle";
         } else {
-            await mulaiLayananDetikNative();
+            window.Android9Naga.mulaiService();
+            layananNativeAktif = true;
+            btnNotif.classList.remove("text-white-50");
+            btnNotif.classList.add("text-warning");
+            document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
+            kirimDataKeNotifAndroid();
         }
     } else {
         fungsiNotifWebAsli();
@@ -1624,9 +1561,16 @@ aktifkanNotifWaktu = async function() {
 };
 
 window.addEventListener('DOMContentLoaded', function() {
-    setTimeout(mulaiLayananDetikNative, 2000);
+    if (window.Android9Naga) {
+        const btnNotif = document.getElementById("btn-notif-waktu");
+        btnNotif.classList.remove("text-white-50");
+        btnNotif.classList.add("text-warning");
+        document.getElementById("status-notif-titik").className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
+        setInterval(kirimDataKeNotifAndroid, 1000);
+    }
 });
 </script>
+
 
 
 
