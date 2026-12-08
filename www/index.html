@@ -187,12 +187,21 @@
                             <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm">
                         </div>
                     </div>
-                    <button type="button" onclick="ambilGPS()" class="btn btn-outline-secondary btn-sm w-100 mb-2">
-                        📍 Ghuna'aghi Lokasi GPS Samangkèn
-                    </button>
-                    <button type="button" onclick="tesSuaraSholawat()" class="btn btn-outline-success btn-sm w-100 mb-2">
-                        🔊 Tes Sowara Sholawat
-                    </button>
+                    <div class="d-flex gap-1 mb-2">
+                        <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm flex-fill">
+                            📍 GPS
+                        </button>
+                        <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat (Volume 41%)" class="btn btn-outline-success btn-sm flex-fill">
+                            🔊 Sholawat
+                        </button>
+                        <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan (Volume 41%)" class="btn btn-outline-primary btn-sm flex-fill">
+                            🕌 Adzan
+                        </button>
+                        <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm">
+                            ⏹
+                        </button>
+                    </div>
+
 
                     <div>
                         <label class="form-label mb-1">Koreksi Kalender Hijriah</label>
@@ -281,15 +290,18 @@ function stopAudioSholawat() {
     if (btnStop) btnStop.classList.add('d-none');
 }
 
-function tesSuaraSholawat() {
-    if (!audioSholawat.paused) {
-        stopAudioSholawat();
-        return;
+function tesSuaraNative(jenis) {
+    if (window.Android9Naga && window.Android9Naga.tesAudioNative) {
+        window.Android9Naga.tesAudioNative(jenis);
+        const btnStop = document.getElementById('btn-stop-sholawat');
+        if (btnStop) btnStop.classList.remove('d-none');
+    } else {
+        // Fallback jika dibuka lewat browser biasa
+        const file = (jenis === 'adzan') ? 'adzan.mp3' : 'sholawat.mp3';
+        const audioTes = new Audio(file);
+        audioTes.volume = 0.41;
+        audioTes.play().catch(() => alert("File " + file + " ta’ ètemmo."));
     }
-    audioSholawat.currentTime = 0;
-    audioSholawat.play().catch(function(err) {
-        alert("File sholawat.mp3 ta’ ètemmo otabâ èblokir browser.");
-    });
 }
 
 audioSholawat.addEventListener('play', function() {
