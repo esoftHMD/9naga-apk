@@ -279,10 +279,15 @@ public class MainActivity extends BridgeActivity {
                 public void stopService() {
                     MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
                 }
+                
                 @JavascriptInterface
                 public void stopAudioNative() {
                     RealtimeNotifService.stopAudio();
+                    Intent stopIntent = new Intent(MainActivity.this, RealtimeNotifService.class);
+                    stopIntent.setAction("STOP_AUDIO");
+                    startService(stopIntent);
                 }
+
                 @JavascriptInterface
                 public void tesAudioNative(String jenis) {
                     if (RealtimeNotifService.instance != null) {
