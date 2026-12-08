@@ -41,7 +41,9 @@ jobs:
       - name: Tambahkan Izin Notifikasi & Foreground Service
         run: |
           MANIFEST="android/app/src/main/AndroidManifest.xml"
+          sed -i 's/xmlns:android="http:\/\/https://android.com\/apk\/res\/android"/xmlns:android="http:\/\/https://android.com\/apk\/res\/android" xmlns:tools="http:\/\/https://android.com\/tools"/g' $MANIFEST
           sed -i 's/<uses-permission android:name="android.permission.INTERNET" \/>/<uses-permission android:name="android.permission.INTERNET" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" \/>\n    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" \/>\n    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" \/>\n    <uses-permission android:name="android.permission.WAKE_LOCK" \/>/g' $MANIFEST
+          sed -i 's/<\/application>/    <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false" tools:replace="android:foregroundServiceType" \/>\n    <\/application>/g' $MANIFEST
 
       - name: Kompilasi File APK
         run: |
