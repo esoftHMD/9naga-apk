@@ -10,7 +10,12 @@ import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.PendingIntent;
 import android.app.Service;
+import android.content.Context;
 import android.content.Intent;
+import android.content.res.AssetFileDescriptor;
+import android.media.AudioAttributes;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
 import android.os.Build;
 import android.os.Handler;
 import android.os.IBinder;
@@ -22,9 +27,13 @@ public class RealtimeNotifService extends Service {
     public static int koreksiIstiwakDetik = 0;
     public static String daftarJadwal = "Imsak:240,Sobbu:250,Dhuhur:700,Ashar:890,Maghrib:1055,Isya:1125";
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
-    
+    public static boolean audioAktif = true;
+
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
+    private static MediaPlayer mediaPlayer = null;
+    private static boolean sedangBunyi = false;
+    private String kunciAudioTerakhir = "";
 
     @Override
     public void onCreate() {
@@ -48,9 +57,62 @@ public class RealtimeNotifService extends Service {
         handler.postDelayed(ticker, 1000);
     }
 
+    public static void stopAudio() {
+        try {
+            if (mediaPlayer != null) {
+                if (mediaPlayer.isPlaying()) mediaPlayer.stop();
+                mediaPlayer.release();
+                mediaPlayer = null;
+            }
+        } catch (Exception ignored) {}
+        sedangBunyi = false;
+    }
+
+    private void putarAudioRaw(String namaRes) {
+        if (!audioAktif) return;
+        try {
+            int resId = getResources().getIdentifier(namaRes, "raw", getPackageName());
+            if (resId == 0) return;
+
+            stopAudio();
+
+            // Set volume Alarm ke 41%
+            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                int targetVol = Math.max(1, (int) Math.round(maxVol * 0.41));
+                am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
+            }
+
+            mediaPlayer = new MediaPlayer();
+            AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
+            if (afd == null) return;
+            mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
+            afd.close();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build());
+            } else {
+                mediaPlayer.setAudioStreamType(AudioManager.STREAM_ALARM);
+            }
+
+            mediaPlayer.prepare();
+            mediaPlayer.setVolume(1.0f, 1.0f);
+            mediaPlayer.setOnCompletionListener(mp -> stopAudio());
+            mediaPlayer.start();
+            sedangBunyi = true;
+        } catch (Exception ignored) {
+            sedangBunyi = false;
+        }
+    }
+
     private String[] bangunTeksRealtime() {
         Calendar now = Calendar.getInstance();
         int totalDetikLokal = (now.get(Calendar.HOUR_OF_DAY) * 3600) + (now.get(Calendar.MINUTE) * 60) + now.get(Calendar.SECOND);
+        String tglKey = String.format(Locale.US, "%04d-%02d-%02d", now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
 
         // Hitung Jam Istiwak Mandiri (JJ:MM:DD)
         int totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
@@ -60,7 +122,7 @@ public class RealtimeNotifService extends Service {
         int dtkIst = totalDetikIstiwak % 60;
         String teksIstiwak = String.format(Locale.US, "%02d:%02d:%02d", jamIst12, mntIst, dtkIst);
 
-        // Cari Jadwal Sholat Berikutnya
+        // Cari Jadwal Sholat Berikutnya & Pemicu Sholawat (21 mnt) / Adzan (0 mnt)
         String namaTarget = "Imsak";
         int menitTarget = 240;
         boolean ketemu = false;
@@ -69,15 +131,43 @@ public class RealtimeNotifService extends Service {
         for (int i = 0; i < items.length; i++) {
             String[] pair = items[i].split(":");
             if (pair.length == 2) {
-                int mnt = Integer.parseInt(pair[1]);
+                String nm = pair[0].trim();
+                int mnt = Integer.parseInt(pair[1].trim());
+                int tDetik = mnt * 60;
+
                 if (i == 0) {
-                    namaTarget = pair[0];
+                    namaTarget = nm;
                     menitTarget = mnt;
                 }
-                if ((mnt * 60) > totalDetikLokal && !ketemu) {
-                    namaTarget = pair[0];
+                if (tDetik > totalDetikLokal && !ketemu) {
+                    namaTarget = nm;
                     menitTarget = mnt;
                     ketemu = true;
+                }
+
+                boolean isWaktuUtama = nm.equalsIgnoreCase("Sobbu") || nm.equalsIgnoreCase("Subuh") ||
+                                       nm.equalsIgnoreCase("Dhuhur") || nm.equalsIgnoreCase("Dzuhur") ||
+                                       nm.equalsIgnoreCase("Ashar") || nm.equalsIgnoreCase("Asar") ||
+                                       nm.equalsIgnoreCase("Maghrib") || nm.equalsIgnoreCase("Isya") || nm.equalsIgnoreCase("Isya'");
+
+                if (isWaktuUtama) {
+                    int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
+
+                    // 21 menit = 1260 detik sebelum adzan -> Putar Sholawat
+                    if (sisaKeWaktu == 1260) {
+                        String keySholawat = tglKey + "|sholawat|" + nm;
+                        if (!kunciAudioTerakhir.equals(keySholawat)) {
+                            kunciAudioTerakhir = keySholawat;
+                            putarAudioRaw("sholawat");
+                        }
+                    } else if (sisaKeWaktu == 0) {
+                        // Tepat masuk waktu sholat -> Putar Adzan
+                        String keyAdzan = tglKey + "|adzan|" + nm;
+                        if (!kunciAudioTerakhir.equals(keyAdzan)) {
+                            kunciAudioTerakhir = keyAdzan;
+                            putarAudioRaw("adzan");
+                        }
+                    }
                 }
             }
         }
@@ -107,22 +197,38 @@ public class RealtimeNotifService extends Service {
             ? new Notification.Builder(this, "9naga_native_ch")
             : new Notification.Builder(this);
 
-        return b.setContentTitle(teks[0])
+        b.setContentTitle(teks[0])
             .setContentText(teks[1])
             .setStyle(new Notification.BigTextStyle().bigText(teks[1]))
             .setSmallIcon(R.drawable.ic_stat_9naga)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(pi)
-            .build();
+            .setContentIntent(pi);
+
+        if (sedangBunyi) {
+            Intent stopIntent = new Intent(this, RealtimeNotifService.class);
+            stopIntent.setAction("STOP_AUDIO");
+            PendingIntent stopPi = PendingIntent.getService(this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE);
+            b.addAction(android.R.drawable.ic_media_pause, "⏹ Ambuwâghi Sowara", stopPi);
+        }
+
+        return b.build();
     }
 
     @Override
-    public int onStartCommand(Intent intent, int flags, int startId) { return START_STICKY; }
+    public int onStartCommand(Intent intent, int flags, int startId) {
+        if (intent != null && "STOP_AUDIO".equals(intent.getAction())) {
+            stopAudio();
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm != null) nm.notify(9915, buatNotifikasi());
+        }
+        return START_STICKY;
+    }
 
     @Override
     public void onDestroy() {
         handler.removeCallbacks(ticker);
+        stopAudio();
         super.onDestroy();
     }
 
@@ -171,6 +277,10 @@ public class MainActivity extends BridgeActivity {
                 @JavascriptInterface
                 public void stopService() {
                     MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
+                }
+                @JavascriptInterface
+                public void stopAudioNative() {
+                    RealtimeNotifService.stopAudio();
                 }
             }, "Android9Naga");
         }
@@ -223,4 +333,4 @@ m = m.replace("</application>", srv, 1)
 with open(m_path, "w") as f:
     f.write(m)
 
-print("Konfigurasi native 6 baris berhasil!")
+print("Konfigurasi native + sholawat 21 mnt + adzan volume 41% berhasil!")
