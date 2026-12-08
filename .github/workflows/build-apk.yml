@@ -38,18 +38,29 @@ jobs:
           done
           npx cap sync android
 
-      - name: Tambahkan Izin Notifikasi & Foreground Service
+      - name: Konfigurasi Izin & Foreground Service AndroidManifest
         run: |
           python3 -c '
           path = "android/app/src/main/AndroidManifest.xml"
           with open(path, "r") as f:
               text = f.read()
+
+          if "xmlns:tools=" not in text:
+              text = text.replace("xmlns:android=\"http://android.com\"", "xmlns:android=\"http://android.com\" xmlns:tools=\"http://android.com\"", 1)
+
           perms = """<uses-permission android:name="android.permission.INTERNET" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
               <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />"""
           text = text.replace("<uses-permission android:name=\"android.permission.INTERNET\" />", perms, 1)
+
+          srv = """    <service android:name="io.capawesome.capacitorjs.plugins.foregroundservice.AndroidForegroundService" android:foregroundServiceType="specialUse" android:exported="false" tools:replace="android:foregroundServiceType">
+                  <property android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE" android:value="Real-time Islamic prayer and Istiwak time display" />
+              </service>
+          </application>"""
+          text = text.replace("</application>", srv, 1)
+
           with open(path, "w") as f:
               f.write(text)
           '
