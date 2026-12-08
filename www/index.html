@@ -1514,28 +1514,39 @@ function kirimDataKeNotifAndroid() {
     let koreksi = parseInt(document.getElementById("input-koreksi")?.value, 10) || 1;
     let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
 
-    let totalDetikLokal = (now.getHours() * 3600) + (now.getMinutes() * 60) + now.getSeconds();
-    let totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
-    let jamIst12 = (Math.floor(totalDetikIstiwak / 3600) % 12) || 12;
-    let teksIstiwakDetik = `${hisab.pad2(jamIst12)}:${hisab.pad2(Math.floor((totalDetikIstiwak % 3600) / 60))}:${hisab.pad2(totalDetikIstiwak % 60)}`;
-
-    let teksSholat = "";
+    let jadwalStr = "";
     if (jadwalSholatLive.length > 0) {
-        let target = jadwalSholatLive.find(s => (s.menit * 60) > totalDetikLokal) || jadwalSholatLive[0];
-        let selisih = ((target.menit * 60) > totalDetikLokal)
-            ? ((target.menit * 60) - totalDetikLokal)
-            : ((86400 - totalDetikLokal) + (target.menit * 60));
-        teksSholat = `🕌 ${target.nama} (-${hisab.pad2(Math.floor(selisih / 3600))}:${hisab.pad2(Math.floor((selisih % 3600) / 60))}:${hisab.pad2(selisih % 60)})`;
+        jadwalStr = jadwalSholatLive.map(s => `${s.nama}:${s.menit}`).join(",");
     }
 
     let analisa = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
-    let ikon = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
+    let ikonStatus = analisa.verdict.skor >= 75 ? "🟢" : (analisa.verdict.skor >= 50 ? "🟡" : "🔴");
 
-    let judul = `${teksSholat ? teksSholat + ' | ' : ''}Istiwak ${teksIstiwakDetik}`;
-    let isi = `${ikon} ${analisa.verdict.skor}% ${analisa.verdict.status} • 🧭 ${analisa.panduan.arah_sae} • 👕 ${analisa.panduan.warna_klambhi}`;
+    // Ambil teks dinamis dari DOM/analisis
+    let infoDurasiLive = document.getElementById("live-durasi")?.innerText?.trim() || "";
+    let tglHijriahNotif = document.getElementById("txt-hijriah")?.innerText?.trim() || "";
+    let namaUnsur = analisa.unsur?.nama || document.getElementById("txt-unsur")?.innerText?.trim() || "";
+    let namaDhejeh = analisa.dhejeh?.nama || document.getElementById("txt-dhejeh")?.innerText?.trim() || "";
+    let namaNabi = analisa.nabi?.nama || document.getElementById("txt-nabi")?.innerText?.trim() || "";
+    let arahNaghehDinah = analisa.nagheh_dinah?.arah || document.getElementById("txt-nagheh-dinah")?.innerText?.trim() || "";
+    let arahNaghehBulen = analisa.nagheh_bulen?.arah || document.getElementById("txt-nagheh-bulen")?.innerText?.trim() || "";
+    let arahRijal = analisa.rijalul_ghaib?.arah || document.getElementById("txt-rijal")?.innerText?.trim() || "";
+    let statusBintang = analisa.bintang?.status || document.getElementById("txt-bintang")?.innerText?.trim() || "";
+    let statusManzil = analisa.manzil?.nama || document.getElementById("txt-manzil")?.innerText?.trim() || "";
+    let statusTase = analisa.tase?.status || document.getElementById("txt-tase")?.innerText?.trim() || "";
+    let statusWangke = analisa.wangke?.status || document.getElementById("txt-wangke")?.innerText?.trim() || "";
+    let statusKala = analisa.kala?.status || document.getElementById("txt-kala")?.innerText?.trim() || "";
 
-    window.Android9Naga.updateNotif(judul, isi);
+    let templateIsi = `${ikonStatus} ${analisa.verdict.skor}% ${analisa.verdict.status} ⏱️${infoDurasiLive}\n` +
+        `📅${analisa.verdict.info_waktu}, ${tglHijriahNotif} 🕑{{ISTIWAK}}\n` +
+        `🌿${namaUnsur} ⏳${namaDhejeh} 🧭${analisa.panduan.arah_sae} 👕${analisa.panduan.warna_klambhi}\n` +
+        `🕌${namaNabi} 🐉${arahNaghehDinah} 🌙${arahNaghehBulen} 👻${arahRijal}\n` +
+        `⭐${statusBintang} 🌌${statusManzil}\n` +
+        `⛵${statusTase} 💒${statusWangke} ⛏️${statusKala}`;
+
+    window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, templateIsi);
 }
+
 
 const fungsiNotifWebAsli = aktifkanNotifWaktu;
 aktifkanNotifWaktu = function() {
