@@ -1,36 +1,44 @@
 import os
 import shutil
 
-# Konfigurasi Proyek Android
-PKG_NAME = "com.sangganaga.hisabmadura"
-PKG_PATH = PKG_NAME.replace(".", "/")
-BASE_DIR = "android_project"
-APP_MAIN = os.path.join(BASE_DIR, "app", "src", "main")
-JAVA_DIR = os.path.join(APP_MAIN, "java", PKG_PATH)
-RAW_DIR  = os.path.join(APP_MAIN, "res", "raw")
-ASSETS_DIR = os.path.join(APP_MAIN, "assets")
+# Konfigurasi Proyek Android (Sesuaikan PKG_NAME & BASE_DIR jika di proyek Anda berbeda)
+PKG_NAME   = "com.sangganaga.hisabmadura"
+PKG_PATH   = PKG_NAME.replace(".", "/")
+BASE_DIR   = "android"
+WWW_DIR    = "www"
 
-def buat_folder():
-    for d in [JAVA_DIR, RAW_DIR, ASSETS_DIR]:
-        os.makedirs(d, exist_ok=True)
-    print("[1/4] Struktur folder Android siap.")
+APP_MAIN   = os.path.join(BASE_DIR, "app", "src", "main")
+JAVA_DIR   = os.path.join(APP_MAIN, "java", PKG_PATH)
+RAW_DIR    = os.path.join(APP_MAIN, "res", "raw")
+ASSETS_DIR = os.path.join(APP_MAIN, "assets", "public")
 
-def salin_aset_dan_audio():
-    # 1. Salin seluruh file web ke assets
-    file_web = ["index.html", "hisab-madura.js", "referensi-kitab.js", "sw.js", "manifest.json", "logo.png", "badge.png"]
-    for f in file_web:
-        if os.path.exists(f):
-            shutil.copy2(f, os.path.join(ASSETS_DIR, f))
+def siapkan_direktori():
+    os.makedirs(JAVA_DIR, exist_ok=True)
+    os.makedirs(RAW_DIR, exist_ok=True)
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    print("[1/4] Direktori proyek Android siap.")
 
-    # 2. Salin 4 file audio MP3 ke res/raw/ (huruf kecil)
-    file_audio = ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]
-    for aud in file_audio:
-        if os.path.exists(aud):
-            shutil.copy2(aud, os.path.join(RAW_DIR, aud.lower()))
-            shutil.copy2(aud, os.path.join(ASSETS_DIR, aud))
+def salin_aset_dari_www():
+    # 1. Salin seluruh isi folder www ke assets/public
+    if os.path.exists(WWW_DIR):
+        for item in os.listdir(WWW_DIR):
+            s = os.path.join(WWW_DIR, item)
+            d = os.path.join(ASSETS_DIR, item)
+            if os.path.isdir(s):
+                shutil.copytree(s, d, dirs_exist_ok=True)
+            else:
+                shutil.copy2(s, d)
+
+    # 2. Salin 4 file audio MP3 dari www/ ke app/src/main/res/raw/
+    daftar_audio = ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]
+    for aud in daftar_audio:
+        sumber = os.path.join(WWW_DIR, aud)
+        if os.path.exists(sumber):
+            shutil.copy2(sumber, os.path.join(RAW_DIR, aud.lower()))
+            print(f"  [+] Berhasil menyalin {aud} ke res/raw/")
         else:
-            print(f"  [!] Peringatan: File {aud} tidak ditemukan di folder saat ini!")
-    print("[2/4] File web & 4 file audio MP3 berhasil disalin.")
+            print(f"  [!] Peringatan: {sumber} tidak ditemukan!")
+    print("[2/4] Penyalinan aset web & audio selesai.")
 
 def tulis_hisab_service():
     kode_service = f"""package {PKG_NAME}
@@ -148,7 +156,6 @@ class HisabForegroundService : Service() {{
                 sisaDetik = (86400 - totalDetikLokal) + (besok.second * 60)
             }}
 
-            // Cek pemicu otomatis Sholawat (-21 mnt) & Adzan (0 mnt)
             val wajibAdzan = setOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya")
             val wajibSholawat = setOf("Subuh", "Thuluk", "Dzuhur", "Ashar", "Maghrib", "Isya")
 
@@ -285,7 +292,7 @@ class HisabForegroundService : Service() {{
 """
     with open(os.path.join(JAVA_DIR, "HisabForegroundService.kt"), "w", encoding="utf-8") as f:
         f.write(kode_service)
-    print("[3/4] File HisabForegroundService.kt selesai dibuat.")
+    print("[3/4] HisabForegroundService.kt diperbarui.")
 
 def tulis_main_activity():
     kode_main = f"""package {PKG_NAME}
@@ -316,7 +323,7 @@ class MainActivity : AppCompatActivity() {{
         webView = WebView(this).apply {{
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
-            settings.setGeolocationEnabled = true
+            settings.setGeolocationEnabled(true)
             settings.mediaPlaybackRequiresUserGesture = false
             settings.allowFileAccess = true
 
@@ -331,7 +338,7 @@ class MainActivity : AppCompatActivity() {{
 
             webViewClient = WebViewClient()
             addJavascriptInterface(WebAppInterface(this@MainActivity), "Android9Naga")
-            loadUrl("file:///android_asset/index.html")
+            loadUrl("file:///android_asset/public/index.html")
         }}
 
         setContentView(webView)
@@ -436,11 +443,11 @@ class MainActivity : AppCompatActivity() {{
 """
     with open(os.path.join(JAVA_DIR, "MainActivity.kt"), "w", encoding="utf-8") as f:
         f.write(kode_main)
-    print("[4/4] File MainActivity.kt selesai dibuat.")
+    print("[4/4] MainActivity.kt diperbarui.")
 
 if __name__ == "__main__":
-    buat_folder()
-    salin_aset_dan_audio()
+    siapkan_direktori()
+    salin_aset_dari_www()
     tulis_hisab_service()
     tulis_main_activity()
     print("\nSelesai! Silakan build APK Anda kembali.")
