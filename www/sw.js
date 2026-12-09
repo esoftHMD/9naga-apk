@@ -1,4 +1,4 @@
-const CACHE_NAME = '9Naga-BarokaAllah-v9.9.19';
+const CACHE_NAME = '9Naga-BarokaAllah-v9.9.20';
 const ASSETS_OFFLINE = [
     './',
     './index.html',
@@ -55,9 +55,18 @@ self.addEventListener('activate', function(event) {
 });
 
 // 4. Strategi Cache-First: Ambil dari memori HP agar instan & tetap jalan saat offline
+
 self.addEventListener('fetch', function(event) {
     // Abaikan request selain GET (misalnya POST atau ekstensi browser)
     if (event.request.method !== 'GET') return;
+
+    // Bypass cache untuk file koreksi-hijriah.json dari server pusat
+    if (event.request.url.includes('koreksi-hijriah.json')) {
+        event.respondWith(
+            fetch(event.request, { cache: 'no-store' }).catch(() => new Response('{}'))
+        );
+        return;
+    }
 
     event.respondWith(
         caches.match(event.request, { ignoreSearch: true }).then(function(cachedResponse) {
@@ -70,6 +79,7 @@ self.addEventListener('fetch', function(event) {
         })
     );
 });
+
 
 // 5. Buka atau fokuskan aplikasi saat notifikasi perubahan waktu diklik pengguna
 self.addEventListener('notificationclick', function(event) {
