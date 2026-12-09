@@ -199,7 +199,7 @@ public class RealtimeNotifService extends Service {
         if (daftarBlok != null && !daftarBlok.isEmpty()) {
             String[] blokItems = daftarBlok.split(";;");
             for (String b : blokItems) {
-                String[] p = b.split("\\|");
+                String[] p = b.split("\\\\|");
                 if (p.length >= 11) {
                     try {
                         int mntMulai   = Integer.parseInt(p[0].trim());
