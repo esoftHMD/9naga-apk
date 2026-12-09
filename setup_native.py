@@ -4,13 +4,13 @@ import shutil
 pkg = "android/app/src/main/java/net/barokaallah/sembilannaga"
 os.makedirs(pkg, exist_ok=True)
 
-# 1. Bersihkan sisa file Kotlin (.kt) jika sempat terbuat sebelumnya
+# 1. Bersihkan sisa file Kotlin (.kt) jika masih ada agar tidak bentrok saat build
 for sisa_kt in ["MainActivity.kt", "HisabForegroundService.kt"]:
     path_kt = os.path.join(pkg, sisa_kt)
     if os.path.exists(path_kt):
         os.remove(path_kt)
 
-# 2. Pastikan 4 file audio dari www/ disalin ke res/raw/
+# 2. Salin 4 file audio MP3 dari folder www/ ke res/raw/
 raw_dir = "android/app/src/main/res/raw"
 os.makedirs(raw_dir, exist_ok=True)
 for aud in ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]:
@@ -43,6 +43,7 @@ public class RealtimeNotifService extends Service {
     public static RealtimeNotifService instance = null;
     public static int koreksiIstiwakDetik = 0;
     public static String daftarJadwal = "Imsak:240,Sobbu:250,Dhuhur:700,Ashar:890,Maghrib:1055,Isya:1125";
+    public static String daftarBlok = "";
     public static String templateJudul = "🕋 {{SHOLAT}} {{JAM_SHOLAT}} WIB | -{{COUNTDOWN}}";
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
     public static boolean audioAktif = true;
@@ -193,6 +194,36 @@ public class RealtimeNotifService extends Service {
             }
         }
 
+        // 3. Cek Pergantian Blok Waktu Mandiri (Istimewa >= 85 / Jhubâ' < 50)
+        if (daftarBlok != null && !daftarBlok.isEmpty() && (totalDetikLokal % 60 == 0)) {
+            int menitSekarang = totalDetikLokal / 60;
+            String[] blokItems = daftarBlok.split(",");
+            for (String bItem : blokItems) {
+                String[] bPair = bItem.split(":");
+                if (bPair.length == 2) {
+                    try {
+                        int mntMulai = Integer.parseInt(bPair[0].trim());
+                        int skorBlok = Integer.parseInt(bPair[1].trim());
+                        if (mntMulai == menitSekarang) {
+                            if (skorBlok >= 85) {
+                                String keyIst = tglKey + "|istimewa|" + mntMulai;
+                                if (!kunciAudioTerakhir.equals(keyIst)) {
+                                    kunciAudioTerakhir = keyIst;
+                                    putarAudioRaw("istimewa");
+                                }
+                            } else if (skorBlok < 50) {
+                                String keyJhub = tglKey + "|nengneng|" + mntMulai;
+                                if (!kunciAudioTerakhir.equals(keyJhub)) {
+                                    kunciAudioTerakhir = keyJhub;
+                                    putarAudioRaw("nengneng");
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {}
+                }
+            }
+        }
+
         int jamSholat = menitTarget / 60;
         int mntSholat = menitTarget % 60;
         int targetDetik = menitTarget * 60;
@@ -292,7 +323,7 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
-                public void syncData(int koreksiDetik, String jadwalStr, String templateJudul, String templateIsi) {
+                public void syncData(int koreksiDetik, String jadwalStr, String templateJudul, String templateIsi, String blokStr) {
                     RealtimeNotifService.koreksiIstiwakDetik = koreksiDetik;
                     if (jadwalStr != null && !jadwalStr.isEmpty()) {
                         RealtimeNotifService.daftarJadwal = jadwalStr;
@@ -302,6 +333,9 @@ public class MainActivity extends BridgeActivity {
                     }
                     if (templateIsi != null && !templateIsi.isEmpty()) {
                         RealtimeNotifService.templateIsi = templateIsi;
+                    }
+                    if (blokStr != null && !blokStr.isEmpty()) {
+                        RealtimeNotifService.daftarBlok = blokStr;
                     }
                 }
                 @JavascriptInterface
