@@ -1,7 +1,7 @@
 import os
 import shutil
 
-# Konfigurasi Proyek Android (Sesuaikan PKG_NAME & BASE_DIR jika di proyek Anda berbeda)
+# Sesuaikan nama package & folder proyek Anda jika berbeda
 PKG_NAME   = "com.sangganaga.hisabmadura"
 PKG_PATH   = PKG_NAME.replace(".", "/")
 BASE_DIR   = "android"
@@ -19,7 +19,6 @@ def siapkan_direktori():
     print("[1/4] Direktori proyek Android siap.")
 
 def salin_aset_dari_www():
-    # 1. Salin seluruh isi folder www ke assets/public
     if os.path.exists(WWW_DIR):
         for item in os.listdir(WWW_DIR):
             s = os.path.join(WWW_DIR, item)
@@ -29,15 +28,12 @@ def salin_aset_dari_www():
             else:
                 shutil.copy2(s, d)
 
-    # 2. Salin 4 file audio MP3 dari www/ ke app/src/main/res/raw/
     daftar_audio = ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]
     for aud in daftar_audio:
         sumber = os.path.join(WWW_DIR, aud)
         if os.path.exists(sumber):
             shutil.copy2(sumber, os.path.join(RAW_DIR, aud.lower()))
             print(f"  [+] Berhasil menyalin {aud} ke res/raw/")
-        else:
-            print(f"  [!] Peringatan: {sumber} tidak ditemukan!")
     print("[2/4] Penyalinan aset web & audio selesai.")
 
 def tulis_hisab_service():
@@ -46,6 +42,7 @@ def tulis_hisab_service():
 import android.app.*
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.MediaPlayer
 import android.os.*
@@ -54,7 +51,7 @@ import java.util.*
 
 class HisabForegroundService : Service() {{
 
-    private val CHANNEL_ID = "9naga_hisab_channel"
+    private val CHANNEL_ID = "9naga_hisab_live_v2"
     private val NOTIF_ID = 9001
     private val handler = Handler(Looper.getMainLooper())
 
@@ -77,7 +74,16 @@ class HisabForegroundService : Service() {{
     override fun onCreate() {{
         super.onCreate()
         buatNotificationChannel()
-        startForeground(NOTIF_ID, bangunNotifikasi("Hisab Madura 9 Naga", "Nyiapaghi bâkto..."))
+        val notifAwal = bangunNotifikasi("Hisab Madura 9 Naga", "Nyiapaghi bâkto...")
+        try {{
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {{
+                startForeground(NOTIF_ID, notifAwal, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK)
+            }} else {{
+                startForeground(NOTIF_ID, notifAwal)
+            }}
+        }} catch (e: Exception) {{
+            startForeground(NOTIF_ID, notifAwal)
+        }}
         handler.post(tickerRunnable)
     }}
 
@@ -270,14 +276,15 @@ class HisabForegroundService : Service() {{
             .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setSilent(true)
+            .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+            .setCategory(NotificationCompat.CATEGORY_SERVICE)
             .build()
     }}
 
     private fun buatNotificationChannel() {{
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
             val channel = NotificationChannel(
-                CHANNEL_ID, "Hisab Madura 9 Naga Live", NotificationManager.IMPORTANCE_LOW
+                CHANNEL_ID, "Hisab Madura 9 Naga Live", NotificationManager.IMPORTANCE_DEFAULT
             ).apply {{
                 setSound(null, null)
                 enableVibration(false)
@@ -302,12 +309,15 @@ import android.annotation.SuppressLint
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import android.webkit.*
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
 
 class MainActivity : AppCompatActivity() {{
 
@@ -316,6 +326,15 @@ class MainActivity : AppCompatActivity() {{
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {{
         super.onCreate(savedInstanceState)
+
+        supportActionBar?.hide()
+        window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+        window.statusBarColor = Color.parseColor("#00595c")
+        window.navigationBarColor = Color.parseColor("#00595c")
+        WindowCompat.getInsetsController(window, window.decorView)?.apply {{
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
+        }}
 
         mintaIzinPenting()
         mulaiLayananNative()
@@ -342,6 +361,17 @@ class MainActivity : AppCompatActivity() {{
         }}
 
         setContentView(webView)
+    }}
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {{
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode == 101) {{
+            mulaiLayananNative()
+        }}
     }}
 
     private fun mintaIzinPenting() {{
