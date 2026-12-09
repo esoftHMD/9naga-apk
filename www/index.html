@@ -271,22 +271,24 @@ let blokTerakhirNotif = '';
 let jadwalSholatLive = [];
 let tglSholatAktif = '';
 let sholawatTerakhirDiputar = '';
+
 let audioTesWeb = null;
 const audioSholawat = new Audio('sholawat.mp3');
+const audioIstimewa = new Audio('istimewa.mp3');
+const audioNengneng = new Audio('nengneng.mp3');
 audioSholawat.preload = 'auto';
+audioIstimewa.preload = 'auto';
+audioNengneng.preload = 'auto';
 
 function stopAudioSholawat() {
-    try {
-        audioSholawat.pause();
-        audioSholawat.currentTime = 0;
-    } catch (e) {}
-
-    try {
-        if (audioTesWeb) {
-            audioTesWeb.pause();
-            audioTesWeb.currentTime = 0;
-        }
-    } catch (e) {}
+    [audioSholawat, audioIstimewa, audioNengneng, audioTesWeb].forEach(aud => {
+        try {
+            if (aud) {
+                aud.pause();
+                aud.currentTime = 0;
+            }
+        } catch (e) {}
+    });
 
     try {
         if (typeof window.Android9Naga !== 'undefined' && window.Android9Naga !== null) {
@@ -297,6 +299,7 @@ function stopAudioSholawat() {
     const btnStop = document.getElementById('btn-stop-sholawat');
     if (btnStop) btnStop.classList.add('d-none');
 }
+
 
 function tesSuaraNative(jenis) {
     stopAudioSholawat();
@@ -324,14 +327,16 @@ function tesSuaraNative(jenis) {
     });
 }
 
-audioSholawat.addEventListener('play', function() {
-    const btnStop = document.getElementById('btn-stop-sholawat');
-    if (btnStop) btnStop.classList.remove('d-none');
-});
 
-audioSholawat.addEventListener('ended', function() {
-    const btnStop = document.getElementById('btn-stop-sholawat');
-    if (btnStop) btnStop.classList.add('d-none');
+[audioSholawat, audioIstimewa, audioNengneng].forEach(aud => {
+    aud.addEventListener('play', function() {
+        const btnStop = document.getElementById('btn-stop-sholawat');
+        if (btnStop) btnStop.classList.remove('d-none');
+    });
+    aud.addEventListener('ended', function() {
+        const btnStop = document.getElementById('btn-stop-sholawat');
+        if (btnStop) btnStop.classList.add('d-none');
+    });
 });
 
 const namaBulanMasehi = ['', 'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
@@ -1161,10 +1166,12 @@ function aktifkanNotifWaktu() {
         return;
     }
 
-    audioSholawat.play().then(() => {
-        audioSholawat.pause();
-        audioSholawat.currentTime = 0;
-    }).catch(() => {});
+    [audioSholawat, audioIstimewa, audioNengneng].forEach(aud => {
+        aud.play().then(() => {
+            aud.pause();
+            aud.currentTime = 0;
+        }).catch(() => {});
+    });
 
     Notification.requestPermission().then(function(izin) {
         if (izin === "granted") {
@@ -1253,6 +1260,21 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
 
     if (kirimLangsung || blokTerakhirNotif !== kunciMenit) {
         blokTerakhirNotif = kunciMenit;
+
+        // BUNYI OTOMATIS SAAT PERGANTIAN BLOK WAKTU (SANGAT BECCE' / JHUBA')
+        if (isBlokBaru) {
+            let skorSekarang = analisa.verdict.skor;
+            if (skorSekarang >= 85) {
+                stopAudioSholawat();
+                audioIstimewa.currentTime = 0;
+                audioIstimewa.play().catch(() => {});
+            } else if (skorSekarang < 50) {
+                stopAudioSholawat();
+                audioNengneng.currentTime = 0;
+                audioNengneng.play().catch(() => {});
+            }
+        }
+
 
         let sisaSholatTeks = selisihMntSholat >= 60
             ? (selisihMntSholat % 60 > 0 ? `${Math.floor(selisihMntSholat / 60)} jhâm ${selisihMntSholat % 60} mnt` : `${Math.floor(selisihMntSholat / 60)} jhâm`)
