@@ -1,4 +1,4 @@
-const CACHE_NAME = '9Naga-BarokaAllah-v9.9.17';
+const CACHE_NAME = '9Naga-BarokaAllah-v9.9.19';
 const ASSETS_OFFLINE = [
     './',
     './index.html',
@@ -11,6 +11,8 @@ const ASSETS_OFFLINE = [
     './logo.png',
     './adzan.mp3',
     './sholawat.mp3',
+    './istimewa.mp3',
+    './nengneng.mp3',
     './logo-192.png',
     './logo-512.png',
     './logo-maskable.png',
