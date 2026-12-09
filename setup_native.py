@@ -134,6 +134,7 @@ public class RealtimeNotifService extends Service {
     private String[] bangunTeksRealtime() {
         Calendar now = Calendar.getInstance();
         int totalDetikLokal = (now.get(Calendar.HOUR_OF_DAY) * 3600) + (now.get(Calendar.MINUTE) * 60) + now.get(Calendar.SECOND);
+        int menitSekarang = totalDetikLokal / 60;
         String tglKey = String.format(Locale.US, "%04d-%02d-%02d", now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
 
         // 1. Hitung Jam Istiwak Mandiri (JJ:MM:DD)
@@ -192,24 +193,51 @@ public class RealtimeNotifService extends Service {
             }
         }
 
-        // 3. Cek Pergantian Blok Waktu Mandiri (Istimewa >= 85 / Jhubâ' < 50)
-        if (!daftarBlok.isEmpty() && (totalDetikLokal % 60 == 0)) {
-            int menitSekarang = totalDetikLokal / 60;
-            for (String b : daftarBlok.split(",")) {
-                String[] p = b.split(":");
-                if (p.length == 2) {
+        // 3. Cek Blok Aktif Saat Ini (Otomatis Update Teks Skor Notif + Sisa Durasi + Bunyi Pergantian Blok)
+        String isiFinal = templateIsi.replace("{{ISTIWAK}}", teksIstiwak);
+
+        if (daftarBlok != null && !daftarBlok.isEmpty()) {
+            String[] blokItems = daftarBlok.split(";;");
+            for (String b : blokItems) {
+                String[] p = b.split("\\|");
+                if (p.length >= 11) {
                     try {
-                        int mntMulai = Integer.parseInt(p[0].trim());
-                        int skor = Integer.parseInt(p[1].trim());
-                        if (mntMulai == menitSekarang) {
-                            String audio = (skor >= 85) ? "istimewa" : (skor < 50 ? "nengneng" : "");
-                            if (!audio.isEmpty()) {
-                                String keyBlok = tglKey + "|" + audio + "|" + menitSekarang;
-                                if (!kunciAudioTerakhir.equals(keyBlok)) {
-                                    kunciAudioTerakhir = keyBlok;
-                                    putarAudioRaw(audio);
+                        int mntMulai   = Integer.parseInt(p[0].trim());
+                        int mntSelesai = Integer.parseInt(p[1].trim());
+                        int skor       = Integer.parseInt(p[2].trim());
+
+                        boolean aktif = (mntMulai <= mntSelesai)
+                            ? (menitSekarang >= mntMulai && menitSekarang < mntSelesai)
+                            : (menitSekarang >= mntMulai || menitSekarang < mntSelesai);
+
+                        if (aktif) {
+                            // Pemicu audio tepat saat pergantian blok (detik ke-0)
+                            if (mntMulai == menitSekarang && (totalDetikLokal % 60 == 0)) {
+                                String audio = (skor >= 85) ? "istimewa" : (skor < 50 ? "nengneng" : "");
+                                if (!audio.isEmpty()) {
+                                    String keyBlok = tglKey + "|" + audio + "|" + mntMulai;
+                                    if (!kunciAudioTerakhir.equals(keyBlok)) {
+                                        kunciAudioTerakhir = keyBlok;
+                                        putarAudioRaw(audio);
+                                    }
                                 }
                             }
+
+                            // Hitung mundur sisa durasi blok aktif (JJ:MM:DD)
+                            int detikSelesai = mntSelesai * 60;
+                            int sisaBlokDtk  = (detikSelesai - totalDetikLokal + 86400) % 86400;
+                            String sisaBlokStr = String.format(
+                                Locale.US, " Karè %02d:%02d:%02d",
+                                sisaBlokDtk / 3600, (sisaBlokDtk % 3600) / 60, sisaBlokDtk % 60
+                            );
+
+                            String ikonSkor = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
+                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " • ⏱️" + sisaBlokStr + "\n" +
+                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\n" +
+                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\n" +
+                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\n" +
+                                       p[10];
+                            break;
                         }
                     } catch (Exception ignored) {}
                 }
@@ -233,8 +261,6 @@ public class RealtimeNotifService extends Service {
             .replace("{{SHOLAT}}", namaTarget)
             .replace("{{JAM_SHOLAT}}", jamSholatStr)
             .replace("{{COUNTDOWN}}", countdownStr);
-
-        String isiFinal = templateIsi.replace("{{ISTIWAK}}", teksIstiwak);
 
         return new String[]{judul, isiFinal};
     }
@@ -420,5 +446,3 @@ with open(m_path, "w", encoding="utf-8") as f:
     f.write(m)
 
 print("Konfigurasi native terpadu berhasil!")
-
-
