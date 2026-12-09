@@ -276,6 +276,21 @@ document.addEventListener('DOMContentLoaded', function() {
         ['Doa Kalowar Bengko', '<code>Bismillahi tawakkaltu \'alallah, la haula wa la quwwata illa billah</code>'],
         ['Kunci Kasalamadhân', 'Niat ikhlas, sedekah sabellunna mangkat, sareng tawakal samporna.']
     ]);
+    const s22 = tbl(['Dhinah (Arè)', 'Bhârna Klambhi Saè', 'Watak & Kaguna’an'], [
+        ['Ahad', 'Konèng / Potè', 'Wibawa, cahaya mata’arè; saè ngadhebbi pejabat.'],
+        ['Sennin', 'Konèng / Potè', 'Tennang & jhernè; saè molaè kalakoan anyar.'],
+        ['Salasa', 'Mèra / Konèng', 'Bângal & semangat; cocok usaha kerras.'],
+        ['Rebbhu', 'Celleng / Potè', 'Koko & wibawa; saè nyarè èlmo & akad.'],
+        ['Kemmis', 'Bhiru / Mèra', 'Bârâka & dermawan; saè hajatan & silaturahmi.'],
+        ["Juma'at", 'Potè / Bhiru', 'Socè & damai; saè ibâdâ, sedekah & akabin.'],
+        ['Satto', 'Celleng / Mèra', 'Tegghu & sabbhâr; saè atanè & maddek bengko.']
+    ]) + tbl(['Pasaran (Pancawara)', 'Bhârna Saè', 'Arah Mata Angin'], [
+        ['Manis (Legi)', 'Potè (Putih)', 'Tèmor (Timur)'],
+        ['Paèng (Pahing)', 'Mèra (Merah)', 'Lao’ (Selatan)'],
+        ['Pon', 'Konèng (Kuning)', 'Bârâ’ (Barat)'],
+        ['Bâgi (Wage)', 'Celleng (Hitam)', 'Dâjâ (Utara)'],
+        ['Klèbun (Kliwon)', 'Mancawarna (Campuran)', 'Tengnga (Pusat)']
+    ]);
 
     const daftarBagianRef = [
         ['ref-1', '1. Jhâm Suryâ, Istiwak & Bâkto Bârâka', 'Falak Pesantren, Al-Madkhal, Bidayatul Hidayah & Latha’iful Ma’arif', s1],
@@ -297,7 +312,8 @@ document.addEventListener('DOMContentLoaded', function() {
         ['ref-18', '18. Adab Kalowar Bengko & Arah Pintu', 'Kitab Bahjatul Masa’il & Adab as-Safar', s18],
         ['ref-19', '19. Bâkto Atambhâ & Hijamah (Bekam)', 'Kitab Tashilul Manafi’ & Thibbun Nabawi', s19],
         ['ref-20', '20. Wewangian & Logam Penyelaras Arè', 'Kitab Jawahirul Khams & Asrarul Auliya’', s20],
-        ['ref-21', '21. Doa Kalowar Bengko & Adab Tawakal', 'Kitab Ihya’ Ulumuddin (Imam Al-Ghazali)', s21]
+        ['ref-21', '21. Doa Kalowar Bengko & Adab Tawakal', 'Kitab Ihya’ Ulumuddin (Imam Al-Ghazali)', s21],
+        ['ref-22', '22. Bhârna Klambhi Dhinah & Pasaran (Opsional)', 'Kitab Mujarrobat & Palintangan Pegon Madura', s22]
     ];
 
 
