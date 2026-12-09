@@ -56,57 +56,82 @@
                 </div>
             </a>
 
-            <!-- MENU IKON POJOK KANAN ATAS -->
-            <div class="header-nav-pill">
-                <!-- 1. Lompat Waktu Terbaik -->
-                <button type="button" onclick="lompatKeWaktuTerbaik()" title="Langsong Lompat ka Bâkto Palèng Saè" class="btn-header-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            <!-- MENU IKON POJOK KANAN ATAS (Area Sentuh Lega untuk HP) -->
+            <div class="header-nav-pill d-flex align-items-center gap-1 p-1">
+                <!-- 1. Tombol Stop Audio (Muncul hanya saat audio berbunyi) -->
+                <button type="button" id="btn-stop-sholawat" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-danger btn-sm d-none rounded-pill d-inline-flex align-items-center justify-content-center" style="min-width: 40px; min-height: 40px;">
+                    ⏹
                 </button>
 
-                <!-- 2. Daftar Waktu Terbaik 30 Hari -->
-                <button type="button" onclick="bukaDaftarWaktuSae()" title="Daftar Bâkto Saè 30 Arè" class="btn-header-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                <!-- 2. Tombol Notifikasi Live -->
+                <button type="button" id="btn-notif-waktu" onclick="aktifkanNotifWaktu()" title="Notifikasi Obâna Bâkto" class="btn btn-link text-warning position-relative text-decoration-none d-inline-flex align-items-center justify-content-center rounded-circle fs-5" style="min-width: 42px; min-height: 42px;">
+                    🔔
+                    <span id="status-notif-titik" class="position-absolute p-1 bg-success border border-light rounded-circle" style="top: 8px; right: 8px;"></span>
                 </button>
 
-                <!-- 3. Kembali ke Waktu Sekarang -->
-                <button type="button" onclick="setWaktuSekarang()" title="Bâli ka Bâkto Samangkèn" class="btn-header-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <!-- 3. Tombol Buka/Tutup Form Pengaturan -->
+                <button type="button" id="btn-toggle-form" onclick="toggleFormHisab()" title="Ator Tanggal, Hajat & GPS" class="btn btn-link text-white text-decoration-none d-inline-flex align-items-center justify-content-center rounded-circle fs-5" style="min-width: 42px; min-height: 42px;">
+                    ⚙️
                 </button>
 
-                <!-- 4. Buka / Tutup Form Pencarian -->
-                <button type="button" id="btn-toggle-form" onclick="toggleFormHisab()" title="Bukka’ / Totop Form Pencarian" class="btn-header-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-                </button>
+                <!-- 4. Menu Titik Tiga (Menampung Fitur Tambahan) -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-white text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center rounded-circle fs-5" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Lainnya" style="min-width: 42px; min-height: 42px;">
+                        ⋮
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="setWaktuSekarang()">
+                                🕒 Bâkto Samangkèn (Reset)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="lompatKeWaktuTerbaik()">
+                                ⚡ Bâkto Saè Saterrossa
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="bukaDaftarWaktuSae()">
+                                ✨ Daftar Bâkto Saè (30 Arè)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="bukaModalRujukan('ref-1')">
+                                📖 Tabel Rujukan Kitab
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <button type="button" id="btn-install-pwa" class="dropdown-item py-2 px-3 d-none text-success fw-bold">
+                                📲 Install Aplikasi
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" id="btn-update-pwa" class="dropdown-item py-2 px-3 d-none text-primary fw-bold">
+                                🔄 Anyarraghi Versi (Update)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="togglePreviewNotif()">
+                                🔔 Cek Tampilan Notif
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li class="px-3 py-1">
+                            <span class="d-block text-muted mb-1" style="font-size: 11px;">🔠 Ukuran Tolèsan</span>
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <button type="button" onclick="ubahUkuranFont(-1); event.stopPropagation();" class="btn btn-outline-secondary fw-bold">A-</button>
+                                <button type="button" onclick="ubahUkuranFont(0); event.stopPropagation();" class="btn btn-outline-secondary" id="label-ukuran-font">100%</button>
+                                <button type="button" onclick="ubahUkuranFont(1); event.stopPropagation();" class="btn btn-outline-secondary fw-bold">A+</button>
+                            </div>
+                        </li>
 
-                <span class="header-divider"></span>
-
-                <!-- 5. Rujukan Tabel & Rumus Kitab -->
-                <button type="button" onclick="bukaModalRujukan('semua')" title="Rujukan Tabel & Rumus Kitab" class="btn-header-icon">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-                </button>
-
-                <!-- 6. Notifikasi Perubahan Waktu -->
-                <button type="button" id="btn-notif-waktu" onclick="aktifkanNotifWaktu()" title="Notifikasi Obâna Bâkto (Mati)" class="btn-header-icon text-white-50">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                    <span id="status-notif-titik" class="position-absolute top-0 end-0 translate-middle p-1 bg-secondary border border-dark rounded-circle" style="margin-top: 6px; margin-right: -2px;"></span>
-                </button>
-
-                <!-- 7. Install PWA -->
-                <button type="button" id="btn-install-pwa" title="Pasang Aplikasi ka Layar HP" class="d-none btn-header-icon text-info">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                </button>
-
-                <!-- 8. Update PWA -->
-                <button type="button" id="btn-update-pwa" title="✨ Bâdâ Versi Anyar! Klik ka’angghuy Muat Ulang" class="d-none btn-header-icon text-warning">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
-                    <span class="position-absolute top-0 end-0 translate-middle p-1 bg-danger border border-light rounded-circle" style="margin-top: 6px; margin-right: -2px;"></span>
-                </button>
-
-                <!-- 9. Stop Audio Sholawat -->
-                <button type="button" id="btn-stop-sholawat" onclick="stopAudioSholawat()" title="Ambuwâghi Sholawat (Stop Audio)" class="d-none btn-header-icon text-danger bg-white shadow-sm ms-1">
-                    <svg width="21" height="21" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
-                </button>
+                    </ul>
+                </div>
             </div>
+
+
+            
         </div>
 
         <!-- INFO TANGGAL HARI INI -->
@@ -141,7 +166,11 @@
 
     <!-- FORM INPUT PENCARIAN (Tersembunyi secara default) -->
     <div id="wadah-form-hisab" class="d-none bg-toska px-0 pb-4">
-        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-3 shadow-sm">
+        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <span class="fw-bold text-toska" style="font-size: 11px;">⚙️ Ator Tanggal, Hajat & Lokasi</span>
+                <button type="button" onclick="toggleFormHisab()" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
+            </div>
             <div class="row g-2 mb-2">
                 <div class="col-6">
                     <label class="form-label small fw-semibold text-secondary mb-1">Tanggal Masehi</label>
@@ -213,15 +242,20 @@
         </form>
     </div>
 
-    <!-- PRATINJAU TAMPILAN NOTIFIKASI (REAL-TIME) -->
-    <div id="preview-notif-box" class="mx-2 mt-2 mb-3 p-2 rounded-3 border border-secondary border-opacity-25 shadow-sm" style="background-color: #f8fafc; font-size: 12px;">
-        <div class="d-flex justify-content-between align-items-center border-bottom pb-1 mb-1">
-            <span class="fw-bold text-toska" style="font-size: 11px;">🔔 Pratinjau Tampilan Notifikasi</span>
-            <button type="button" onclick="document.getElementById('preview-notif-box').classList.add('d-none')" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
+    <!-- PRATINJAU TAMPILAN NOTIFIKASI (REAL-TIME, TERSEMBUNYI SECARA DEFAULT) -->
+    <div id="preview-notif-box" class="d-none bg-toska px-0 pb-4">
+        <div class="p-3 bg-light rounded-3 shadow-sm border border-secondary border-opacity-25" style="font-size: 12px;">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <span class="fw-bold text-toska" style="font-size: 11px;">🔔 Pratinjau Tampilan Notifikasi</span>
+                <button type="button" onclick="togglePreviewNotif()" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
+            </div>
+            <div id="preview-notif-judul" class="fw-bold text-dark mb-1">...</div>
+            <div id="preview-notif-isi" class="text-secondary lh-sm" style="white-space: pre-line; font-size: 11px;">...</div>
         </div>
-        <div id="preview-notif-judul" class="fw-bold text-dark mb-1">...</div>
-        <div id="preview-notif-isi" class="text-secondary lh-sm" style="white-space: pre-line; font-size: 11px;">...</div>
     </div>
+
+
+
 
     <!-- WADAH UTAMA HASIL RENDER -->
     <div id="hasil-container" class="p-2 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
@@ -373,6 +407,43 @@ function toggleFormHisab() {
         btnEl.classList.remove('aktif');
     }
 }
+
+function togglePreviewNotif() {
+    const box = document.getElementById('preview-notif-box');
+    if (!box) return;
+
+    const sedangTutup = box.classList.contains('d-none');
+    if (sedangTutup) {
+        box.classList.remove('d-none');
+        cekPerubahanWaktuNotif(false);
+        updateLiveClock();
+        box.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    } else {
+        box.classList.add('d-none');
+    }
+}
+
+let skalaFontPersen = parseInt(localStorage.getItem('9naga_font_persen'), 10) || 100;
+
+function terapkanUkuranFont() {
+    document.documentElement.style.fontSize = `${skalaFontPersen}%`;
+    const lbl = document.getElementById('label-ukuran-font');
+    if (lbl) lbl.textContent = `${skalaFontPersen}%`;
+}
+
+function ubahUkuranFont(langkah) {
+    if (langkah === 0) {
+        skalaFontPersen = 100;
+    } else {
+        skalaFontPersen = Math.min(130, Math.max(85, skalaFontPersen + (langkah * 5)));
+    }
+    localStorage.setItem('9naga_font_persen', skalaFontPersen);
+    terapkanUkuranFont();
+}
+
+// Terapkan ukuran font tersimpan segera saat halaman dimuat
+terapkanUkuranFont();
+
 
 function setWaktuSekarang() {
     let now = new Date();
@@ -656,9 +727,9 @@ function prosesHitung(event) {
         let labelBersih = kunci.replace(/^\d+\.\s*/, "");
 
         htmlRincian += `
-        <div onclick="bukaModalRujukan(&quot;${targetId}&quot;)" title="Klik ka’angghuy ngoladi tabel rujukan" class="px-1 py-1 border-bottom d-flex flex-column flex-sm-row justify-content-between gap-1 cursor-pointer baris-jadwal">
+        <div onclick="bukaModalRujukan(&quot;${targetId}&quot;)" title="Klik ka’angghuy ngoladi tabel rujukan" class="px-2 py-2 border-bottom d-flex flex-column flex-sm-row justify-content-between gap-1 cursor-pointer baris-jadwal">
             <span class="text-secondary fw-medium">
-                <b>${ikonItem} ${labelBersih}</b> :
+                <b>${ikonItem} ${labelBersih}</b> :<br>
                 ${nilai}</span>
         </div>`;
     }
@@ -782,7 +853,7 @@ function prosesHitung(event) {
 
             <div class="row g-2 mt-2 small">
                 <div class="col-7">
-                    <div class="p-3 px-3 rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                    <div class="p-2 ps-3 rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
                         <span onclick="bukaModalRujukan('ref-5')" title="Rujukan Sa'at Jhèjèh & Nagheh" class="text-light d-block mb-1 cursor-pointer">🧭 Arah Saè</span>
                         <div class="text-white fw-bold fs-6 mb-1">
                             <span onclick="bukaModalRujukan('ref-5')" title="Arah Rejhèkkè (Sa'at Jhèjèh)" class="cursor-pointer">${p.arah_sae}<sup>👑</sup></span>
@@ -796,12 +867,12 @@ function prosesHitung(event) {
                 </div>
 
                 <div class="col-5">
-                    <div class="p-3 px-3 text-end rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
-                        <div onclick="bukaModalRujukan('ref-5')" title="Rujukan Bhârna Sa’at Jhèjèh" class="float-start ms-2 shadow-md border border-dark cursor-pointer" style="width: 33px; height: 33px; border-radius:50%;">
+                    <div class="p-2 pe-3 text-end rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                        <div onclick="bukaModalRujukan('ref-5')" title="Rujukan Bhârna Sa’at Jhèjèh" class="float-start shadow-md border border-light cursor-pointer" style="width: 33px; height: 33px; border-radius:50%;">
                             <div class="spinner-grow m-0" role="status" style="width: 31px; height: 31px; background-color: ${p.hex_warna};"></div>
                         </div>
                         <span onclick="bukaModalRujukan('ref-5')" class="text-light d-block mb-1 cursor-pointer">👕 Bhârna se Saè</span>
-                        <strong onclick="bukaModalRujukan('ref-5')" title="Rujukan Sa’at Jhèjèh" class="text-white fs-5 d-block cursor-pointer">${p.warna_klambhi}<sup>👑</sup></strong>
+                        <strong onclick="bukaModalRujukan('ref-5')" title="Rujukan Sa’at Jhèjèh" class="text-white fs-6 d-block cursor-pointer">${p.warna_klambhi}<sup>👑</sup></strong>
                         <div onclick="bukaModalRujukan('ref-22')" title="Rujukan Bhârna Dhinah & Pasaran" class="text-light d-block mt-1 cursor-pointer" style="font-size: 11px;">
                             ${infoHariObj.nama}<sup>👕</sup>${warnaPasaran ? `, ${warnaPasaran}<sup>👕</sup>` : ''}
                         </div>
@@ -811,7 +882,7 @@ function prosesHitung(event) {
 
             ${htmlPeringatan}
 
-            <div class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
+            <div class="p-0 my-2 rounded-3 border-top small border-white bg-light text-dark">
                 ${htmlRincian}
             </div>
 
