@@ -1275,17 +1275,21 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
 
         // BUNYI OTOMATIS SAAT PERGANTIAN BLOK WAKTU (SANGAT BECCE' / JHUBA')
         if (isBlokBaru) {
-            let skorSekarang = analisa.verdict.skor;
-            if (skorSekarang >= 85) {
-                stopAudioSholawat();
-                audioIstimewa.currentTime = 0;
-                audioIstimewa.play().catch(() => {});
-            } else if (skorSekarang < 50) {
-                stopAudioSholawat();
-                audioNengneng.currentTime = 0;
-                audioNengneng.play().catch(() => {});
+            let sedangSholawatAdzanWeb = (!audioSholawat.paused || !audioAdzan.paused);
+            if (!sedangSholawatAdzanWeb) {
+                let skorSekarang = analisa.verdict.skor;
+                if (skorSekarang >= 85) {
+                    stopAudioSholawat();
+                    audioIstimewa.currentTime = 0;
+                    audioIstimewa.play().catch(() => {});
+                } else if (skorSekarang < 50) {
+                    stopAudioSholawat();
+                    audioNengneng.currentTime = 0;
+                    audioNengneng.play().catch(() => {});
+                }
             }
         }
+
 
 
         let sisaSholatTeks = selisihMntSholat >= 60
@@ -1369,11 +1373,14 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
     }
 }
 
+
 window.addEventListener("DOMContentLoaded", function() {
     setWaktuSekarang();
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
     cekPerubahanWaktuNotif(false);
+    ambilGPS(); // <-- Otomatis ambil koordinat GPS saat aplikasi dibuka
+
 
     function jalankanSinkronMenit() {
         let sekarang = new Date();
