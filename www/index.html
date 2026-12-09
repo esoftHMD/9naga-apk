@@ -811,18 +811,18 @@ function prosesHitung(event) {
             </div>
         </div>
 
-        <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU -->
+        <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Tertutup Secara Default) -->
         <div class="accordion mt-3 shadow-sm" id="accordionHisab">
             <div class="accordion-item">
                 <h2 class="accordion-header">
-                    <button class="accordion-button fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal">
+                    <button class="accordion-button collapsed fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal" aria-expanded="false" aria-controls="collapseJadwal">
                         <div>
                             <span class="d-block">🕒 Jadwal Obâ’na Bâkto (<span id="jumlah-blok-tampil">${daftarPerubahan.length}</span> Bâkto)</span>
-                            <small class="fw-normal text-white-50" style="font-size: 11px;">${v.info_waktu} — ${v.tgl_hijriah}</small>
+                            <small class="fw-normal text-white-50" style="font-size: 11px;">Klik ka’angghuy ngoladi rincian ${v.info_waktu}</small>
                         </div>
                     </button>
                 </h2>
-                <div id="collapseJadwal" class="accordion-collapse collapse show">
+                <div id="collapseJadwal" class="accordion-collapse collapse">
                     <div class="accordion-body p-0">
                         <!-- BARIS FILTER CEPAT -->
                         <div class="p-2 bg-light border-bottom d-flex gap-1 overflow-auto">
