@@ -397,6 +397,25 @@ class HisabMaduraJS {
         };
     }
 
+    getSiklusBulanDasar(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7) {
+        let [jam, menit = 0] = jamLokal.split(':').map(Number);
+        let menitLokal = (jam * 60) + menit;
+        let matahari = this.hitungWaktuMatahari(tahun, bulan, tanggal, lintang, bujur, zonaWaktu);
+        let isSetelahMaghrib = (menitLokal >= matahari.maghrib_menit);
+
+        let jdn = this.masehiToJDN(tahun, bulan, tanggal) + 1 + (isSetelahMaghrib ? 1 : 0);
+        let l = jdn - 1948440 + 10632;
+        let n = Math.floor((l - 1) / 10631);
+        l = l - 10631 * n + 354;
+        let j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+        l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+        let bulanH = Math.floor((24 * l) / 709);
+        let tahunH = 30 * n + j - 30;
+
+        return `${tahunH}-${bulanH}`;
+    }
+
+
     analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
         let [jam, menit = 0] = jamLokal.split(':').map(Number);
         let menitLokal = (jam * 60) + menit;
