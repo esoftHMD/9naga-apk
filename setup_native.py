@@ -4,13 +4,7 @@ import shutil
 pkg = "android/app/src/main/java/net/barokaallah/sembilannaga"
 os.makedirs(pkg, exist_ok=True)
 
-# 1. Bersihkan sisa file Kotlin (.kt) jika masih ada agar tidak bentrok saat build
-for sisa_kt in ["MainActivity.kt", "HisabForegroundService.kt"]:
-    path_kt = os.path.join(pkg, sisa_kt)
-    if os.path.exists(path_kt):
-        os.remove(path_kt)
-
-# 2. Salin 4 file audio MP3 dari folder www/ ke res/raw/
+# Salin 4 file audio MP3 dari folder www/ ke res/raw/
 raw_dir = "android/app/src/main/res/raw"
 os.makedirs(raw_dir, exist_ok=True)
 for aud in ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]:
@@ -27,7 +21,6 @@ import android.app.PendingIntent;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
-import android.content.pm.ServiceInfo;
 import android.content.res.AssetFileDescriptor;
 import android.media.AudioAttributes;
 import android.media.AudioManager;
@@ -65,11 +58,7 @@ public class RealtimeNotifService extends Service {
             NotificationManager nm = getSystemService(NotificationManager.class);
             if (nm != null) nm.createNotificationChannel(ch);
         }
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(9915, buatNotifikasi(), ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(9915, buatNotifikasi());
-        }
+        startForeground(9915, buatNotifikasi());
         ticker = new Runnable() {
             @Override
             public void run() {
@@ -100,13 +89,15 @@ public class RealtimeNotifService extends Service {
 
             stopAudio();
 
-            // Setel volume jalur Alarm ke 41% meski volume HP dalam posisi 0
+            // Setel volume jalur Alarm: 71% untuk istimewa & nengneng, 41% untuk sholawat & adzan
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
+                double persenVol = (namaRes.equals("istimewa") || namaRes.equals("nengneng")) ? 0.71 : 0.41;
                 int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                int targetVol = Math.max(1, (int) Math.round(maxVol * 0.41));
+                int targetVol = Math.max(1, (int) Math.round(maxVol * persenVol));
                 am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
             }
+
 
             mediaPlayer = new MediaPlayer();
             AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
@@ -195,27 +186,21 @@ public class RealtimeNotifService extends Service {
         }
 
         // 3. Cek Pergantian Blok Waktu Mandiri (Istimewa >= 85 / Jhubâ' < 50)
-        if (daftarBlok != null && !daftarBlok.isEmpty() && (totalDetikLokal % 60 == 0)) {
+        if (!daftarBlok.isEmpty() && (totalDetikLokal % 60 == 0)) {
             int menitSekarang = totalDetikLokal / 60;
-            String[] blokItems = daftarBlok.split(",");
-            for (String bItem : blokItems) {
-                String[] bPair = bItem.split(":");
-                if (bPair.length == 2) {
+            for (String b : daftarBlok.split(",")) {
+                String[] p = b.split(":");
+                if (p.length == 2) {
                     try {
-                        int mntMulai = Integer.parseInt(bPair[0].trim());
-                        int skorBlok = Integer.parseInt(bPair[1].trim());
+                        int mntMulai = Integer.parseInt(p[0].trim());
+                        int skor = Integer.parseInt(p[1].trim());
                         if (mntMulai == menitSekarang) {
-                            if (skorBlok >= 85) {
-                                String keyIst = tglKey + "|istimewa|" + mntMulai;
-                                if (!kunciAudioTerakhir.equals(keyIst)) {
-                                    kunciAudioTerakhir = keyIst;
-                                    putarAudioRaw("istimewa");
-                                }
-                            } else if (skorBlok < 50) {
-                                String keyJhub = tglKey + "|nengneng|" + mntMulai;
-                                if (!kunciAudioTerakhir.equals(keyJhub)) {
-                                    kunciAudioTerakhir = keyJhub;
-                                    putarAudioRaw("nengneng");
+                            String audio = (skor >= 85) ? "istimewa" : (skor < 50 ? "nengneng" : "");
+                            if (!audio.isEmpty()) {
+                                String keyBlok = tglKey + "|" + audio + "|" + menitSekarang;
+                                if (!kunciAudioTerakhir.equals(keyBlok)) {
+                                    kunciAudioTerakhir = keyBlok;
+                                    putarAudioRaw(audio);
                                 }
                             }
                         }
@@ -404,20 +389,16 @@ with open(m_path, "r", encoding="utf-8") as f:
 
 perms = '''<uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'''
 
-if "FOREGROUND_SERVICE_MEDIA_PLAYBACK" not in m:
+if "android.permission.FOREGROUND_SERVICE" not in m:
     m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
 
-srv = '''    <service
-        android:name=".RealtimeNotifService"
-        android:foregroundServiceType="mediaPlayback"
-        android:exported="false" />
+srv = '''    <service android:name=".RealtimeNotifService" android:exported="false" />
 </application>'''
 
-if "RealtimeNotifService" not in m:
+if ".RealtimeNotifService" not in m:
     m = m.replace("</application>", srv, 1)
 
 with open(m_path, "w", encoding="utf-8") as f:
