@@ -708,13 +708,17 @@ class HisabMaduraJS {
 
         let statusLabel = "Korang Beccè' / Nahas", warnaKartu = 'rose';
         let ringkasan   = "Bâkto ka'dinto korang saè (nahas). Mon ta' parlo ongghu, langkong saè ètunda ka bâkto laèn.";
-        if (skorAkhir >= 75) {
+        if (skorAkhir >= 85) {
             statusLabel = "Sangat Beccè'"; warnaKartu = 'teal';
-            ringkasan   = `Bâkto ka'dinto sanget saè tor bârâka (naongan bintang ${planet.nama}), cocok ka'angghuy ngalakonè hajat.`;
+            ringkasan   = `Bâkto ka'dinto sanget saè tor bârâka (naongan bintang ${planet.nama}), palèng otama ka'angghuy sakabbhina hajat.`;
+        } else if (skorAkhir >= 75) {
+            statusLabel = "Beccè'"; warnaKartu = 'blue';
+            ringkasan   = `Bâkto ka'dinto saè tor bârâka (naongan bintang ${planet.nama}), cocok ka'angghuy ngalakonè hajat.`;
         } else if (skorAkhir >= 50) {
             statusLabel = 'Seddheng / Ngastètè'; warnaKartu = 'amber';
             ringkasan   = "Bâkto ka'dinto seddheng, saèna ngastètè tor ngèrèngè arah langkah sè lerres.";
         }
+
 
         let daftarNahasBln = [];
         if (isNahasBln) daftarNahasBln.push(`Nahas Bulân ${DataKitabMadura.bulanHijriah[bulanH]}`);
