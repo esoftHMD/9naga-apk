@@ -274,11 +274,20 @@ let sholawatTerakhirDiputar = '';
 
 let audioTesWeb = null;
 const audioSholawat = new Audio('sholawat.mp3');
+const audioAdzan    = new Audio('adzan.mp3');
 const audioIstimewa = new Audio('istimewa.mp3');
 const audioNengneng = new Audio('nengneng.mp3');
+
+audioSholawat.volume = 0.41;
+audioAdzan.volume    = 0.41;
+audioIstimewa.volume = 0.71;
+audioNengneng.volume = 0.71;
+
 audioSholawat.preload = 'auto';
+audioAdzan.preload    = 'auto';
 audioIstimewa.preload = 'auto';
 audioNengneng.preload = 'auto';
+
 
 function stopAudioSholawat() {
     [audioSholawat, audioIstimewa, audioNengneng, audioTesWeb].forEach(aud => {
@@ -312,9 +321,10 @@ function tesSuaraNative(jenis) {
         } catch (e) {}
     }
 
-    const file = (jenis === 'adzan') ? 'adzan.mp3' : 'sholawat.mp3';
+    const file = (jenis === 'adzan') ? 'adzan.mp3' : (jenis === 'istimewa' ? 'istimewa.mp3' : (jenis === 'nengneng' ? 'nengneng.mp3' : 'sholawat.mp3'));
     audioTesWeb = new Audio(file);
-    audioTesWeb.volume = 0.41;
+    audioTesWeb.volume = (jenis === 'istimewa' || jenis === 'nengneng') ? 0.71 : 0.41;
+
     audioTesWeb.play().then(function() {
         const btnStop = document.getElementById('btn-stop-sholawat');
         if (btnStop) btnStop.classList.remove('d-none');
@@ -1326,7 +1336,6 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
             let blokStr = (typeof daftarBlok !== 'undefined' && daftarBlok.length > 0)
                 ? daftarBlok.map(b => `${b.mulai_lokal_menit}:${b.skor}`).join(",")
                 : "";
-
             window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, judulNative, window.templateIsiPreview, blokStr);
             return;
         }
