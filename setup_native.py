@@ -45,6 +45,7 @@ public class RealtimeNotifService extends Service {
     private Runnable ticker;
     private static MediaPlayer mediaPlayer = null;
     private static boolean sedangBunyi = false;
+    private static boolean sedangSholawatAtauAdzan = false;
     private String kunciAudioTerakhir = "";
 
     @Override
@@ -79,15 +80,21 @@ public class RealtimeNotifService extends Service {
             }
         } catch (Exception ignored) {}
         sedangBunyi = false;
+        sedangSholawatAtauAdzan = false;
     }
 
     public void putarAudioRaw(String namaRes) {
         if (!audioAktif) return;
+        // Senyapkan istimewa & nengneng jika sholawat atau adzan sedang berbunyi
+        if (sedangSholawatAtauAdzan && (namaRes.equals("istimewa") || namaRes.equals("nengneng"))) {
+            return;
+        }
         try {
             int resId = getResources().getIdentifier(namaRes, "raw", getPackageName());
             if (resId == 0) return;
 
             stopAudio();
+            sedangSholawatAtauAdzan = (namaRes.equals("sholawat") || namaRes.equals("adzan"));
 
             // Setel volume jalur Alarm: 71% untuk istimewa & nengneng, 41% untuk sholawat & adzan
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
@@ -97,7 +104,6 @@ public class RealtimeNotifService extends Service {
                 int targetVol = Math.max(1, (int) Math.round(maxVol * persenVol));
                 am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
             }
-
 
             mediaPlayer = new MediaPlayer();
             AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
@@ -121,6 +127,7 @@ public class RealtimeNotifService extends Service {
             sedangBunyi = true;
         } catch (Exception ignored) {
             sedangBunyi = false;
+            sedangSholawatAtauAdzan = false;
         }
     }
 
@@ -296,6 +303,8 @@ import android.webkit.JavascriptInterface;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
 import com.getcapacitor.BridgeActivity;
+import java.util.ArrayList;
+import java.util.List;
 
 public class MainActivity extends BridgeActivity {
     @Override
@@ -350,15 +359,19 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "Android9Naga");
         }
-        if (Build.VERSION.SDK_INT >= 33) {
-            if (ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.POST_NOTIFICATIONS}, 101);
-            } else {
-                jalankanLayanan();
-            }
-        } else {
-            jalankanLayanan();
+
+        List<String> izinList = new ArrayList<>();
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            izinList.add(Manifest.permission.ACCESS_FINE_LOCATION);
+            izinList.add(Manifest.permission.ACCESS_COARSE_LOCATION);
         }
+        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            izinList.add(Manifest.permission.POST_NOTIFICATIONS);
+        }
+        if (!izinList.isEmpty()) {
+            ActivityCompat.requestPermissions(this, izinList.toArray(new String[0]), 101);
+        }
+        jalankanLayanan();
     }
 
     private void jalankanLayanan() {
@@ -373,7 +386,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == 101 && grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED) {
+        if (requestCode == 101) {
             jalankanLayanan();
         }
     }
@@ -388,11 +401,13 @@ with open(m_path, "r", encoding="utf-8") as f:
     m = f.read()
 
 perms = '''<uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'''
 
-if "android.permission.FOREGROUND_SERVICE" not in m:
+if "android.permission.ACCESS_FINE_LOCATION" not in m:
     m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
 
 srv = '''    <service android:name=".RealtimeNotifService" android:exported="false" />
@@ -405,3 +420,5 @@ with open(m_path, "w", encoding="utf-8") as f:
     f.write(m)
 
 print("Konfigurasi native terpadu berhasil!")
+
+
