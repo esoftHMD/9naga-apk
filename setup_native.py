@@ -1,424 +1,446 @@
 import os
+import shutil
 
-pkg = "android/app/src/main/java/net/barokaallah/sembilannaga"
-os.makedirs(pkg, exist_ok=True)
+# Konfigurasi Proyek Android
+PKG_NAME = "com.sangganaga.hisabmadura"
+PKG_PATH = PKG_NAME.replace(".", "/")
+BASE_DIR = "android_project"
+APP_MAIN = os.path.join(BASE_DIR, "app", "src", "main")
+JAVA_DIR = os.path.join(APP_MAIN, "java", PKG_PATH)
+RAW_DIR  = os.path.join(APP_MAIN, "res", "raw")
+ASSETS_DIR = os.path.join(APP_MAIN, "assets")
 
-srv_java = """package net.barokaallah.sembilannaga;
+def buat_folder():
+    for d in [JAVA_DIR, RAW_DIR, ASSETS_DIR]:
+        os.makedirs(d, exist_ok=True)
+    print("[1/4] Struktur folder Android siap.")
 
-import android.app.Notification;
-import android.app.NotificationChannel;
-import android.app.NotificationManager;
-import android.app.PendingIntent;
-import android.app.Service;
-import android.content.Context;
-import android.content.Intent;
-import android.content.pm.ServiceInfo;
-import android.content.res.AssetFileDescriptor;
-import android.media.AudioAttributes;
-import android.media.AudioManager;
-import android.media.MediaPlayer;
-import android.os.Build;
-import android.os.Handler;
-import android.os.IBinder;
-import android.os.Looper;
-import java.util.Calendar;
-import java.util.Locale;
+def salin_aset_dan_audio():
+    # 1. Salin seluruh file web ke assets
+    file_web = ["index.html", "hisab-madura.js", "referensi-kitab.js", "sw.js", "manifest.json", "logo.png", "badge.png"]
+    for f in file_web:
+        if os.path.exists(f):
+            shutil.copy2(f, os.path.join(ASSETS_DIR, f))
 
-public class RealtimeNotifService extends Service {
-    public static RealtimeNotifService instance = null;
-    public static int koreksiIstiwakDetik = 0;
-    public static String daftarJadwal = "Imsak:240,Sobbu:250,Thulu':335,Dhuha:360,Dhuhur:700,Asar:890,Maghrib:1055,Isya':1125";
-    public static String templateJudul = "🕋 {{SHOLAT}} {{JAM_SHOLAT}} WIB | -{{COUNTDOWN}}";
-    public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
-    public static boolean audioAktif = true;
+    # 2. Salin 4 file audio MP3 ke res/raw/ (huruf kecil)
+    file_audio = ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]
+    for aud in file_audio:
+        if os.path.exists(aud):
+            shutil.copy2(aud, os.path.join(RAW_DIR, aud.lower()))
+            shutil.copy2(aud, os.path.join(ASSETS_DIR, aud))
+        else:
+            print(f"  [!] Peringatan: File {aud} tidak ditemukan di folder saat ini!")
+    print("[2/4] File web & 4 file audio MP3 berhasil disalin.")
 
-    private Handler handler = new Handler(Looper.getMainLooper());
-    private Runnable ticker;
-    private static MediaPlayer mediaPlayer = null;
-    private static boolean sedangBunyi = false;
-    private String kunciAudioTerakhir = "";
+def tulis_hisab_service():
+    kode_service = f"""package {PKG_NAME}
 
-    @Override
-    public void onCreate() {
-        super.onCreate();
-        instance = this;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel(
-                "9naga_native_ch",
-                "Jam Istiwak & Sholat Real-Time",
-                NotificationManager.IMPORTANCE_LOW
-            );
-            ch.setSound(null, null);
-            ch.enableVibration(false);
-            ch.setShowBadge(false);
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
+import android.app.*
+import android.content.Context
+import android.content.Intent
+import android.media.AudioAttributes
+import android.media.MediaPlayer
+import android.os.*
+import androidx.core.app.NotificationCompat
+import java.util.*
 
-        Notification notifAwal = buatNotifikasi();
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(9915, notifAwal, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(9915, notifAwal);
-        }
+class HisabForegroundService : Service() {{
 
-        ticker = new Runnable() {
-            @Override
-            public void run() {
-                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-                if (nm != null) nm.notify(9915, buatNotifikasi());
-                handler.postDelayed(this, 1000);
-            }
-        };
-        handler.postDelayed(ticker, 1000);
-    }
+    private val CHANNEL_ID = "9naga_hisab_channel"
+    private val NOTIF_ID = 9001
+    private val handler = Handler(Looper.getMainLooper())
 
-    public static void stopAudio() {
-        try {
-            if (mediaPlayer != null) {
-                if (mediaPlayer.isPlaying()) mediaPlayer.stop();
-                mediaPlayer.release();
-                mediaPlayer = null;
-            }
-        } catch (Exception ignored) {}
-        sedangBunyi = false;
-    }
+    private var koreksiIstiwakDetik: Int = 0
+    private var jadwalSholatList: List<Pair<String, Int>> = emptyList()
+    private var templateJudul: String = "Hisab Madura 9 Naga"
+    private var templateIsi: String = "Ngalakonè bâkto..."
 
-    public void putarAudioRaw(String namaRes) {
-        if (!audioAktif) return;
-        try {
-            int resId = getResources().getIdentifier(namaRes, "raw", getPackageName());
-            if (resId == 0) return;
+    private var mediaPlayerUtama: MediaPlayer? = null
+    private var mediaPlayerBlok: MediaPlayer? = null
+    private var kunciAudioTerakhir: String = ""
 
-            stopAudio();
+    private val tickerRunnable = object : Runnable {{
+        override fun run() {{
+            updateNotifikasiLive()
+            handler.postDelayed(this, 1000L)
+        }}
+    }}
 
-            AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
-            if (am != null) {
-                int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                int targetVol = Math.max(1, (int) Math.round(maxVol * 0.41));
-                am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
-            }
+    override fun onCreate() {{
+        super.onCreate()
+        buatNotificationChannel()
+        startForeground(NOTIF_ID, bangunNotifikasi("Hisab Madura 9 Naga", "Nyiapaghi bâkto..."))
+        handler.post(tickerRunnable)
+    }}
 
-            mediaPlayer = new MediaPlayer();
-            AssetFileDescriptor afd = getResources().openRawResourceFd(resId);
-            if (afd == null) return;
-            mediaPlayer.setDataSource(afd.getFileDescriptor(), afd.getStartOffset(), afd.getLength());
-            afd.close();
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {{
+        when (intent?.action) {{
+            "ACTION_SYNC" -> {{
+                koreksiIstiwakDetik = intent.getIntExtra("KOREKSI_DETIK", 0)
+                templateJudul = intent.getStringExtra("JUDUL") ?: templateJudul
+                templateIsi = intent.getStringExtra("ISI") ?: templateIsi
+                val jadwalRaw = intent.getStringExtra("JADWAL_SHOLAT") ?: ""
+                jadwalSholatList = parseJadwal(jadwalRaw)
+                updateNotifikasiLive()
+            }}
+            "ACTION_PLAY_BLOK" -> {{
+                val jenis = intent.getStringExtra("JENIS_AUDIO") ?: ""
+                putarAudioBlok(jenis)
+            }}
+            "ACTION_TES_AUDIO" -> {{
+                val jenis = intent.getStringExtra("JENIS_AUDIO") ?: "sholawat"
+                putarAudioUtama(jenis, "TES_" + System.currentTimeMillis())
+            }}
+            "ACTION_STOP_AUDIO" -> {{
+                stopSemuaAudio()
+            }}
+            "ACTION_STOP_SERVICE" -> {{
+                stopSemuaAudio()
+                handler.removeCallbacks(tickerRunnable)
+                stopForeground(STOP_FOREGROUND_REMOVE)
+                stopSelf()
+            }}
+        }}
+        return START_STICKY
+    }}
 
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                mediaPlayer.setAudioAttributes(new AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_ALARM)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                    .build());
-            } else {
-                mediaPlayer.setAudioStreamType(AudioManager.STREAM_ALARM);
-            }
+    private fun parseJadwal(raw: String): List<Pair<String, Int>> {{
+        if (raw.isBlank()) return emptyList()
+        return raw.split(",").mapNotNull {{ item ->
+            val parts = item.split(":")
+            if (parts.size == 2) {{
+                val mnt = parts[1].toIntOrNull()
+                if (mnt != null) Pair(parts[0], mnt) else null
+            }} else null
+        }}
+    }}
 
-            mediaPlayer.prepare();
-            mediaPlayer.setVolume(1.0f, 1.0f);
-            mediaPlayer.setOnCompletionListener(mp -> stopAudio());
-            mediaPlayer.start();
-            sedangBunyi = true;
-        } catch (Exception ignored) {
-            sedangBunyi = false;
-        }
-    }
+    private fun updateNotifikasiLive() {{
+        val cal = Calendar.getInstance()
+        val jam = cal.get(Calendar.HOUR_OF_DAY)
+        val mnt = cal.get(Calendar.MINUTE)
+        val dtk = cal.get(Calendar.SECOND)
+        val tglKey = "${{cal.get(Calendar.YEAR)}}-${{cal.get(Calendar.MONTH) + 1}}-${{cal.get(Calendar.DAY_OF_MONTH)}}"
 
-    private String[] bangunTeksRealtime() {
-        Calendar now = Calendar.getInstance();
-        int totalDetikLokal = (now.get(Calendar.HOUR_OF_DAY) * 3600) + (now.get(Calendar.MINUTE) * 60) + now.get(Calendar.SECOND);
-        String tglKey = String.format(Locale.US, "%04d-%02d-%02d", now.get(Calendar.YEAR), now.get(Calendar.MONTH) + 1, now.get(Calendar.DAY_OF_MONTH));
+        val totalDetikLokal = (jam * 3600) + (mnt * 60) + dtk
+        val totalDetikIstiwak = (((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400) + 86400) % 86400
 
-        int totalDetikIstiwak = ((totalDetikLokal + koreksiIstiwakDetik - 43200) % 86400 + 86400) % 86400;
-        int jamIst12 = (totalDetikIstiwak / 3600) % 12;
-        if (jamIst12 == 0) jamIst12 = 12;
-        int mntIst = (totalDetikIstiwak % 3600) / 60;
-        int dtkIst = totalDetikIstiwak % 60;
-        String teksIstiwak = String.format(Locale.US, "%02d:%02d:%02d", jamIst12, mntIst, dtkIst);
+        val jamIst24 = totalDetikIstiwak / 3600
+        val jamIst12 = if (jamIst24 % 12 == 0) 12 else jamIst24 % 12
+        val mntIst = (totalDetikIstiwak % 3600) / 60
+        val dtkIst = totalDetikIstiwak % 60
+        val teksIstiwak = String.format(Locale.US, "%02d:%02d:%02d", jamIst12, mntIst, dtkIst)
 
-        String namaTarget = "Imsak";
-        int menitTarget = 240;
-        boolean ketemu = false;
+        var namaTarget = "Sholat"
+        var jamTargetStr = "--:--"
+        var sisaDetik = 0
 
-        String[] items = daftarJadwal.split(",");
-        for (int i = 0; i < items.length; i++) {
-            String[] pair = items[i].split(":");
-            if (pair.length == 2) {
-                String nm = pair[0].trim();
-                int mnt = Integer.parseInt(pair[1].trim());
-                int tDetik = mnt * 60;
+        if (jadwalSholatList.isNotEmpty()) {{
+            val next = jadwalSholatList.firstOrNull {{ (it.second * 60) > totalDetikLokal }}
+            if (next != null) {{
+                namaTarget = next.first
+                jamTargetStr = String.format(Locale.US, "%02d:%02d", next.second / 60, next.second % 60)
+                sisaDetik = (next.second * 60) - totalDetikLokal
+            }} else {{
+                val besok = jadwalSholatList.first()
+                namaTarget = besok.first
+                jamTargetStr = String.format(Locale.US, "%02d:%02d", besok.second / 60, besok.second % 60)
+                sisaDetik = (86400 - totalDetikLokal) + (besok.second * 60)
+            }}
 
-                if (i == 0) {
-                    namaTarget = nm;
-                    menitTarget = mnt;
-                }
-                if (tDetik > totalDetikLokal && !ketemu) {
-                    namaTarget = nm;
-                    menitTarget = mnt;
-                    ketemu = true;
-                }
+            // Cek pemicu otomatis Sholawat (-21 mnt) & Adzan (0 mnt)
+            val wajibAdzan = setOf("Subuh", "Dzuhur", "Ashar", "Maghrib", "Isya")
+            val wajibSholawat = setOf("Subuh", "Thuluk", "Dzuhur", "Ashar", "Maghrib", "Isya")
 
-                boolean isWaktuSholawat = nm.equalsIgnoreCase("Sobbu") || nm.equalsIgnoreCase("Subuh") ||
-                                          nm.equalsIgnoreCase("Thulu'") || nm.equalsIgnoreCase("Thuluk") ||
-                                          nm.equalsIgnoreCase("Dhuhur") || nm.equalsIgnoreCase("Dzuhur") ||
-                                          nm.equalsIgnoreCase("Ashar") || nm.equalsIgnoreCase("Asar") ||
-                                          nm.equalsIgnoreCase("Maghrib") || nm.equalsIgnoreCase("Isya") || nm.equalsIgnoreCase("Isya'");
+            if (sisaDetik == 21 * 60 && wajibSholawat.contains(namaTarget)) {{
+                putarAudioUtama("sholawat", "$tglKey|$namaTarget|sholawat")
+            }} else if (sisaDetik == 0 && wajibAdzan.contains(namaTarget)) {{
+                putarAudioUtama("adzan", "$tglKey|$namaTarget|adzan")
+            }}
+        }}
 
-                boolean isWaktuAdzan = nm.equalsIgnoreCase("Sobbu") || nm.equalsIgnoreCase("Subuh") ||
-                                       nm.equalsIgnoreCase("Dhuhur") || nm.equalsIgnoreCase("Dzuhur") ||
-                                       nm.equalsIgnoreCase("Ashar") || nm.equalsIgnoreCase("Asar") ||
-                                       nm.equalsIgnoreCase("Maghrib") || nm.equalsIgnoreCase("Isya") || nm.equalsIgnoreCase("Isya'");
+        val teksCountdown = String.format(
+            Locale.US, "%02d:%02d:%02d",
+            sisaDetik / 3600, (sisaDetik % 3600) / 60, sisaDetik % 60
+        )
 
-                int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
+        val judulFinal = templateJudul
+            .replace("{{{{SHOLAT}}}}", namaTarget)
+            .replace("{{{{JAM_SHOLAT}}}}", jamTargetStr)
+            .replace("{{{{COUNTDOWN}}}}", teksCountdown)
 
-                if (isWaktuSholawat && sisaKeWaktu == 1260) {
-                    String keySholawat = tglKey + "|sholawat|" + nm;
-                    if (!kunciAudioTerakhir.equals(keySholawat)) {
-                        kunciAudioTerakhir = keySholawat;
-                        putarAudioRaw("sholawat");
-                    }
-                } else if (isWaktuAdzan && sisaKeWaktu == 0) {
-                    String keyAdzan = tglKey + "|adzan|" + nm;
-                    if (!kunciAudioTerakhir.equals(keyAdzan)) {
-                        kunciAudioTerakhir = keyAdzan;
-                        putarAudioRaw("adzan");
-                    }
-                }
-            }
-        }
+        val isiFinal = templateIsi.replace("{{{{ISTIWAK}}}}", teksIstiwak)
 
-        int jamSholat = menitTarget / 60;
-        int mntSholat = menitTarget % 60;
-        int targetDetik = menitTarget * 60;
-        int selisih = (targetDetik > totalDetikLokal)
-            ? (targetDetik - totalDetikLokal)
-            : ((86400 - totalDetikLokal) + targetDetik);
-        int jamSisa = selisih / 3600;
-        int mntSisa = (selisih % 3600) / 60;
-        int dtkSisa = selisih % 60;
+        val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.notify(NOTIF_ID, bangunNotifikasi(judulFinal, isiFinal))
+    }}
 
-        String jamSholatStr = String.format(Locale.US, "%02d:%02d", jamSholat, mntSholat);
-        String countdownStr = String.format(Locale.US, "%02d:%02d:%02d", jamSisa, mntSisa, dtkSisa);
+    private fun putarAudioUtama(jenis: String, kunciUnik: String) {{
+        if (kunciAudioTerakhir == kunciUnik) return
+        kunciAudioTerakhir = kunciUnik
 
-        String judul = templateJudul
-            .replace("{{SHOLAT}}", namaTarget)
-            .replace("{{JAM_SHOLAT}}", jamSholatStr)
-            .replace("{{COUNTDOWN}}", countdownStr);
+        try {{
+            mediaPlayerUtama?.stop()
+            mediaPlayerUtama?.release()
+            mediaPlayerUtama = null
 
-        String isiFinal = templateIsi.replace("{{ISTIWAK}}", teksIstiwak);
+            val resId = if (jenis == "adzan") R.raw.adzan else R.raw.sholawat
+            mediaPlayerUtama = MediaPlayer.create(this, resId)?.apply {{
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_ALARM)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                setVolume(0.41f, 0.41f)
+                setOnCompletionListener {{ mp ->
+                    mp.release()
+                    mediaPlayerUtama = null
+                }}
+                start()
+            }}
+        }} catch (e: Exception) {{
+            e.printStackTrace()
+        }}
+    }}
 
-        return new String[]{judul, isiFinal};
-    }
+    private fun putarAudioBlok(jenis: String) {{
+        try {{
+            mediaPlayerBlok?.stop()
+            mediaPlayerBlok?.release()
+            mediaPlayerBlok = null
 
-    private Notification buatNotifikasi() {
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent pi = PendingIntent.getActivity(this, 0, intent, PendingIntent.FLAG_IMMUTABLE);
-        String[] teks = bangunTeksRealtime();
+            val resId = when (jenis) {{
+                "istimewa" -> R.raw.istimewa
+                "nengneng" -> R.raw.nengneng
+                else -> return
+            }}
 
-        Notification.Builder b = (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            ? new Notification.Builder(this, "9naga_native_ch")
-            : new Notification.Builder(this);
+            mediaPlayerBlok = MediaPlayer.create(this, resId)?.apply {{
+                setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_NOTIFICATION_EVENT)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                        .build()
+                )
+                setVolume(0.75f, 0.75f)
+                setOnCompletionListener {{ mp ->
+                    mp.release()
+                    mediaPlayerBlok = null
+                }}
+                start()
+            }}
+        }} catch (e: Exception) {{
+            e.printStackTrace()
+        }}
+    }}
 
-        b.setContentTitle(teks[0])
-            .setContentText(teks[1])
-            .setStyle(new Notification.BigTextStyle().bigText(teks[1]))
-            .setSmallIcon(R.drawable.ic_stat_9naga)
-            .setColor(0xFF00595C)
+    private fun stopSemuaAudio() {{
+        try {{
+            mediaPlayerUtama?.stop()
+            mediaPlayerUtama?.release()
+            mediaPlayerUtama = null
+        }} catch (_: Exception) {{}}
+
+        try {{
+            mediaPlayerBlok?.stop()
+            mediaPlayerBlok?.release()
+            mediaPlayerBlok = null
+        }} catch (_: Exception) {{}}
+    }}
+
+    private fun bangunNotifikasi(judul: String, isi: String): Notification {{
+        val openIntent = Intent(this, MainActivity::class.java)
+        val pendingIntent = PendingIntent.getActivity(
+            this, 0, openIntent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+        )
+
+        return NotificationCompat.Builder(this, CHANNEL_ID)
+            .setContentTitle(judul)
+            .setContentText(isi.lines().firstOrNull() ?: isi)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(isi))
+            .setSmallIcon(android.R.drawable.ic_lock_idle_alarm)
+            .setContentIntent(pendingIntent)
             .setOngoing(true)
             .setOnlyAlertOnce(true)
-            .setContentIntent(pi);
+            .setSilent(true)
+            .build()
+    }}
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            b.setForegroundServiceBehavior(Notification.FOREGROUND_SERVICE_IMMEDIATE);
-        }
+    private fun buatNotificationChannel() {{
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+            val channel = NotificationChannel(
+                CHANNEL_ID, "Hisab Madura 9 Naga Live", NotificationManager.IMPORTANCE_LOW
+            ).apply {{
+                setSound(null, null)
+                enableVibration(false)
+            }}
+            val nm = getSystemService(NotificationManager::class.java)
+            nm.createNotificationChannel(channel)
+        }}
+    }}
 
-        if (sedangBunyi) {
-            Intent stopIntent = new Intent(this, RealtimeNotifService.class);
-            stopIntent.setAction("STOP_AUDIO");
-            PendingIntent stopPi = PendingIntent.getService(this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE);
-            b.addAction(android.R.drawable.ic_media_pause, "⏹ Ambuwâghi Sowara", stopPi);
-        }
-
-        return b.build();
-    }
-
-    @Override
-    public int onStartCommand(Intent intent, int flags, int startId) {
-        if (intent != null && "STOP_AUDIO".equals(intent.getAction())) {
-            stopAudio();
-            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm != null) nm.notify(9915, buatNotifikasi());
-        }
-        return START_STICKY;
-    }
-
-    @Override
-    public void onDestroy() {
-        instance = null;
-        handler.removeCallbacks(ticker);
-        stopAudio();
-        super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) { return null; }
-}
+    override fun onBind(intent: Intent?): IBinder? = null
+}}
 """
+    with open(os.path.join(JAVA_DIR, "HisabForegroundService.kt"), "w", encoding="utf-8") as f:
+        f.write(kode_service)
+    print("[3/4] File HisabForegroundService.kt selesai dibuat.")
 
-with open(os.path.join(pkg, "RealtimeNotifService.java"), "w", encoding="utf-8") as f:
-    f.write(srv_java)
+def tulis_main_activity():
+    kode_main = f"""package {PKG_NAME}
 
-main_java = """package net.barokaallah.sembilannaga;
+import android.Manifest
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.webkit.*
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
 
-import android.Manifest;
-import android.content.Intent;
-import android.content.pm.PackageManager;
-import android.os.Build;
-import android.os.Bundle;
-import android.webkit.GeolocationPermissions;
-import android.webkit.JavascriptInterface;
-import androidx.core.app.ActivityCompat;
-import androidx.core.content.ContextCompat;
-import com.getcapacitor.BridgeActivity;
-import com.getcapacitor.BridgeWebChromeClient;
-import java.util.ArrayList;
-import java.util.List;
+class MainActivity : AppCompatActivity() {{
 
-public class MainActivity extends BridgeActivity {
-    private GeolocationPermissions.Callback geoCallback;
-    private String geoOrigin;
+    private lateinit var webView: WebView
 
-    @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(android.graphics.Color.parseColor("#00595c"));
-            getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#00595c"));
-        }
-        if (this.bridge != null && this.bridge.getWebView() != null) {
-            this.bridge.getWebView().getSettings().setGeolocationEnabled(true);
-            this.bridge.getWebView().setWebChromeClient(new BridgeWebChromeClient(this.bridge) {
-                @Override
-                public void onGeolocationPermissionsShowPrompt(String origin, GeolocationPermissions.Callback callback) {
-                    if (ContextCompat.checkSelfPermission(MainActivity.this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED) {
-                        callback.invoke(origin, true, false);
-                    } else {
-                        geoOrigin = origin;
-                        geoCallback = callback;
-                        ActivityCompat.requestPermissions(MainActivity.this, new String[]{
-                            Manifest.permission.ACCESS_FINE_LOCATION,
-                            Manifest.permission.ACCESS_COARSE_LOCATION
-                        }, 102);
-                    }
-                }
-            });
+    @SuppressLint("SetJavaScriptEnabled")
+    override fun onCreate(savedInstanceState: Bundle?) {{
+        super.onCreate(savedInstanceState)
 
-            this.bridge.getWebView().addJavascriptInterface(new Object() {
-                @JavascriptInterface
-                public void syncData(int koreksiDetik, String jadwalStr, String templateJudul, String templateIsi) {
-                    RealtimeNotifService.koreksiIstiwakDetik = koreksiDetik;
-                    if (jadwalStr != null && !jadwalStr.isEmpty()) {
-                        RealtimeNotifService.daftarJadwal = jadwalStr;
-                    }
-                    if (templateJudul != null && !templateJudul.isEmpty()) {
-                        RealtimeNotifService.templateJudul = templateJudul;
-                    }
-                    if (templateIsi != null && !templateIsi.isEmpty()) {
-                        RealtimeNotifService.templateIsi = templateIsi;
-                    }
-                }
-                @JavascriptInterface
-                public void mulaiService() { jalankanLayanan(); }
-                @JavascriptInterface
-                public void stopService() {
-                    MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
-                }
-                @JavascriptInterface
-                public void stopAudioNative() {
-                    RealtimeNotifService.stopAudio();
-                    Intent stopIntent = new Intent(MainActivity.this, RealtimeNotifService.class);
-                    stopIntent.setAction("STOP_AUDIO");
-                    startService(stopIntent);
-                }
-                @JavascriptInterface
-                public void tesAudioNative(String jenis) {
-                    if (RealtimeNotifService.instance != null) {
-                        RealtimeNotifService.instance.putarAudioRaw(jenis);
-                    } else {
-                        jalankanLayanan();
-                    }
-                }
-            }, "Android9Naga");
-        }
+        mintaIzinPenting()
+        mulaiLayananNative()
 
-        List<String> permsToRequest = new ArrayList<>();
-        if (Build.VERSION.SDK_INT >= 33 && ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            permsToRequest.add(Manifest.permission.POST_NOTIFICATIONS);
-        }
-        if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
-            permsToRequest.add(Manifest.permission.ACCESS_FINE_LOCATION);
-            permsToRequest.add(Manifest.permission.ACCESS_COARSE_LOCATION);
-        }
+        webView = WebView(this).apply {{
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.setGeolocationEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            settings.allowFileAccess = true
 
-        if (!permsToRequest.isEmpty()) {
-            ActivityCompat.requestPermissions(this, permsToRequest.toArray(new String[0]), 101);
-        }
-        jalankanLayanan();
-    }
+            webChromeClient = object : WebChromeClient() {{
+                override fun onGeolocationPermissionsShowPrompt(
+                    origin: String?,
+                    callback: GeolocationPermissions.Callback?
+                ) {{
+                    callback?.invoke(origin, true, false)
+                }}
+            }}
 
-    private void jalankanLayanan() {
-        Intent i = new Intent(this, RealtimeNotifService.class);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            startForegroundService(i);
-        } else {
-            startService(i);
-        }
-    }
+            webViewClient = WebViewClient()
+            addJavascriptInterface(WebAppInterface(this@MainActivity), "Android9Naga")
+            loadUrl("file:///android_asset/index.html")
+        }}
 
-    @Override
-    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
-        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
-        if (requestCode == 101) {
-            jalankanLayanan();
-        } else if (requestCode == 102 && geoCallback != null) {
-            boolean granted = grantResults.length > 0 && grantResults[0] == PackageManager.PERMISSION_GRANTED;
-            geoCallback.invoke(geoOrigin, granted, false);
-            geoCallback = null;
-            geoOrigin = null;
-        }
-    }
-}
+        setContentView(webView)
+    }}
+
+    private fun mintaIzinPenting() {{
+        val izinList = mutableListOf(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            Manifest.permission.ACCESS_COARSE_LOCATION
+        )
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {{
+            izinList.add(Manifest.permission.POST_NOTIFICATIONS)
+        }}
+        val belumDiizinkan = izinList.filter {{
+            ContextCompat.checkSelfPermission(this, it) != PackageManager.PERMISSION_GRANTED
+        }}
+        if (belumDiizinkan.isNotEmpty()) {{
+            ActivityCompat.requestPermissions(this, belumDiizinkan.toTypedArray(), 101)
+        }}
+    }}
+
+    private fun mulaiLayananNative() {{
+        val intent = Intent(this, HisabForegroundService::class.java)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+            startForegroundService(intent)
+        }} else {{
+            startService(intent)
+        }}
+    }}
+
+    class WebAppInterface(private val context: Context) {{
+
+        @JavascriptInterface
+        fun syncData(koreksiDetik: Int, jadwalStr: String, judul: String, isi: String) {{
+            val intent = Intent(context, HisabForegroundService::class.java).apply {{
+                action = "ACTION_SYNC"
+                putExtra("KOREKSI_DETIK", koreksiDetik)
+                putExtra("JADWAL_SHOLAT", jadwalStr)
+                putExtra("JUDUL", judul)
+                putExtra("ISI", isi)
+            }}
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                context.startForegroundService(intent)
+            }} else {{
+                context.startService(intent)
+            }}
+        }}
+
+        @JavascriptInterface
+        fun putarAudioBlok(jenis: String) {{
+            val intent = Intent(context, HisabForegroundService::class.java).apply {{
+                action = "ACTION_PLAY_BLOK"
+                putExtra("JENIS_AUDIO", jenis)
+            }}
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                context.startForegroundService(intent)
+            }} else {{
+                context.startService(intent)
+            }}
+        }}
+
+        @JavascriptInterface
+        fun tesAudioNative(jenis: String) {{
+            val intent = Intent(context, HisabForegroundService::class.java).apply {{
+                action = "ACTION_TES_AUDIO"
+                putExtra("JENIS_AUDIO", jenis)
+            }}
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                context.startForegroundService(intent)
+            }} else {{
+                context.startService(intent)
+            }}
+        }}
+
+        @JavascriptInterface
+        fun stopAudioNative() {{
+            val intent = Intent(context, HisabForegroundService::class.java).apply {{
+                action = "ACTION_STOP_AUDIO"
+            }}
+            context.startService(intent)
+        }}
+
+        @JavascriptInterface
+        fun mulaiService() {{
+            val intent = Intent(context, HisabForegroundService::class.java)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {{
+                context.startForegroundService(intent)
+            }} else {{
+                context.startService(intent)
+            }}
+        }}
+
+        @JavascriptInterface
+        fun stopService() {{
+            val intent = Intent(context, HisabForegroundService::class.java).apply {{
+                action = "ACTION_STOP_SERVICE"
+            }}
+            context.startService(intent)
+        }}
+    }}
+}}
 """
+    with open(os.path.join(JAVA_DIR, "MainActivity.kt"), "w", encoding="utf-8") as f:
+        f.write(kode_main)
+    print("[4/4] File MainActivity.kt selesai dibuat.")
 
-with open(os.path.join(pkg, "MainActivity.java"), "w", encoding="utf-8") as f:
-    f.write(main_java)
-
-m_path = "android/app/src/main/AndroidManifest.xml"
-with open(m_path, "r", encoding="utf-8") as f:
-    m = f.read()
-
-perms = '''<uses-permission android:name="android.permission.INTERNET" />
-    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
-    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
-    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />'''
-
-if "FOREGROUND_SERVICE_MEDIA_PLAYBACK" not in m:
-    m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
-
-srv = '''    <service
-        android:name=".RealtimeNotifService"
-        android:foregroundServiceType="mediaPlayback"
-        android:exported="false" />
-</application>'''
-
-if "RealtimeNotifService" not in m:
-    m = m.replace("</application>", srv, 1)
-
-with open(m_path, "w", encoding="utf-8") as f:
-    f.write(m)
-
-print("Konfigurasi native Android 14+ dan GPS berhasil!")
+if __name__ == "__main__":
+    buat_folder()
+    salin_aset_dan_audio()
+    tulis_hisab_service()
+    tulis_main_activity()
+    print("\nSelesai! Silakan build APK Anda kembali.")
