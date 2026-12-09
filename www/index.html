@@ -226,11 +226,12 @@
 
                     <div>
                         <label class="form-label mb-1">Koreksi Kalender Hijriah</label>
-                        <select id="input-koreksi" class="form-select form-select-sm">
+                        <select id="input-koreksi" onchange="simpanKoreksiBulanIni()" class="form-select form-select-sm">
                             <option value="0">0 Arè (Hisab Standar)</option>
                             <option value="1" selected>+1 Arè (Rukyat / NU Madura)</option>
                             <option value="-1">-1 Arè</option>
                         </select>
+                        <small id="info-simpan-koreksi" class="text-muted d-block mt-1" style="font-size: 11px;"></small>
                     </div>
                 </div>
             </details>
@@ -444,6 +445,111 @@ function ubahUkuranFont(langkah) {
 // Terapkan ukuran font tersimpan segera saat halaman dimuat
 terapkanUkuranFont();
 
+const URL_KOREKSI_PUSAT = "https://barokaallah.net";
+
+function getKoreksiAktif() {
+    let val = parseInt(document.getElementById('input-koreksi')?.value, 10);
+    return isNaN(val) ? 1 : val;
+}
+
+function ambilKunciSiklusSekarang() {
+    let now = new Date();
+    let lat = parseFloat(document.getElementById('input-lat')?.value) || -7.01;
+    let lon = parseFloat(document.getElementById('input-lon')?.value) || 113.86;
+    let jamStr = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+    return hisab.getSiklusBulanDasar(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7);
+}
+
+function simpanKoreksiBulanIni() {
+    const elKoreksi = document.getElementById('input-koreksi');
+    const elInfo    = document.getElementById('info-simpan-koreksi');
+    if (!elKoreksi) return;
+
+    let nilai  = parseInt(elKoreksi.value, 10);
+    let siklus = ambilKunciSiklusSekarang();
+
+    localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
+        siklus: siklus,
+        koreksi: nilai
+    }));
+
+    if (elInfo) {
+        let lbl = nilai > 0 ? `+${nilai}` : `${nilai}`;
+        elInfo.textContent = `✅ Èsèmpen (${lbl} arè) bulân mangkèn • Siklus: ${siklus}`;
+    }
+
+    prosesHitung();
+    cekPerubahanWaktuNotif(true);
+}
+
+function muatKoreksiBulanIni() {
+    const elKoreksi = document.getElementById('input-koreksi');
+    const elInfo    = document.getElementById('info-simpan-koreksi');
+    if (!elKoreksi) return;
+
+    let siklusSekarang = ambilKunciSiklusSekarang();
+    let raw = localStorage.getItem('9naga_koreksi_bulanan');
+
+    if (raw) {
+        try {
+            let data = JSON.parse(raw);
+            if (data.siklus === siklusSekarang) {
+                elKoreksi.value = String(data.koreksi);
+                if (elInfo) {
+                    let lbl = data.koreksi > 0 ? `+${data.koreksi}` : `${data.koreksi}`;
+                    elInfo.textContent = `📌 Setèlan tersèmpen: ${lbl} arè • Siklus: ${siklusSekarang}`;
+                }
+                return;
+            } else {
+                localStorage.removeItem('9naga_koreksi_bulanan');
+            }
+        } catch (e) {}
+    }
+
+    elKoreksi.value = "1";
+    if (elInfo) {
+        elInfo.textContent = `Standar Rukyat (+1 arè) • Siklus: ${siklusSekarang}`;
+    }
+}
+
+async function sinkronKoreksiDariServer() {
+    try {
+        const res = await fetch(`${URL_KOREKSI_PUSAT}?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) return;
+
+        const dataServer     = await res.json();
+        const siklusSekarang = ambilKunciSiklusSekarang();
+
+        if (dataServer && dataServer.siklus === siklusSekarang) {
+            const koreksiBaru = parseInt(dataServer.koreksi, 10);
+            const rawLokal    = localStorage.getItem('9naga_koreksi_bulanan');
+            let koreksiLama   = null;
+
+            if (rawLokal) {
+                try { koreksiLama = JSON.parse(rawLokal).koreksi; } catch (e) {}
+            }
+
+            if (!isNaN(koreksiBaru) && koreksiBaru !== koreksiLama) {
+                localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
+                    siklus: siklusSekarang,
+                    koreksi: koreksiBaru
+                }));
+
+                const elKoreksi = document.getElementById('input-koreksi');
+                const elInfo    = document.getElementById('info-simpan-koreksi');
+                if (elKoreksi) elKoreksi.value = String(koreksiBaru);
+                if (elInfo) {
+                    let lbl = koreksiBaru > 0 ? `+${koreksiBaru}` : `${koreksiBaru}`;
+                    elInfo.textContent = `🌐 Sinkron pusat (${lbl} arè) • Siklus: ${siklusSekarang}`;
+                }
+
+                prosesHitung();
+                cekPerubahanWaktuNotif(true);
+            }
+        }
+    } catch (e) {}
+}
+
 
 function setWaktuSekarang() {
     let now = new Date();
@@ -619,7 +725,7 @@ function prosesHitung(event) {
     let hajatInput = document.getElementById('input-hajat').value;
     let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
     let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
-    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 0;
+    let koreksi = getKoreksiAktif();
 
     let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
 
@@ -827,7 +933,7 @@ function prosesHitung(event) {
 
         infoSisaDurasi = `
         <span onclick="pilihBlokWaktu('${tglBerikutnya}', '${jamBerikutnya}')" title="Klik ka’angghuy ngoladi bâkto saterrossa (${jamBerikutnya} WIB)" class="badge rounded-pill border border-white border-opacity-25 text-white fw-normal ms-auto cursor-pointer" style="background: rgba(0,0,0,0.22); font-size: 11px;">
-            ⏱️ Karè <span id="live-sisa-blok">${sisaTeks}</span> ➔ ${jamBerikutnya}
+            ⏱️Karè <span id="live-sisa-blok">${sisaTeks}</span> ➔ ${jamBerikutnya}
         </span>`;
     }
 
@@ -966,7 +1072,7 @@ function bukaDaftarWaktuSae() {
     let namaHajat  = hajatEl.options[hajatEl.selectedIndex].text;
     let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
     let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
-    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 1;
+    let koreksi = getKoreksiAktif();
 
     let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
     let daftarSae = hisab.daftarWaktuTerbaikSebulan(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi, 30);
@@ -1091,7 +1197,7 @@ function lompatKeWaktuTerbaik() {
     let hajatInput = document.getElementById('input-hajat').value;
     let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
     let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
-    let koreksi    = parseInt(document.getElementById('input-koreksi').value, 10) || 1;
+    let koreksi = getKoreksiAktif();
 
     let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
     let blokTerbaik = hisab.cariWaktuTerbaikBerikutnya(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi, 7);
@@ -1304,7 +1410,7 @@ function aktifkanNotifWaktu() {
 // SATU PUSAT FORMAT NOTIFIKASI (Dipakai oleh APK, Pratinjau, & Browser)
 function formatNotifTerpadu(opt) {
     let judul = `🕋 ${opt.namaSholat} ${opt.jamSholat} WIB | -${opt.sisaSholat}`;
-    let isi   = `${opt.ikonStatus} ${opt.skor}% ${opt.status} | ${opt.infoDurasi}\n` +
+    let isi   = `${opt.ikonStatus} ${opt.skor}% ${opt.status} ⏱️Karè ${opt.infoDurasi}\n` +
                 `📅${opt.infoWaktu}, ${opt.tglHijriah} 🕑${opt.jamIstiwak} WIS\n` +
                 `🧭Saè: ${opt.arahSae} • Jhâuwi: ${opt.arahJauwi}\n` +
                 `👕Bhârna: ${opt.warnaUtama} (${opt.warnaHariPasaran})\n` +
@@ -1321,7 +1427,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
     let lat     = parseFloat(document.getElementById("input-lat").value) || -7.01;
     let lon     = parseFloat(document.getElementById("input-lon").value) || 113.86;
     let hajat   = document.getElementById("input-hajat").value || "umum";
-    let koreksi = parseInt(document.getElementById("input-koreksi").value, 10) || 1;
+    let koreksi = getKoreksiAktif();
     let jamStr  = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
 
     let analisa    = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), jamStr, lat, lon, 7, hajat, koreksi);
@@ -1497,11 +1603,15 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
 
 
 window.addEventListener("DOMContentLoaded", function() {
+    muatKoreksiBulanIni();
     setWaktuSekarang();
     updateLiveClock();
     setInterval(updateLiveClock, 1000);
     cekPerubahanWaktuNotif(false);
-    ambilGPS(); // <-- Otomatis ambil koordinat GPS saat aplikasi dibuka
+    ambilGPS();
+    sinkronKoreksiDariServer();
+    // ... sisa kode di dalam DOMContentLoaded tetap sama ...
+
 
 
     function jalankanSinkronMenit() {
@@ -1520,8 +1630,10 @@ window.addEventListener("DOMContentLoaded", function() {
         if (!document.hidden) {
             updateLiveClock();
             cekPerubahanWaktuNotif(false);
+            sinkronKoreksiDariServer();
         }
     });
+
 
     window.addEventListener("focus", function() {
         updateLiveClock();
