@@ -97,7 +97,7 @@
                         </li>
                         <li>
                             <button type="button" class="dropdown-item py-2 px-3" onclick="bukaModalRujukan('ref-1')">
-                                📖 Tabel Rujukan Kitab
+                                📜 Tabel Rujukan Kitab
                             </button>
                         </li>
                         <li><hr class="dropdown-divider my-1"></li>
@@ -118,7 +118,7 @@
                         </li>
                         <li><hr class="dropdown-divider my-1"></li>
                         <li class="px-3 py-1">
-                            <span class="d-block text-muted mb-1" style="font-size: 11px;">🔠 Ukuran Tolèsan</span>
+                            <span class="d-block text-muted mb-1" style="font-size: 11px;">🔠 Okoran Tolèsan</span>
                             <div class="btn-group btn-group-sm w-100" role="group">
                                 <button type="button" onclick="ubahUkuranFont(-1); event.stopPropagation();" class="btn btn-outline-secondary fw-bold">A-</button>
                                 <button type="button" onclick="ubahUkuranFont(0); event.stopPropagation();" class="btn btn-outline-secondary" id="label-ukuran-font">100%</button>
@@ -258,7 +258,7 @@
 
 
     <!-- WADAH UTAMA HASIL RENDER -->
-    <div id="hasil-container" class="p-2 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
+    <div id="hasil-container" class="p-1 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
 
     <!-- WADAH MODAL RUJUKAN (Diisi oleh referensi-kitab.js) -->
     <div id="wadah-modal-rujukan"></div>
@@ -827,7 +827,7 @@ function prosesHitung(event) {
 
     document.getElementById('hasil-container').innerHTML = `
         <!-- KARTU UTAMA -->
-        <div class="${bgKartu} kartu-shadow text-light p-2 rounded-2 shadow-lg">
+        <div class="${bgKartu} kartu-shadow text-light p-3 rounded-2 shadow-lg">
             <div class="p-2 rounded-3 border border-white border-opacity-25 text-center small" style="background: rgba(0,0,0,0.18);">
                 <strong class="d-block">${formatTanggalMasehi(tglInput)}</strong>
                 <div class="border-top border-white border-opacity-10 pt-1 mt-1 fw-bold">${v.info_waktu} — ${v.tgl_hijriah}</div>
@@ -882,9 +882,15 @@ function prosesHitung(event) {
 
             ${htmlPeringatan}
 
-            <div class="p-0 my-2 rounded-3 border-top small border-white bg-light text-dark">
-                ${htmlRincian}
-            </div>
+            <details class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
+                <summary class="fw-bold text-toska cursor-pointer py-1">
+                    📜 Rincian 22 Pètongan Kitab
+                </summary>
+                <div class="mt-2 pt-1 border-top">
+                    ${htmlRincian}
+                </div>
+            </details>
+
 
             ${htmlIkhtiar}
 
@@ -895,7 +901,7 @@ function prosesHitung(event) {
         </div>
 
         <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Tertutup Secara Default) -->
-        <div class="accordion mt-3 shadow-sm" id="accordionHisab">
+        <div class="accordion mt-1 shadow-lg" id="accordionHisab">
             <div class="accordion-item">
                 <h2 class="accordion-header">
                     <button class="accordion-button collapsed fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal" aria-expanded="false" aria-controls="collapseJadwal">
