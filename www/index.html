@@ -510,7 +510,9 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
 
     let tempDiv = document.createElement("div");
     tempDiv.innerHTML = buatRingkasanKaya(analisa);
+    tempDiv.querySelectorAll("small").forEach(el => el.remove());
     let ringkasanPolos = (tempDiv.textContent || tempDiv.innerText || "").replace(/\s+/g, " ").trim();
+
 
     return {
         tglHijriahSingkat,
@@ -1319,7 +1321,13 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
             let jadwalStr = (typeof jadwalSholatLive !== 'undefined' && jadwalSholatLive.length > 0)
                 ? jadwalSholatLive.map(s => `${s.nama}:${s.menit}`).join(",")
                 : "";
-            window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, judulNative, window.templateIsiPreview);
+
+            // Kirim daftar menit mulai & skor blok hari ini ke Java Service
+            let blokStr = (typeof daftarBlok !== 'undefined' && daftarBlok.length > 0)
+                ? daftarBlok.map(b => `${b.mulai_lokal_menit}:${b.skor}`).join(",")
+                : "";
+
+            window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, judulNative, window.templateIsiPreview, blokStr);
             return;
         }
 
