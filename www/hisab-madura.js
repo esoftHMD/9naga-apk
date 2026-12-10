@@ -489,8 +489,9 @@ class HisabMaduraJS {
         let jdnDasar = this.masehiToJDN(tahun, bulan, tanggal) + (isSetelahMaghrib ? 1 : 0);
 
         // 2. Hari & Pasaran (Terkunci pada jdnDasar, kebal terhadap koreksiHijriah)
-        let idxHari    = (jdnDasar + 1) % 7;
-        let idxPasaran = (jdnDasar + 1) % 5;
+        let idxHari    = (jdnDasar + 2) % 7; // <-- Ubah dari + 1 menjadi + 2
+        let idxPasaran = (jdnDasar + 1) % 5; // <-- Tetap + 1 (Paèng)
+
 
         // 3. Tanggal Hijriah (Satu-satunya bagian yang menerima koreksiHijriah)
         let jdnH   = jdnDasar + 1 + koreksiHijriah;
@@ -894,7 +895,7 @@ class HisabMaduraJS {
 
         // 3. Batas Kala Dinah, Subuh, Dhuha, & Jendela Karahah Surya (Mandiri tanpa +1)
         let jdnSiklus = this.masehiToJDN(tglSelesai.getFullYear(), tglSelesai.getMonth() + 1, tglSelesai.getDate());
-        let kalaHari = DataKitabMadura.kalaDinahData[(jdnSiklus + 1) % 7];
+        let kalaHari  = DataKitabMadura.kalaDinahData[(jdnSiklus + 2) % 7]; // <-- Ubah dari + 1 menjadi + 2
         let kulminasiSelesai = Math.round((12.0 + ((zonaWaktu * 15.0 - bujur) / 15.0) - (matSelesai.eot_menit / 60.0)) * 60);
 
         let sholatSiklus = this.hitungJadwalSholat(tglSelesai.getFullYear(), tglSelesai.getMonth() + 1, tglSelesai.getDate(), lintang, bujur, zonaWaktu);

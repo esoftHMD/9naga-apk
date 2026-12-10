@@ -25,6 +25,7 @@ const DAFTAR_ITEM_PENGINGAT = [
 let setelanPengingat = {
     menitSebelum: 5,
     volume: 80,
+    sertakanTigaUnsur: false, // Bawaan disetel TIDAK (false)
     items: {}
 };
 
@@ -35,12 +36,11 @@ DAFTAR_ITEM_PENGINGAT.forEach(item => {
     };
 });
 
-// 3. Normalisasi Ejaan Madura agar Pelafalan TTS Natural
+// 3. Normalisasi Fonetik Madura agar Pelafalan TTS Indonesia Natural
 function normalisasiFonetikMadura(teks) {
     let s = String(teks || "");
 
-    // 1. Kamus penyesuaian kata khusus Madura agar pas di lidah TTS Indonesia
-        const kamusFonetik = [
+    const kamusFonetik = [
         [/\bèpaènga’aghi\b/gi, "epaengak agi"],
         [/\bsakejjhâ’\b/gi, "sakej jak"],
         [/\baggi’\b/gi, "ag gik"],
@@ -82,12 +82,10 @@ function normalisasiFonetikMadura(teks) {
         [/\bcelleng\b/gi, "cel leng"]
     ];
 
-
     kamusFonetik.forEach(([pola, ganti]) => {
         s = s.replace(pola, ganti);
     });
 
-    // 2. Bersihkan sisa diakritik dan tanda glotal
     return s
         .replace(/[èéê]/g, "e")
         .replace(/[ÈÉÊ]/g, "E")
@@ -103,8 +101,7 @@ function normalisasiFonetikMadura(teks) {
         .trim();
 }
 
-
-// Perbarui fungsi ini di dalam js/pengingat-manager.js
+// 4. Susun Kalimat Lengkap 3 Unsur (Arah, Semua Bhârna, & Semua Unsur Alam)
 function susunKalimatTigaUnsurAktif() {
     let now     = new Date();
     let lat     = parseFloat(document.getElementById("input-lat")?.value) || -7.01;
@@ -119,25 +116,21 @@ function susunKalimatTigaUnsurAktif() {
 
     let bagian = [];
 
-    // 1. Arah Saè & Arah Jhâuwi
     if (info.arahSae) {
         let teksArah = `Arah sè saè ka ${info.arahSae}`;
         if (info.arahJauwi) teksArah += `, sareng jhâuwi arah ${info.arahJauwi}`;
         bagian.push(teksArah);
     }
 
-    // 2. Semua Unsur Bhârna (Bhârna Utama + Bhârna Dhinah & Pasaran)
     if (info.warnaUtama) {
         let daftarWarna = [info.warnaUtama];
         if (info.warnaTambahan) {
-            // Ubah tanda "/" menjadi "otabâ" agar dibaca natural oleh TTS
             let warnaEkstra = info.warnaTambahan.replace(/\s*\/\s*/g, " otabâ ");
             daftarWarna.push(warnaEkstra);
         }
         bagian.push(`Bhârna kalambhi sè saè ${daftarWarna.join(", ")}`);
     }
 
-    // 3. Semua Unsur Alam (Nama Unsur + Status Saè/Jhubâ')
     if (info.unsurAlam && info.unsurAlam !== "-") {
         let unsurLengkap = String(info.unsurAlam)
             .replace(/[()]/g, " ")
@@ -149,7 +142,6 @@ function susunKalimatTigaUnsurAktif() {
 
     return bagian.length > 0 ? ` ${bagian.join(". ")}.` : "";
 }
-
 
 // 5. Sinkronisasi ke Android Native
 function syncPengingatKeAndroid() {
@@ -164,13 +156,14 @@ function syncPengingatKeAndroid() {
             window.Android9Naga.syncPengingatNative(
                 setelanPengingat.menitSebelum,
                 setelanPengingat.volume,
-                daftarStr
+                daftarStr,
+                setelanPengingat.sertakanTigaUnsur
             );
         } catch (e) {}
     }
 }
 
-// 6. Muat & Simpan Pengaturan
+// 6. Muat & Simpan Pengaturan ke localStorage
 function muatSetelanPengingat() {
     try {
         const raw = localStorage.getItem('9naga_setelan_pengingat_mdr');
@@ -178,6 +171,7 @@ function muatSetelanPengingat() {
             const data = JSON.parse(raw);
             if (typeof data.menitSebelum === 'number') setelanPengingat.menitSebelum = data.menitSebelum;
             if (typeof data.volume === 'number') setelanPengingat.volume = data.volume;
+            if (typeof data.sertakanTigaUnsur === 'boolean') setelanPengingat.sertakanTigaUnsur = data.sertakanTigaUnsur;
 
             if (data.items) {
                 DAFTAR_ITEM_PENGINGAT.forEach(item => {
@@ -205,9 +199,13 @@ function muatSetelanPengingat() {
 function simpanSetelanPengingat() {
     const mnt = parseInt(document.getElementById('input-menit-pengingat')?.value, 10);
     const vol = parseInt(document.getElementById('input-vol-pengingat')?.value, 10);
+    const chkUnsur = document.getElementById('chk-pengingat-tiga-unsur');
 
     setelanPengingat.menitSebelum = isNaN(mnt) ? 5 : Math.max(1, Math.min(60, mnt));
     setelanPengingat.volume       = isNaN(vol) ? 80 : Math.max(0, Math.min(100, vol));
+    if (chkUnsur) {
+        setelanPengingat.sertakanTigaUnsur = chkUnsur.checked;
+    }
 
     DAFTAR_ITEM_PENGINGAT.forEach(item => {
         const chk = document.getElementById(`chk-pengingat-${item.id}`);
@@ -232,8 +230,7 @@ function updateLabelPengingat() {
     const lbl = document.getElementById('label-vol-pengingat');
     if (lbl) lbl.textContent = `${vol}%`;
 }
-
-// 7. Render Antarmuka Pengaturan (Label Bahasa Madura)
+// 7. Render Tampilan Daftar Switch & Input Ucapan
 function renderDaftarPengingatUI() {
     const wadah = document.getElementById('wadah-list-pengingat');
     if (!wadah) return;
@@ -262,7 +259,16 @@ function renderDaftarPengingatUI() {
     wadah.innerHTML = `
         <div class="fw-bold text-secondary small mt-1">🕌 Bâkto Sholat & Arèyan</div>
         ${grupSholat.map(buatKartuItem).join('')}
+
         <div class="fw-bold text-secondary small mt-2 pt-2 border-top">⏱️ Obâ’na 4 Skor Jhâm</div>
+        <div class="p-2 rounded-2 border bg-white small mb-1">
+            <div class="form-check form-switch mb-0">
+                <input class="form-check-input cursor-pointer" type="checkbox" id="chk-pengingat-tiga-unsur" ${setelanPengingat.sertakanTigaUnsur ? 'checked' : ''} onchange="simpanSetelanPengingat()">
+                <label class="form-check-label fw-semibold text-dark cursor-pointer" for="chk-pengingat-tiga-unsur">
+                    Serta’aghi oca’an Arah, Bhârna & Unsur Alam
+                </label>
+            </div>
+        </div>
         ${grupSkor.map(buatKartuItem).join('')}
     `;
 }
@@ -276,7 +282,7 @@ function tesUcapanItem(id) {
     const volSlider = parseInt(document.getElementById('input-vol-pengingat')?.value, 10);
     const volume    = isNaN(volSlider) ? setelanPengingat.volume : volSlider;
 
-    if (id.startsWith('skor_')) {
+    if (id.startsWith('skor_') && setelanPengingat.sertakanTigaUnsur) {
         teksInput += susunKalimatTigaUnsurAktif();
     }
 
@@ -296,7 +302,6 @@ function cekPemicuPengingatAudio(now, menitSekarang, daftarSholat, skorSekarang,
         ? setelanAudio.menitSholawat
         : 21;
 
-    // A. Pemicu Pengingat Sebelum Sholawat (Sholat Wajib) atau Sebelum Waktu (Imsak, Thuluk, Dhuha)
     for (let s of daftarSholat) {
         const cfg = setelanPengingat.items[s.id];
         if (!cfg || !cfg.aktif) continue;
@@ -316,7 +321,6 @@ function cekPemicuPengingatAudio(now, menitSekarang, daftarSholat, skorSekarang,
         }
     }
 
-    // B. Pemicu Pengingat Perubahan 4 Skor Blok Waktu + 3 Unsur (Arah, Bhârna, Alam)
     if (isBlokBaru) {
         let idSkor = 'skor_jhube';
         if (skorSekarang >= 85)      idSkor = 'skor_sangat_becce';
@@ -328,21 +332,10 @@ function cekPemicuPengingatAudio(now, menitSekarang, daftarSholat, skorSekarang,
             const kunciSkor = `${tglKey}|blok|${idSkor}|${menitSekarang}`;
             if (pengingatTerakhirDiputar !== kunciSkor) {
                 pengingatTerakhirDiputar = kunciSkor;
-                const teksLengkap = cfgSkor.teks + susunKalimatTigaUnsurAktif();
+                const tambahanUnsur = setelanPengingat.sertakanTigaUnsur ? susunKalimatTigaUnsurAktif() : "";
+                const teksLengkap   = cfgSkor.teks + tambahanUnsur;
                 putarPengumuman9Naga(normalisasiFonetikMadura(teksLengkap), setelanPengingat.volume);
             }
         }
     }
-}
-
-function resetTeksPengingatMadura() {
-    localStorage.removeItem('9naga_setelan_pengingat_mdr');
-    DAFTAR_ITEM_PENGINGAT.forEach(item => {
-        setelanPengingat.items[item.id] = {
-            aktif: item.defaultAktif,
-            teks: item.defaultTeks
-        };
-    });
-    renderDaftarPengingatUI();
-    simpanSetelanPengingat();
 }
