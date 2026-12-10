@@ -707,7 +707,7 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
     }
 
     let angkaTglH = parseInt(tglAsli.split(" ")[0], 10) || 0;
-    let barisAkhirBulan = (angkaTglH >= 28 || angkaTglH <= 2)
+    let barisAkhirBulan = (angkaTglH >= 28 || angkaTglH <= 1)
         ? `⚠️ Ngastètè pètongan arè, tanggal & awwâl bulân anyar.`
         : "";
 
@@ -845,7 +845,7 @@ function prosesHitung(event) {
     let tglHijriahAngka = parseInt(v.tgl_hijriah.split(' ')[0], 10) || 0;
     let htmlPeringatanAkhirBulan = '';
 
-    if (tglHijriahAngka >= 28 || tglHijriahAngka <= 2) {
+    if (tglHijriahAngka >= 28 || tglHijriahAngka <= 1) {
         let opsiTanggalCepat = [-3, -2, -1, 0, 1, 2, 3].map(val => {
             let cekTgl = hisab.analisisWaktu(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, val);
             let tglFull = cekTgl.verdict.tgl_hijriah;
