@@ -39,6 +39,9 @@ public class RealtimeNotifService extends Service {
     public static String daftarBlok = "";
     public static String templateJudul = "🕋 {{SHOLAT}} {{JAM_SHOLAT}} WIB | -{{COUNTDOWN}}";
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
+    public static int menitSholawat = 21;
+    public static int persenVolAdzan = 41;
+    public static int persenVolBlok = 71;
     public static boolean audioAktif = true;
 
     private Handler handler = new Handler(Looper.getMainLooper());
@@ -99,9 +102,11 @@ public class RealtimeNotifService extends Service {
             // Setel volume jalur Alarm: 71% untuk istimewa & nengneng, 41% untuk sholawat & adzan
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
-                double persenVol = (namaRes.equals("istimewa") || namaRes.equals("nengneng")) ? 0.71 : 0.41;
+                double persenVol = (namaRes.equals("istimewa") || namaRes.equals("nengneng"))
+                    ? (persenVolBlok / 100.0)
+                    : (persenVolAdzan / 100.0);
                 int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-                int targetVol = Math.max(1, (int) Math.round(maxVol * persenVol));
+                int targetVol = (persenVol <= 0) ? 0 : Math.max(1, (int) Math.round(maxVol * persenVol));
                 am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
             }
 
@@ -176,7 +181,7 @@ public class RealtimeNotifService extends Service {
                 if (isWaktuUtama) {
                     int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
 
-                    if (sisaKeWaktu == 1260) {
+                    if (menitSholawat > 0 && sisaKeWaktu == (menitSholawat * 60)) {
                         String keySholawat = tglKey + "|sholawat|" + nm;
                         if (!kunciAudioTerakhir.equals(keySholawat)) {
                             kunciAudioTerakhir = keySholawat;
@@ -189,6 +194,7 @@ public class RealtimeNotifService extends Service {
                             putarAudioRaw("adzan");
                         }
                     }
+
                 }
             }
         }
@@ -346,20 +352,15 @@ public class MainActivity extends BridgeActivity {
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
-                public void syncData(int koreksiDetik, String jadwalStr, String templateJudul, String templateIsi, String blokStr) {
+                public void syncData(int koreksiDetik, String jadwalStr, String templateJudul, String templateIsi, String blokStr, int mntSholawat, int volAdzan, int volBlok) {
                     RealtimeNotifService.koreksiIstiwakDetik = koreksiDetik;
-                    if (jadwalStr != null && !jadwalStr.isEmpty()) {
-                        RealtimeNotifService.daftarJadwal = jadwalStr;
-                    }
-                    if (templateJudul != null && !templateJudul.isEmpty()) {
-                        RealtimeNotifService.templateJudul = templateJudul;
-                    }
-                    if (templateIsi != null && !templateIsi.isEmpty()) {
-                        RealtimeNotifService.templateIsi = templateIsi;
-                    }
-                    if (blokStr != null && !blokStr.isEmpty()) {
-                        RealtimeNotifService.daftarBlok = blokStr;
-                    }
+                    RealtimeNotifService.menitSholawat = mntSholawat;
+                    RealtimeNotifService.persenVolAdzan = volAdzan;
+                    RealtimeNotifService.persenVolBlok = volBlok;
+                    if (jadwalStr != null && !jadwalStr.isEmpty()) RealtimeNotifService.daftarJadwal = jadwalStr;
+                    if (templateJudul != null && !templateJudul.isEmpty()) RealtimeNotifService.templateJudul = templateJudul;
+                    if (templateIsi != null && !templateIsi.isEmpty()) RealtimeNotifService.templateIsi = templateIsi;
+                    if (blokStr != null && !blokStr.isEmpty()) RealtimeNotifService.daftarBlok = blokStr;
                 }
                 @JavascriptInterface
                 public void mulaiService() { jalankanLayanan(); }
