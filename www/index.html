@@ -269,33 +269,21 @@
             <details open class="small text-secondary bg-white p-2 rounded border mb-3">
                 <summary class="cursor-pointer fw-semibold text-toska">Ator Lokasi GPS & Koreksi Hijriah</summary>
                 <div class="mt-2 pt-2 border-top">
-                    <div class="row g-1 align-items-end mb-2">
-                        <div class="col-3">
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-4">
                             <label class="form-label mb-1" style="font-size: 11px;">Lat</label>
-                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm px-1 text-center">
+                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm text-center">
                         </div>
-                        <div class="col-3">
+                        <div class="col-4">
                             <label class="form-label mb-1" style="font-size: 11px;">Lon</label>
-                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm px-1 text-center">
+                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm text-center">
                         </div>
-                        <div class="col-6">
-                            <div class="d-flex gap-1">
-                                <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm px-2 flex-fill">
-                                    📍
-                                </button>
-                                <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat (41%)" class="btn btn-outline-success btn-sm px-2 flex-fill">
-                                    🔊
-                                </button>
-                                <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan (41%)" class="btn btn-outline-primary btn-sm px-2 flex-fill">
-                                    🕌
-                                </button>
-                                <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm px-2">
-                                    ⏹
-                                </button>
-                            </div>
+                        <div class="col-4">
+                            <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm w-100 fw-semibold">
+                                📍 GPS
+                            </button>
                         </div>
                     </div>
-
                     <div>
                         <label class="form-label mb-1">Koreksi Kalender Hijriah</label>
                         <select id="input-koreksi" onchange="simpanKoreksiBulanIni()" class="form-select form-select-sm">
@@ -309,8 +297,51 @@
                         </select>
                         <small id="info-simpan-koreksi" class="text-muted d-block mt-1" style="font-size: 11px;"></small>
                     </div>
-
                 </div>
+                <div class="mb-2 pt-2 border-top">
+                        <label class="form-label fw-bold text-toska mb-1">🔊 Ator Sowara Sholawat & Adzan</label>
+                        
+                        <div class="row g-2 align-items-center mb-2">
+                            <div class="col-7">
+                                <label class="form-label mb-0" style="font-size: 11px;">Sholawat Sabellunna Adzan</label>
+                            </div>
+                            <div class="col-5">
+                                <div class="input-group input-group-sm">
+                                    <input type="number" id="input-menit-sholawat" min="0" max="60" value="21" onchange="simpanSetelanAudio()" class="form-control text-center">
+                                    <span class="input-group-text px-1" style="font-size: 10px;">mnt</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between" style="font-size: 11px;">
+                                <span>Volume Sholawat & Adzan</span>
+                                <strong id="label-vol-adzan" class="text-toska">41%</strong>
+                            </div>
+                            <input type="range" id="input-vol-adzan" min="0" max="100" value="41" oninput="updateLabelVolume()" onchange="simpanSetelanAudio()" class="form-range">
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between" style="font-size: 11px;">
+                                <span>Volume Istimewa & Nengneng</span>
+                                <strong id="label-vol-blok" class="text-toska">71%</strong>
+                            </div>
+                            <input type="range" id="input-vol-blok" min="0" max="100" value="71" oninput="updateLabelVolume()" onchange="simpanSetelanAudio()" class="form-range">
+                        </div>
+
+                        <div class="d-flex gap-1">
+                            <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat" class="btn btn-outline-success btn-sm px-2 flex-fill">
+                                🔊 Sholawat
+                            </button>
+                            <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan" class="btn btn-outline-primary btn-sm px-2 flex-fill">
+                                🕌 Adzan
+                            </button>
+                            <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm px-2">
+                                ⏹
+                            </button>
+                        </div>
+                    </div>
+
             </details>
 
             <button type="submit" class="btn btn-toska btn-sm fw-bold w-100 d-inline-flex align-items-center justify-content-center gap-1 py-2">
@@ -405,6 +436,67 @@ audioIstimewa.preload = 'auto';
 audioNengneng.preload = 'auto';
 
 
+let setelanAudio = {
+    menitSholawat: 21,
+    volAdzan: 41,
+    volBlok: 71
+};
+
+function muatSetelanAudio() {
+    try {
+        const raw = localStorage.getItem('9naga_setelan_audio');
+        if (raw) {
+            const data = JSON.parse(raw);
+            if (typeof data.menitSholawat === 'number') setelanAudio.menitSholawat = data.menitSholawat;
+            if (typeof data.volAdzan === 'number') setelanAudio.volAdzan = data.volAdzan;
+            if (typeof data.volBlok === 'number') setelanAudio.volBlok = data.volBlok;
+        }
+    } catch (e) {}
+
+    const elMnt = document.getElementById('input-menit-sholawat');
+    const elVolA = document.getElementById('input-vol-adzan');
+    const elVolB = document.getElementById('input-vol-blok');
+
+    if (elMnt) elMnt.value = setelanAudio.menitSholawat;
+    if (elVolA) elVolA.value = setelanAudio.volAdzan;
+    if (elVolB) elVolB.value = setelanAudio.volBlok;
+
+    updateLabelVolume();
+    terapkanVolumeWeb();
+}
+
+function updateLabelVolume() {
+    const volA = document.getElementById('input-vol-adzan')?.value || 41;
+    const volB = document.getElementById('input-vol-blok')?.value || 71;
+    const lblA = document.getElementById('label-vol-adzan');
+    const lblB = document.getElementById('label-vol-blok');
+    if (lblA) lblA.textContent = `${volA}%`;
+    if (lblB) lblB.textContent = `${volB}%`;
+}
+
+function terapkanVolumeWeb() {
+    audioSholawat.volume = setelanAudio.volAdzan / 100;
+    audioAdzan.volume    = setelanAudio.volAdzan / 100;
+    audioIstimewa.volume = setelanAudio.volBlok / 100;
+    audioNengneng.volume = setelanAudio.volBlok / 100;
+}
+
+function simpanSetelanAudio() {
+    let mnt = parseInt(document.getElementById('input-menit-sholawat')?.value, 10);
+    let volA = parseInt(document.getElementById('input-vol-adzan')?.value, 10);
+    let volB = parseInt(document.getElementById('input-vol-blok')?.value, 10);
+
+    setelanAudio.menitSholawat = isNaN(mnt) ? 21 : Math.max(0, Math.min(60, mnt));
+    setelanAudio.volAdzan      = isNaN(volA) ? 41 : Math.max(0, Math.min(100, volA));
+    setelanAudio.volBlok       = isNaN(volB) ? 71 : Math.max(0, Math.min(100, volB));
+
+    localStorage.setItem('9naga_setelan_audio', JSON.stringify(setelanAudio));
+    terapkanVolumeWeb();
+    cekPerubahanWaktuNotif(true);
+}
+
+
+
 function stopAudioSholawat() {
     [audioSholawat, audioIstimewa, audioNengneng, audioTesWeb].forEach(aud => {
         try {
@@ -439,7 +531,10 @@ function tesSuaraNative(jenis) {
 
     const file = (jenis === 'adzan') ? 'adzan.mp3' : (jenis === 'istimewa' ? 'istimewa.mp3' : (jenis === 'nengneng' ? 'nengneng.mp3' : 'sholawat.mp3'));
     audioTesWeb = new Audio(file);
-    audioTesWeb.volume = (jenis === 'istimewa' || jenis === 'nengneng') ? 0.71 : 0.41;
+    audioTesWeb.volume = (jenis === 'istimewa' || jenis === 'nengneng')
+    ? (setelanAudio.volBlok / 100)
+    : (setelanAudio.volAdzan / 100);
+
 
     audioTesWeb.play().then(function() {
         const btnStop = document.getElementById('btn-stop-sholawat');
@@ -1797,7 +1892,16 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                 }).join(";;")
                 : "";
 
-            window.Android9Naga.syncData(koreksiIstiwakDetik, jadwalStr, judulNative, window.templateIsiPreview, blokLengkapStr);
+            window.Android9Naga.syncData(
+                koreksiIstiwakDetik,
+                jadwalStr,
+                judulNative,
+                window.templateIsiPreview,
+                blokLengkapStr,
+                setelanAudio.menitSholawat,
+                setelanAudio.volAdzan,
+                setelanAudio.volBlok
+            );
             return;
         }
 
@@ -1833,6 +1937,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
 
 
 window.addEventListener("DOMContentLoaded", function() {
+    muatSetelanAudio();
     muatKoreksiBulanIni();
     setWaktuSekarang();
     updateLiveClock();
