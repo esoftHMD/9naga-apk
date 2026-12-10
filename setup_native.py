@@ -208,6 +208,7 @@ public class RealtimeNotifService extends Service {
     public static int pengingatMenitSebelum = 5;
     public static int pengingatVolume = 80;
     public static String pengingatDaftarItem = "";
+    public static boolean pengingatSertakanTigaUnsur = false;
 
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
@@ -429,37 +430,35 @@ public class RealtimeNotifService extends Service {
                                     if (!kunciPengingatTerakhir.equals(keyBlok)) {
                                         kunciPengingatTerakhir = keyBlok;
 
-                                        String unsurLengkap = (p.length >= 13)
-                                            ? p[12].replaceAll("[()]", " ")
-                                                   .replaceAll("[—•]", ",")
-                                                   .replaceAll("\\s+", " ")
-                                                   .trim()
-                                            : "";
-
                                         StringBuilder sbUcapan = new StringBuilder(pengingatAktif.get(idSkor));
 
-                                        // 1. Arah Saè & Jhâuwi
-                                        if (!p[6].trim().isEmpty()) {
-                                            sbUcapan.append(" Arah se sae ka ").append(p[6].trim());
-                                            if (!p[7].trim().isEmpty()) {
-                                                sbUcapan.append(", sareng jhauwi arah ").append(p[7].trim());
-                                            }
-                                            sbUcapan.append(".");
-                                        }
+                                        // Hanya dibacakan jika sakelar "Serta'aghi oca'an Arah, Bhârna & Unsur Alam" aktif
+                                        if (pengingatSertakanTigaUnsur) {
+                                            String unsurLengkap = (p.length >= 13)
+                                                ? p[12].replaceAll("[()]", " ")
+                                                       .replaceAll("[—•]", ",")
+                                                       .replaceAll("\\s+", " ")
+                                                       .trim()
+                                                : "";
 
-                                        // 2. Semua Unsur Bhârna (Utama + Dhinah & Pasaran)
-                                        if (!p[8].trim().isEmpty()) {
-                                            sbUcapan.append(" Bharna kalambhi se sae ").append(p[8].trim());
-                                            if (!p[9].trim().isEmpty()) {
-                                                String warnaEkstra = p[9].trim().replaceAll("\\s*/\\s*", " otaba ");
-                                                sbUcapan.append(", ").append(warnaEkstra);
+                                            if (!p[6].trim().isEmpty()) {
+                                                sbUcapan.append(" Arah se sae ka ").append(p[6].trim());
+                                                if (!p[7].trim().isEmpty()) {
+                                                    sbUcapan.append(", sareng jhauwi arah ").append(p[7].trim());
+                                                }
+                                                sbUcapan.append(".");
                                             }
-                                            sbUcapan.append(".");
-                                        }
-
-                                        // 3. Semua Unsur Alam + Statusnya
-                                        if (!unsurLengkap.isEmpty() && !unsurLengkap.equals("-")) {
-                                            sbUcapan.append(" Unsur alam samangken ").append(unsurLengkap).append(".");
+                                            if (!p[8].trim().isEmpty()) {
+                                                sbUcapan.append(" Bharna kalambhi se sae ").append(p[8].trim());
+                                                if (!p[9].trim().isEmpty()) {
+                                                    String warnaEkstra = p[9].trim().replaceAll("\\s*/\\s*", " otaba ");
+                                                    sbUcapan.append(", ").append(warnaEkstra);
+                                                }
+                                                sbUcapan.append(".");
+                                            }
+                                            if (!unsurLengkap.isEmpty() && !unsurLengkap.equals("-")) {
+                                                sbUcapan.append(" Unsur alam samangken ").append(unsurLengkap).append(".");
+                                            }
                                         }
 
                                         String teksFonetik = sbUcapan.toString()
@@ -491,6 +490,7 @@ public class RealtimeNotifService extends Service {
                                         PengumumanBandaraHelper.putarPengumuman(this, teksFonetik, pengingatVolume);
                                     }
                                 }
+
 
 
                             }
@@ -635,11 +635,13 @@ public class MainActivity extends BridgeActivity {
                 }
 
                 @JavascriptInterface
-                public void syncPengingatNative(int menitSebelum, int volume, String daftarItemStr) {
+                public void syncPengingatNative(int menitSebelum, int volume, String daftarItemStr, boolean sertakanTigaUnsur) {
                     RealtimeNotifService.pengingatMenitSebelum = menitSebelum;
                     RealtimeNotifService.pengingatVolume = volume;
+                    RealtimeNotifService.pengingatSertakanTigaUnsur = sertakanTigaUnsur;
                     if (daftarItemStr != null) RealtimeNotifService.pengingatDaftarItem = daftarItemStr;
                 }
+
 
                 @JavascriptInterface
                 public void putarPengumumanNative(String teks, int volume) {
