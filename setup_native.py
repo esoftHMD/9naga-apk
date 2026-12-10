@@ -232,10 +232,10 @@ public class RealtimeNotifService extends Service {
                             );
 
                             String ikonSkor = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
-                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\n" +
-                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\n" +
-                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\n" +
-                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\n" +
+                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\\n" +
+                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
+                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
+                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
                                        p[10];
                             break;
                         }
