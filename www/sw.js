@@ -1,4 +1,4 @@
-const CACHE_NAME = '9Naga-BarokaAllah-v9.9.33';
+const CACHE_NAME = '9Naga-BarokaAllah-v9.9.41';
 const ASSETS_OFFLINE = [
     './',
     './index.html',
@@ -7,6 +7,7 @@ const ASSETS_OFFLINE = [
     './bootstrap.min.css',
     './bootstrap.bundle.min.js',
     './manifest.json',
+    './Amiri-Bold.ttf',
     './badge.png',
     './logo.png',
     './adzan.mp3',
