@@ -520,17 +520,29 @@ function muatKoreksiBulanIni() {
 async function sinkronKoreksiDariServer() {
     const elInfo = document.getElementById('info-simpan-koreksi');
     try {
-        const res = await fetch(`${URL_KOREKSI_PUSAT}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) {
-            if (elInfo) elInfo.textContent += ` | ⚠️ HTTP ${res.status}`;
+        let dataServer = null;
+        const urlLengkap = `${URL_KOREKSI_PUSAT}?t=${Date.now()}`;
+
+        // 1. Jika jalan di APK Android: ambil lewat Java Native (bebas CORS 100%)
+        if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === "function") {
+            const rawJson = window.Android9Naga.ambilJsonPusat(urlLengkap);
+            if (rawJson) {
+                dataServer = JSON.parse(rawJson);
+            }
+        } else {
+            // 2. Jika jalan di Browser Web PWA: pakai fetch biasa
+            const res = await fetch(urlLengkap, { cache: "no-store" });
+            if (res.ok) dataServer = await res.json();
+        }
+
+        if (!dataServer) {
+            if (elInfo) elInfo.textContent += ` | ⚠️ Data kosong / offline`;
             return;
         }
 
-        const dataServer     = await res.json();
         const siklusSekarang = ambilKunciSiklusSekarang();
-
-        if (!dataServer || dataServer.siklus !== siklusSekarang) {
-            if (elInfo) elInfo.textContent += ` | ⚠️ JSON(${dataServer?.siklus}) ≠ App(${siklusSekarang})`;
+        if (dataServer.siklus !== siklusSekarang) {
+            if (elInfo) elInfo.textContent += ` | ⚠️ JSON(${dataServer.siklus}) ≠ App(${siklusSekarang})`;
             return;
         }
 
@@ -559,6 +571,7 @@ async function sinkronKoreksiDariServer() {
         if (elInfo) elInfo.textContent += ` | ⚠️ Gagal koneksi/CORS`;
     }
 }
+
 
 
 
