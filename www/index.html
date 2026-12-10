@@ -527,14 +527,9 @@ async function sinkronKoreksiDariServer() {
 
         if (dataServer && dataServer.siklus === siklusSekarang) {
             const koreksiBaru = parseInt(dataServer.koreksi, 10);
-            const rawLokal    = localStorage.getItem('9naga_koreksi_bulanan');
-            let koreksiLama   = null;
+            const koreksiAktifSekarang = getKoreksiAktif();
 
-            if (rawLokal) {
-                try { koreksiLama = JSON.parse(rawLokal).koreksi; } catch (e) {}
-            }
-
-            if (!isNaN(koreksiBaru) && koreksiBaru !== koreksiLama) {
+            if (!isNaN(koreksiBaru)) {
                 localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
                     siklus: siklusSekarang,
                     koreksi: koreksiBaru
@@ -548,12 +543,16 @@ async function sinkronKoreksiDariServer() {
                     elInfo.textContent = `🌐 Sinkron pusat (${lbl} arè) • Siklus: ${siklusSekarang}`;
                 }
 
-                prosesHitung();
-                cekPerubahanWaktuNotif(true);
+                // Hitung ulang layar & notifikasi jika nilai berbeda dari yang sedang tampil
+                if (koreksiBaru !== koreksiAktifSekarang) {
+                    prosesHitung();
+                    cekPerubahanWaktuNotif(true);
+                }
             }
         }
     } catch (e) {}
 }
+
 
 
 function setWaktuSekarang() {
