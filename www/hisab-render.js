@@ -464,7 +464,7 @@ function prosesHitung(event) {
 
             <div class="row g-2 mt-2 small">
                 <div class="col-7">
-                    <div class="p-2 ps-3 rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                    <div class="p-2 ps-2 rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
                         <span onclick="bukaModalRujukan('ref-5')" title="Rujukan Sa'at Jhèjèh & Nagheh" class="text-light d-block mb-1 cursor-pointer">🧭 Arah Saè</span>
                         <div class="text-white fw-bold fs-6 mb-1">
                             <span onclick="bukaModalRujukan('ref-5')" title="Arah Rejhèkkè (Sa'at Jhèjèh)" class="cursor-pointer">${p.arah_sae}<sup>👑</sup></span>
@@ -478,7 +478,7 @@ function prosesHitung(event) {
                 </div>
 
                 <div class="col-5">
-                    <div class="p-2 pe-3 text-end rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
+                    <div class="p-2 pe-2 text-end rounded-3 h-100" style="background: rgba(0,0,0,0.41);">
                         <div onclick="bukaModalRujukan('ref-5')" title="Rujukan Bhârna Sa’at Jhèjèh" class="float-start shadow-md border border-light cursor-pointer" style="width: 33px; height: 33px; border-radius:50%;">
                             <div class="spinner-grow m-0" role="status" style="width: 31px; height: 31px; background-color: ${p.hex_warna};"></div>
                         </div>
@@ -490,6 +490,68 @@ function prosesHitung(event) {
                     </div>
                 </div>
             </div>
+
+
+            <!-- KALENDER HIJRIAH PINDAH KE SINI (TANPA BACKGROUND) -->
+            <div class="mt-3 pt-3 border-top border-white border-opacity-25 bg-transparent" id="wadah-kalender-bawah" style="background: transparent !important; box-shadow: none !important;">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <div class="fw-bold fs-4 lh-sm teks-arab-kalender" id="kal-judul-bulan">جُمَادَى الآخِرَة</div>
+                        <small class="text-white-50" style="font-size: 11px;" id="kal-sub-bulan">Dhilakhèr • Nov - Des 2026</small>
+                    </div>
+
+                    <div class="d-flex align-items-center gap-2">
+                        <span class="text-light fw-bold me-1 teks-arab-kalender" style="font-size: 16px;" id="kal-tahun-arab">١٤٤٨ هـ</span>
+                        <button type="button" onclick="geserBulanKalender(-1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Sabellunna">‹</button>
+                        <button type="button" onclick="kembaliKeHariIniKalender()" class="btn btn-sm text-dark bg-warning fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; border-radius: 10px;" title="Abâli ka Arè Samangkèn">
+                            <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #0e2a30; display: inline-block;"></span>
+                        </button>
+                        <button type="button" onclick="geserBulanKalender(1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Saterrossa">›</button>
+                    </div>
+                </div>
+
+                <div class="kal-grid-hari">
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الأَحَد</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Ahad</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الإِثْنَيْن</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Senning</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الثُّلَاثَاء</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Salasa</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الأَرْبِعَاء</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Rebbhu</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الخَمِيس</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Kemmis</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">الجُمُعَة</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Jum'at</span>
+                    </div>
+                    <div class="lh-sm py-1">
+                        <span class="d-block teks-arab-kalender" style="font-size: 13px;">السَّبْت</span>
+                        <span class="d-block opacity-75" style="font-size: 10px;">Satto</span>
+                    </div>
+                </div>
+
+
+                <div id="kal-grid-tanggal" class="kal-grid-tanggal"></div>
+
+                <div class="border-top border-white border-opacity-10 mt-3 pt-2 d-flex justify-content-between align-items-center" style="font-size: 11px;">
+                    <span class="text-light" id="kal-info-terpilih">-</span>
+                    <span class="text-white-50">
+                        <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#facc15;margin-right:3px;"></span>Arè Saè
+                    </span>
+                </div>
+            </div>
+
 
             ${htmlPeringatanAkhirBulan}
             ${htmlPeringatan}
@@ -511,43 +573,7 @@ function prosesHitung(event) {
             </div>
         </div>
 
-        <!-- KARTU KALENDER HIJRIAH (Di Bawah Card Utama & Di Atas Jadwal Obâ’na Bâkto) -->
-        <div class="kartu-kalender-bawah mt-2" id="wadah-kalender-bawah">
-            <div class="d-flex justify-content-between align-items-center mb-3">
-                <div>
-                    <div class="fw-bold fs-4 lh-sm teks-arab-kalender" id="kal-judul-bulan">جُمَادَى الآخِرَة</div>
-                    <small class="text-white-50" style="font-size: 11px;" id="kal-sub-bulan">Dhilakhèr • Nov - Des 2026</small>
-                </div>
-
-                <div class="d-flex align-items-center gap-2">
-                    <span class="text-light fw-bold me-1 teks-arab-kalender" style="font-size: 16px;" id="kal-tahun-arab">١٤٤٨ هـ</span>
-                    <button type="button" onclick="geserBulanKalender(-1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Sabellunna">‹</button>
-                    <button type="button" onclick="kembaliKeHariIniKalender()" class="btn btn-sm text-dark bg-warning fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; border-radius: 10px;" title="Abâli ka Arè Samangkèn">
-                        <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #0e2a30; display: inline-block;"></span>
-                    </button>
-                    <button type="button" onclick="geserBulanKalender(1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Saterrossa">›</button>
-                </div>
-            </div>
-
-            <div class="kal-grid-hari">
-                <div>A</div>
-                <div>S</div>
-                <div>S</div>
-                <div>R</div>
-                <div>K</div>
-                <div>J</div>
-                <div>S</div>
-            </div>
-
-            <div class="kal-grid-tanggal" id="kal-grid-tanggal"></div>
-
-            <div class="border-top border-white border-opacity-10 mt-3 pt-2 d-flex justify-content-between align-items-center" style="font-size: 11px;">
-                <span class="text-light" id="kal-info-terpilih">-</span>
-                <span class="text-white-50">
-                    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#facc15;margin-right:3px;"></span>Arè Saè
-                </span>
-            </div>
-        </div>
+        
 
         <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Terbuka Secara Default) -->
         <div class="accordion mt-1 shadow-lg" id="accordionHisab">

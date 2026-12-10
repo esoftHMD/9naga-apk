@@ -161,13 +161,18 @@ function renderKalenderBawah(jdnAktif) {
         `${infoBln.madura} • ${kalBulanMasehi[mTgl1.bulan - 1]} - ${kalBulanMasehi[mAkhirGrid.bulan - 1]} ${mAkhirGrid.tahun}`;
 
 
+    const kalDaftarPasaran = ['Manis', 'Paèng', 'Pon', 'Bâgi', 'Klèbun'];
+
     let htmlSel = "";
     for (let i = 0; i < 42; i++) {
         let jdnSel = jdnMulaiGrid + i;
         let hSel = kalJdnKeHijriah(jdnSel, koreksi);
-        // 2. Di dalam loop for (let i = 0; i < 42; i++), ubah mSel (hapus - 1)
         let mSel = kalJdnKeMasehi(jdnSel);
         let tglStr = `${mSel.tahun}-${hisab.pad2(mSel.bulan)}-${hisab.pad2(mSel.tanggal)}`;
+
+        // Hitung pasaran yang selaras dengan tanggal Masehi sel tersebut
+        let jdnMasehiSel = hisab.masehiToJDN(mSel.tahun, mSel.bulan, mSel.tanggal);
+        let namaPasaran  = kalDaftarPasaran[(jdnMasehiSel + 1) % 5];
 
         let isBulanIni = (hSel.bulanH === kalBulanH && hSel.tahunH === kalTahunH);
         let isAktif    = (jdnSel === jdnAktif);
@@ -175,16 +180,23 @@ function renderKalenderBawah(jdnAktif) {
         let analisaSiang = hisab.analisisWaktu(mSel.tahun, mSel.bulan, mSel.tanggal, "09:00", latInput, lonInput, 7, "umum", koreksi);
         let isHariSae = (analisaSiang.verdict.skor >= 75) || [13, 14, 15].includes(hSel.tglH);
 
-        let cls = "kal-sel-tgl";
+        let cls = "kal-sel-tgl position-relative py-1 px-0";
         if (!isBulanIni) cls += " luar-bulan";
         if (isAktif) cls += " aktif";
 
+        let titikPojok = isHariSae
+            ? `<span class="kal-titik-sae position-absolute" style="top: 4px; right: 5px; width: 5px; height: 5px; margin: 0;"></span>`
+            : "";
+
         htmlSel += `
-        <div onclick="pilihTanggalDariKalender('${tglStr}')" class="${cls}">
-            <span>${kalKeAngkaArab(hSel.tglH)}</span>
-            ${isHariSae ? '<span class="kal-titik-sae"></span>' : ''}
+        <div onclick="pilihTanggalDariKalender('${tglStr}')" class="${cls}" style="height: auto; min-height: 36px; padding-top: 3px !important; padding-bottom: 3px !important;">
+            ${titikPojok}
+            <span class="lh-1" style="font-size: 14px;">${kalKeAngkaArab(hSel.tglH)}</span>
+            <span class="d-block opacity-75 lh-1" style="font-size: 8.5px; margin-top: 2px; letter-spacing: -0.2px;">${namaPasaran}</span>
         </div>`;
+
     }
+
 
     wadahGrid.innerHTML = htmlSel;
 
