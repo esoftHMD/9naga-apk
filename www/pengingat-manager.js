@@ -24,7 +24,7 @@ const DAFTAR_ITEM_PENGINGAT = [
 // 2. State Pengaturan Aktif
 let setelanPengingat = {
     menitSebelum: 5,
-    volume: 80,
+    volume: 21,
     sertakanTigaUnsur: false, // Bawaan disetel TIDAK (false)
     items: {}
 };
@@ -202,7 +202,7 @@ function simpanSetelanPengingat() {
     const chkUnsur = document.getElementById('chk-pengingat-tiga-unsur');
 
     setelanPengingat.menitSebelum = isNaN(mnt) ? 5 : Math.max(1, Math.min(60, mnt));
-    setelanPengingat.volume       = isNaN(vol) ? 80 : Math.max(0, Math.min(100, vol));
+    setelanPengingat.volume       = isNaN(vol) ? 21 : Math.max(0, Math.min(100, vol));
     if (chkUnsur) {
         setelanPengingat.sertakanTigaUnsur = chkUnsur.checked;
     }
