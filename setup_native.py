@@ -4,14 +4,173 @@ import shutil
 pkg = "android/app/src/main/java/net/barokaallah/sembilannaga"
 os.makedirs(pkg, exist_ok=True)
 
-# Salin 4 file audio MP3 dari folder www/ ke res/raw/
+# 1. Salin hanya sholawat.mp3 dan adzan.mp3 dari folder www/ ke res/raw/
 raw_dir = "android/app/src/main/res/raw"
 os.makedirs(raw_dir, exist_ok=True)
-for aud in ["sholawat.mp3", "adzan.mp3", "istimewa.mp3", "nengneng.mp3"]:
+for aud in ["sholawat.mp3", "adzan.mp3"]:
     src_aud = os.path.join("www", aud)
     if os.path.exists(src_aud):
         shutil.copy2(src_aud, os.path.join(raw_dir, aud))
 
+# Hapus sisa file lama di res/raw/ jika ada
+for lama in ["istimewa.mp3", "nengneng.mp3"]:
+    path_lama = os.path.join(raw_dir, lama)
+    if os.path.exists(path_lama):
+        os.remove(path_lama)
+
+# 2. Tulis PengumumanBandaraHelper.java (Bel Bandara + TTS Indonesia)
+helper_java = """package net.barokaallah.sembilannaga;
+
+import android.content.Context;
+import android.media.AudioAttributes;
+import android.media.AudioFormat;
+import android.media.AudioManager;
+import android.media.AudioTrack;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.tts.TextToSpeech;
+import android.speech.tts.UtteranceProgressListener;
+import java.util.Locale;
+
+public class PengumumanBandaraHelper {
+    private static TextToSpeech tts;
+    private static boolean ttsSiap = false;
+    private static AudioTrack trackAktif;
+    private static final Handler handler = new Handler(Looper.getMainLooper());
+    public static volatile boolean sedangPengumuman = false;
+
+    public static void init(Context context) {
+        if (tts != null) return;
+        tts = new TextToSpeech(context.getApplicationContext(), status -> {
+            if (status == TextToSpeech.SUCCESS) {
+                int res = tts.setLanguage(new Locale("id", "ID"));
+                tts.setSpeechRate(0.90f);
+                tts.setPitch(1.02f);
+                ttsSiap = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
+            }
+        });
+    }
+
+    public static void stopSemua() {
+        sedangPengumuman = false;
+        handler.removeCallbacksAndMessages(null);
+        if (tts != null) {
+            try { tts.stop(); } catch (Exception ignored) {}
+        }
+        if (trackAktif != null) {
+            try {
+                trackAktif.stop();
+                trackAktif.release();
+            } catch (Exception ignored) {}
+            trackAktif = null;
+        }
+    }
+
+    public static void putarPengumuman(Context context, String teks, int volumePersen) {
+        init(context);
+        stopSemua();
+
+        float skalaVol = Math.max(0f, Math.min(100f, volumePersen)) / 100f;
+        if (skalaVol <= 0f || teks == null || teks.trim().isEmpty()) return;
+
+        sedangPengumuman = true;
+
+        // Setel volume jalur Alarm sesuai persentase pengaturan
+        AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+        if (am != null) {
+            int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+            int targetVol = Math.max(1, (int) Math.round(maxVol * skalaVol));
+            am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
+        }
+
+        // 1. Bel pembuka -> 2. Ucapan TTS -> 3. Bel penutup
+        new Thread(() -> {
+            if (!sedangPengumuman) return;
+            mainkanBelSintetis(1.0f);
+
+            handler.post(() -> {
+                if (!sedangPengumuman) return;
+                if (tts != null && ttsSiap) {
+                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                        @Override
+                        public void onStart(String utteranceId) {}
+
+                        @Override
+                        public void onDone(String utteranceId) {
+                            new Thread(() -> {
+                                try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                                if (sedangPengumuman) {
+                                    mainkanBelSintetis(1.0f);
+                                }
+                                sedangPengumuman = false;
+                            }).start();
+                        }
+
+                        @Override
+                        public void onError(String utteranceId) {
+                            sedangPengumuman = false;
+                        }
+                    });
+
+                    Bundle params = new Bundle();
+                    params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
+                    params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                    tts.speak(teks, TextToSpeech.QUEUE_FLUSH, params, "9NAGA_ANNOUNCE");
+                } else {
+                    sedangPengumuman = false;
+                }
+            });
+        }).start();
+    }
+
+    private static void mainkanBelSintetis(float volume) {
+        int sampleRate = 22050;
+        double[] freqs = {392.00, 523.25, 659.25, 783.99}; // G4, C5, E5, G5
+        double[] durasi = {0.42, 0.42, 0.42, 1.40};
+        int totalSamples = 0;
+        for (double d : durasi) totalSamples += (int) (d * sampleRate);
+
+        short[] buffer = new short[totalSamples];
+        int pos = 0;
+
+        for (int n = 0; n < freqs.length; n++) {
+            int len = (int) (durasi[n] * sampleRate);
+            for (int i = 0; i < len && (pos + i) < totalSamples; i++) {
+                double t = (double) i / sampleRate;
+                double env = Math.min(1.0, t / 0.02) * Math.exp(-t * (n == 3 ? 1.6 : 2.8));
+                double wave = Math.sin(2.0 * Math.PI * freqs[n] * t)
+                            + 0.30 * Math.sin(2.0 * Math.PI * (freqs[n] * 2.0) * t);
+                double sample = wave * env * volume * 0.45;
+                buffer[pos + i] = (short) Math.max(-32767, Math.min(32767, sample * 32767));
+            }
+            pos += len;
+        }
+
+        try {
+            AudioAttributes attr = new AudioAttributes.Builder()
+                    .setUsage(AudioAttributes.USAGE_ALARM)
+                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                    .build();
+            AudioFormat fmt = new AudioFormat.Builder()
+                    .setSampleRate(sampleRate)
+                    .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                    .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                    .build();
+
+            trackAktif = new AudioTrack(attr, fmt, buffer.length * 2, AudioTrack.MODE_STATIC, AudioManager.AUDIO_SESSION_ID_GENERATE);
+            trackAktif.write(buffer, 0, buffer.length);
+            trackAktif.play();
+            Thread.sleep((long) ((totalSamples / (double) sampleRate) * 1000));
+        } catch (Exception ignored) {}
+    }
+}
+"""
+
+with open(os.path.join(pkg, "PengumumanBandaraHelper.java"), "w", encoding="utf-8") as f:
+    f.write(helper_java)
+
+# 3. Tulis RealtimeNotifService.java
 srv_java = """package net.barokaallah.sembilannaga;
 
 import android.app.Notification;
@@ -30,7 +189,9 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.os.Looper;
 import java.util.Calendar;
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 
 public class RealtimeNotifService extends Service {
     public static RealtimeNotifService instance = null;
@@ -41,20 +202,26 @@ public class RealtimeNotifService extends Service {
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
     public static int menitSholawat = 21;
     public static int persenVolAdzan = 41;
-    public static int persenVolBlok = 71;
     public static boolean audioAktif = true;
+
+    // Data Pengingat Ucapan Bandara
+    public static int pengingatMenitSebelum = 5;
+    public static int pengingatVolume = 80;
+    public static String pengingatDaftarItem = "";
 
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
     private static MediaPlayer mediaPlayer = null;
     private static boolean sedangBunyi = false;
-    private static boolean sedangSholawatAtauAdzan = false;
     private String kunciAudioTerakhir = "";
+    private String kunciPengingatTerakhir = "";
 
     @Override
     public void onCreate() {
         super.onCreate();
         instance = this;
+        PengumumanBandaraHelper.init(this);
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_HIGH);
             ch.setSound(null, null);
@@ -83,28 +250,22 @@ public class RealtimeNotifService extends Service {
             }
         } catch (Exception ignored) {}
         sedangBunyi = false;
-        sedangSholawatAtauAdzan = false;
+        PengumumanBandaraHelper.stopSemua();
     }
 
     public void putarAudioRaw(String namaRes) {
         if (!audioAktif) return;
-        // Senyapkan istimewa & nengneng jika sholawat atau adzan sedang berbunyi
-        if (sedangSholawatAtauAdzan && (namaRes.equals("istimewa") || namaRes.equals("nengneng"))) {
-            return;
-        }
+        if (!namaRes.equals("sholawat") && !namaRes.equals("adzan")) return;
+
         try {
             int resId = getResources().getIdentifier(namaRes, "raw", getPackageName());
             if (resId == 0) return;
 
             stopAudio();
-            sedangSholawatAtauAdzan = (namaRes.equals("sholawat") || namaRes.equals("adzan"));
 
-            // Setel volume jalur Alarm: 71% untuk istimewa & nengneng, 41% untuk sholawat & adzan
             AudioManager am = (AudioManager) getSystemService(Context.AUDIO_SERVICE);
             if (am != null) {
-                double persenVol = (namaRes.equals("istimewa") || namaRes.equals("nengneng"))
-                    ? (persenVolBlok / 100.0)
-                    : (persenVolAdzan / 100.0);
+                double persenVol = persenVolAdzan / 100.0;
                 int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
                 int targetVol = (persenVol <= 0) ? 0 : Math.max(1, (int) Math.round(maxVol * persenVol));
                 am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
@@ -132,8 +293,34 @@ public class RealtimeNotifService extends Service {
             sedangBunyi = true;
         } catch (Exception ignored) {
             sedangBunyi = false;
-            sedangSholawatAtauAdzan = false;
         }
+    }
+
+    private Map<String, String> parseDaftarPengingatAktif() {
+        Map<String, String> map = new HashMap<>();
+        if (pengingatDaftarItem == null || pengingatDaftarItem.isEmpty()) return map;
+
+        String[] baris = pengingatDaftarItem.split(java.util.regex.Pattern.quote("||"));
+        for (String item : baris) {
+            String[] bagian = item.split("~", 3);
+            if (bagian.length == 3 && "1".equals(bagian[1].trim())) {
+                map.put(bagian[0].trim(), bagian[2].trim());
+            }
+        }
+        return map;
+    }
+
+    private String mapNamaSholatKeId(String nm) {
+        String s = nm.toLowerCase(Locale.US).trim();
+        if (s.contains("imsak")) return "imsak";
+        if (s.contains("sobbu") || s.contains("subuh")) return "subuh";
+        if (s.contains("thuluk") || s.contains("terbit")) return "thuluk";
+        if (s.contains("dhuha") || s.contains("duha")) return "dhuha";
+        if (s.contains("dhuhur") || s.contains("dzuhur")) return "dzuhur";
+        if (s.contains("ashar") || s.contains("asar")) return "ashar";
+        if (s.contains("maghrib")) return "maghrib";
+        if (s.contains("isya")) return "isya";
+        return "";
     }
 
     private String[] bangunTeksRealtime() {
@@ -150,7 +337,9 @@ public class RealtimeNotifService extends Service {
         int dtkIst = totalDetikIstiwak % 60;
         String teksIstiwak = String.format(Locale.US, "%02d:%02d:%02d", jamIst12, mntIst, dtkIst);
 
-        // 2. Cari Jadwal Sholat Berikutnya & Pemicu Sholawat (21 mnt) / Adzan (0 mnt)
+        Map<String, String> pengingatAktif = parseDaftarPengingatAktif();
+
+        // 2. Cari Jadwal Sholat & Pemicu Sholawat / Adzan / Pengingat Sebelum Sholawat
         String namaTarget = "Imsak";
         int menitTarget = 240;
         boolean ketemu = false;
@@ -173,14 +362,26 @@ public class RealtimeNotifService extends Service {
                     ketemu = true;
                 }
 
-                boolean isWaktuUtama = nm.equalsIgnoreCase("Sobbu") || nm.equalsIgnoreCase("Subuh") ||
-                                       nm.equalsIgnoreCase("Dhuhur") || nm.equalsIgnoreCase("Dzuhur") ||
-                                       nm.equalsIgnoreCase("Ashar") || nm.equalsIgnoreCase("Asar") ||
-                                       nm.equalsIgnoreCase("Maghrib") || nm.equalsIgnoreCase("Isya") || nm.equalsIgnoreCase("Isya'");
+                String idWaktu = mapNamaSholatKeId(nm);
+                boolean isSholatWajib = idWaktu.equals("subuh") || idWaktu.equals("dzuhur") ||
+                                        idWaktu.equals("ashar") || idWaktu.equals("maghrib") || idWaktu.equals("isya");
 
-                if (isWaktuUtama) {
-                    int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
+                int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
 
+                // Pemicu Ucapan Pengingat Bandara (Sebelum Sholawat / Sebelum Waktu Harian)
+                if (!idWaktu.isEmpty() && pengingatAktif.containsKey(idWaktu)) {
+                    int offsetMenit = isSholatWajib ? (menitSholawat + pengingatMenitSebelum) : pengingatMenitSebelum;
+                    if (sisaKeWaktu == (offsetMenit * 60)) {
+                        String keyIngat = tglKey + "|ingat_sholat|" + idWaktu;
+                        if (!kunciPengingatTerakhir.equals(keyIngat)) {
+                            kunciPengingatTerakhir = keyIngat;
+                            PengumumanBandaraHelper.putarPengumuman(this, pengingatAktif.get(idWaktu), pengingatVolume);
+                        }
+                    }
+                }
+
+                // Pemicu Audio Sholawat & Adzan MP3
+                if (isSholatWajib) {
                     if (menitSholawat > 0 && sisaKeWaktu == (menitSholawat * 60)) {
                         String keySholawat = tglKey + "|sholawat|" + nm;
                         if (!kunciAudioTerakhir.equals(keySholawat)) {
@@ -194,12 +395,11 @@ public class RealtimeNotifService extends Service {
                             putarAudioRaw("adzan");
                         }
                     }
-
                 }
             }
         }
 
-        // 3. Cek Blok Aktif Saat Ini (Otomatis Update Teks Skor Notif + Sisa Durasi + Bunyi Pergantian Blok)
+        // 3. Cek Blok Aktif Saat Ini & Pemicu Pengingat 4 Skor Jam
         String isiFinal = templateIsi.replace("{{ISTIWAK}}", teksIstiwak);
 
         if (daftarBlok != null && !daftarBlok.isEmpty()) {
@@ -217,19 +417,22 @@ public class RealtimeNotifService extends Service {
                             : (menitSekarang >= mntMulai || menitSekarang < mntSelesai);
 
                         if (aktif) {
-                            // Pemicu audio tepat saat pergantian blok (detik ke-0)
+                            // Pemicu Ucapan Pengingat Bandara saat pergantian blok waktu (detik ke-0)
                             if (mntMulai == menitSekarang && (totalDetikLokal % 60 == 0)) {
-                                String audio = (skor >= 85) ? "istimewa" : (skor < 50 ? "nengneng" : "");
-                                if (!audio.isEmpty()) {
-                                    String keyBlok = tglKey + "|" + audio + "|" + mntMulai;
-                                    if (!kunciAudioTerakhir.equals(keyBlok)) {
-                                        kunciAudioTerakhir = keyBlok;
-                                        putarAudioRaw(audio);
+                                String idSkor = "skor_jhube";
+                                if (skor >= 85)      idSkor = "skor_sangat_becce";
+                                else if (skor >= 75) idSkor = "skor_becce";
+                                else if (skor >= 50) idSkor = "skor_aman";
+
+                                if (pengingatAktif.containsKey(idSkor)) {
+                                    String keyBlok = tglKey + "|ingat_blok|" + idSkor + "|" + mntMulai;
+                                    if (!kunciPengingatTerakhir.equals(keyBlok)) {
+                                        kunciPengingatTerakhir = keyBlok;
+                                        PengumumanBandaraHelper.putarPengumuman(this, pengingatAktif.get(idSkor), pengingatVolume);
                                     }
                                 }
                             }
 
-                            // Hitung mundur sisa durasi blok aktif (JJ:MM:DD)
                             int detikSelesai = mntSelesai * 60;
                             int sisaBlokDtk  = (detikSelesai - totalDetikLokal + 86400) % 86400;
                             String sisaBlokStr = String.format(
@@ -246,7 +449,6 @@ public class RealtimeNotifService extends Service {
                                        "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
                                        p[10];
                             break;
-
                         }
                     } catch (Exception ignored) {}
                 }
@@ -291,7 +493,7 @@ public class RealtimeNotifService extends Service {
             .setOnlyAlertOnce(true)
             .setContentIntent(pi);
 
-        if (sedangBunyi) {
+        if (sedangBunyi || PengumumanBandaraHelper.sedangPengumuman) {
             Intent stopIntent = new Intent(this, RealtimeNotifService.class);
             stopIntent.setAction("STOP_AUDIO");
             PendingIntent stopPi = PendingIntent.getService(this, 1, stopIntent, PendingIntent.FLAG_IMMUTABLE);
@@ -327,6 +529,7 @@ public class RealtimeNotifService extends Service {
 with open(os.path.join(pkg, "RealtimeNotifService.java"), "w", encoding="utf-8") as f:
     f.write(srv_java)
 
+# 4. Tulis MainActivity.java
 main_java = """package net.barokaallah.sembilannaga;
 
 import android.Manifest;
@@ -345,6 +548,8 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        PengumumanBandaraHelper.init(this);
+
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             getWindow().setStatusBarColor(android.graphics.Color.parseColor("#00595c"));
             getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#00595c"));
@@ -356,18 +561,37 @@ public class MainActivity extends BridgeActivity {
                     RealtimeNotifService.koreksiIstiwakDetik = koreksiDetik;
                     RealtimeNotifService.menitSholawat = mntSholawat;
                     RealtimeNotifService.persenVolAdzan = volAdzan;
-                    RealtimeNotifService.persenVolBlok = volBlok;
                     if (jadwalStr != null && !jadwalStr.isEmpty()) RealtimeNotifService.daftarJadwal = jadwalStr;
                     if (templateJudul != null && !templateJudul.isEmpty()) RealtimeNotifService.templateJudul = templateJudul;
                     if (templateIsi != null && !templateIsi.isEmpty()) RealtimeNotifService.templateIsi = templateIsi;
                     if (blokStr != null && !blokStr.isEmpty()) RealtimeNotifService.daftarBlok = blokStr;
                 }
+
+                @JavascriptInterface
+                public void syncPengingatNative(int menitSebelum, int volume, String daftarItemStr) {
+                    RealtimeNotifService.pengingatMenitSebelum = menitSebelum;
+                    RealtimeNotifService.pengingatVolume = volume;
+                    if (daftarItemStr != null) RealtimeNotifService.pengingatDaftarItem = daftarItemStr;
+                }
+
+                @JavascriptInterface
+                public void putarPengumumanNative(String teks, int volume) {
+                    PengumumanBandaraHelper.putarPengumuman(MainActivity.this, teks, volume);
+                }
+
+                @JavascriptInterface
+                public void stopPengumumanNative() {
+                    PengumumanBandaraHelper.stopSemua();
+                }
+
                 @JavascriptInterface
                 public void mulaiService() { jalankanLayanan(); }
+
                 @JavascriptInterface
                 public void stopService() {
                     MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
                 }
+
                 @JavascriptInterface
                 public void stopAudioNative() {
                     RealtimeNotifService.stopAudio();
@@ -375,14 +599,9 @@ public class MainActivity extends BridgeActivity {
                     stopIntent.setAction("STOP_AUDIO");
                     startService(stopIntent);
                 }
+
                 @JavascriptInterface
                 public void tesAudioNative(String jenis) {
-                    if (RealtimeNotifService.instance != null) {
-                        RealtimeNotifService.instance.putarAudioRaw(jenis);
-                    }
-                }
-                @JavascriptInterface
-                public void putarAudioBlok(String jenis) {
                     if (RealtimeNotifService.instance != null) {
                         RealtimeNotifService.instance.putarAudioRaw(jenis);
                     }
@@ -412,7 +631,6 @@ public class MainActivity extends BridgeActivity {
                 }
             }, "Android9Naga");
         }
-
 
         List<String> izinList = new ArrayList<>();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
@@ -450,6 +668,7 @@ public class MainActivity extends BridgeActivity {
 with open(os.path.join(pkg, "MainActivity.java"), "w", encoding="utf-8") as f:
     f.write(main_java)
 
+# 5. Perbarui AndroidManifest.xml (termasuk <queries> agar TTS terbaca di Android 11+)
 m_path = "android/app/src/main/AndroidManifest.xml"
 with open(m_path, "r", encoding="utf-8") as f:
     m = f.read()
@@ -464,6 +683,16 @@ perms = '''<uses-permission android:name="android.permission.INTERNET" />
 if "android.permission.ACCESS_FINE_LOCATION" not in m:
     m = m.replace('<uses-permission android:name="android.permission.INTERNET" />', perms, 1)
 
+queries_tts = '''    <queries>
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>'''
+
+if "android.intent.action.TTS_SERVICE" not in m:
+    m = m.replace("</manifest>", queries_tts, 1)
+
 srv = '''    <service android:name=".RealtimeNotifService" android:exported="false" />
 </application>'''
 
@@ -473,4 +702,6 @@ if ".RealtimeNotifService" not in m:
 with open(m_path, "w", encoding="utf-8") as f:
     f.write(m)
 
-print("Konfigurasi native terpadu berhasil!")
+print("Konfigurasi native terpadu (termasuk Pengumuman Bandara TTS & Queries Android 11+) berhasil!")
+
+
