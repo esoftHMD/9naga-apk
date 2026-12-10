@@ -1,0 +1,92 @@
+body { background-color: #f5f5f4; color: #292524; font-size: 13px !important; line-height: 15px; font-family: calibri;}
+        .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; background-color: #ffffff; box-shadow: 0 4px 12px rgba(0,0,0,0.08); padding-bottom: 2rem; }
+        .bg-toska,.text-bg-success { background-color: #00595c !important; color: #ffffff !important; }
+        .btn-toska { background-color: #00595c; border-color: #00595c; color: #ffffff; }
+        .btn-toska:hover { background-color: #004446; border-color: #004446; color: #ffffff; }
+        .text-toska { color: #00595c !important; }
+        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+        .cursor-pointer { cursor: pointer; }
+        .baris-jadwal:hover { background-color: #f0fdfa !important; }
+        .baris-terpilih { background-color: rgba(0, 153, 158, 0.12) !important; border-left: 4px solid #00999E; }
+        .kartu-shadow {box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(0, 0, 0, 0.25) !important;}
+        .bg-grad-hijau {background: linear-gradient(141deg, #146c43 33%, #00595c 41%) !important;color: #ffffff !important;}
+        .bg-grad-biru {background: linear-gradient(141deg, #1d4ed8 33%, #00595c 41%) !important;color: #ffffff !important;}
+        .bg-grad-orange {background: linear-gradient(141deg, #b45309 33%, #00595c 41%) !important;color: #ffffff !important;}
+        .bg-grad-merah {background: linear-gradient(141deg, #881337 33%,#00595c 41%) !important;color: #ffffff !important;}
+        .header-nav-pill {background: transparent;border: none;padding: 0;display: inline-flex;align-items: center;gap: 4px;}
+        .btn-header-icon {width: 41px;height: 41px;padding: 0;display: inline-flex;align-items: center;justify-content: center;border-radius: 5px;border: none;background: transparent;color: rgba(255, 255, 255, 0.9);transition: all 0.18s ease;position: relative;}
+        .btn-header-icon:hover, .btn-header-icon:active {background: rgba(255, 255, 255, 0.22);color: #ffffff;transform: scale(1.06);}
+        .btn-header-icon.aktif {background: rgba(255, 255, 255, 0.22);color: #facc15 !important;}
+        .header-divider {width: 1px;height: 18px;background: rgba(255, 255, 255, 0.25);margin: 0 2px;}
+        td > .badge.px-2.py-2{font-size: 11px;}
+        @media (max-width: 420px) {.header-nav-pill { gap: 1px; }.btn-header-icon { width: 32px; height: 32px; }.btn-header-icon svg { width: 18px; height: 18px; }}
+                .kartu-kalender-bawah {
+            background-color: #00595c;
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 20px 16px 16px 16px;
+            box-shadow: 0 10px 25px rgba(14, 42, 48, 0.22);
+        }
+        .kal-grid-hari, .kal-grid-tanggal {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 4px 2px;
+        }
+        .kal-grid-hari {
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .kal-sel-tgl {
+            position: relative;
+            height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .kal-sel-tgl:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .kal-sel-tgl.luar-bulan {
+            color: #52686e;
+        }
+        .kal-sel-tgl.aktif {
+            background-color: #ffffff;
+            color: #0e2a30;
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .kal-titik-sae {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #facc15;
+            position: absolute;
+            bottom: 4px;
+        }
+        .kal-sel-tgl.aktif .kal-titik-sae {
+            background-color: #0e2a30;
+        }
+@font-face {
+    font-family: 'FontArabKalender';
+    src: url('./Amiri-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+.teks-arab-kalender {
+    font-family: 'FontArabKalender', serif;
+    letter-spacing: 0;
+}
