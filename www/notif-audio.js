@@ -56,8 +56,8 @@ function putarPengumuman9Naga(teksUcapan, volumePersen = 80) {
 
     const ucapan = new SpeechSynthesisUtterance(teksBersih);
     ucapan.lang = "id-ID";
-    ucapan.rate = 0.90;
-    ucapan.pitch = 1.02;
+    ucapan.rate = 0.85;  // Lebih tenang dan jelas
+    ucapan.pitch = 0.96; // Nada sedikit lebih rendah dan mantap
     ucapan.volume = vol / 100;
 
     const daftarSuara = window.speechSynthesis.getVoices();

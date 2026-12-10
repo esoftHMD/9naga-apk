@@ -149,6 +149,8 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
     tempDiv.innerHTML = buatRingkasanKaya(analisa);
     tempDiv.querySelectorAll("small").forEach(el => el.remove());
     let ringkasanPolos = (tempDiv.textContent || tempDiv.innerText || "").replace(/\s+/g, " ").trim();
+    // Tambahkan pengambilan Sa'at Alam di dalam bangunInfoSingkatBlok()
+    let unsurAlamStr = rk["4. Sa’at Alam"] || rk["4. Sa'at Alam"] || "-";
 
     return {
         tglHijriahSingkat,
@@ -157,11 +159,13 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
         arahJauwi,
         warnaUtama: p.warna_klambhi,
         warnaTambahan,
+        unsurAlam: unsurAlamStr, // <-- Tambahkan properti ini
         ringkasanPolos,
         barisArah:    `🧭 Saè: ${arahSae} • Jhâuwi: ${arahJauwi}`,
         barisWarna:   `👕 Bhârna: ${p.warna_klambhi} (${warnaTambahan})`,
         barisCatatan: `${ringkasanPolos}`
     };
+
 }
 
 function prosesHitung(event) {

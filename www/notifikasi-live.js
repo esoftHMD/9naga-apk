@@ -117,9 +117,11 @@ function formatNotifTerpadu(opt) {
                 barisPeringatan +
                 `🧭Saè: ${opt.arahSae} • Jhâuwi: ${opt.arahJauwi}\n` +
                 `👕Bhârna: ${opt.warnaUtama} (${opt.warnaHariPasaran})\n` +
+                `🌿Unsur Alam: ${opt.unsurAlam}\n` +
                 `${opt.ringkasanKaya}`;
     return { judul, isi };
 }
+
 
 function cekPerubahanWaktuNotif(kirimLangsung = false) {
     const isNativeAndroid  = (typeof window.Android9Naga !== "undefined" && typeof layananNativeAktif !== "undefined" && layananNativeAktif);
@@ -212,8 +214,10 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
             arahJauwi:        info.arahJauwi,
             warnaUtama:       info.warnaUtama,
             warnaHariPasaran: info.warnaTambahan,
+            unsurAlam:        info.unsurAlam, // <-- Tambahkan ini
             ringkasanKaya:    info.ringkasanPolos
         };
+
 
         let hasilFmt = formatNotifTerpadu(dataNotif);
         let judul    = hasilFmt.judul;
@@ -251,8 +255,10 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                         bersih(inf.warnaUtama),
                         bersih(inf.warnaTambahan),
                         bersih(inf.ringkasanPolos),
-                        bersih(inf.barisAkhirBulan)
+                        bersih(inf.barisAkhirBulan),
+                        bersih(inf.unsurAlam) // <-- Kolom ke-13 (p[12] di Java)
                     ].join("|");
+
                 }).join(";;")
                 : "";
 
