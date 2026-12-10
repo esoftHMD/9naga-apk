@@ -518,40 +518,48 @@ function muatKoreksiBulanIni() {
 }
 
 async function sinkronKoreksiDariServer() {
+    const elInfo = document.getElementById('info-simpan-koreksi');
     try {
         const res = await fetch(`${URL_KOREKSI_PUSAT}?t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) return;
+        if (!res.ok) {
+            if (elInfo) elInfo.textContent += ` | ⚠️ HTTP ${res.status}`;
+            return;
+        }
 
         const dataServer     = await res.json();
         const siklusSekarang = ambilKunciSiklusSekarang();
 
-        if (dataServer && dataServer.siklus === siklusSekarang) {
-            const koreksiBaru = parseInt(dataServer.koreksi, 10);
-            const koreksiAktifSekarang = getKoreksiAktif();
+        if (!dataServer || dataServer.siklus !== siklusSekarang) {
+            if (elInfo) elInfo.textContent += ` | ⚠️ JSON(${dataServer?.siklus}) ≠ App(${siklusSekarang})`;
+            return;
+        }
 
-            if (!isNaN(koreksiBaru)) {
-                localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
-                    siklus: siklusSekarang,
-                    koreksi: koreksiBaru
-                }));
+        const koreksiBaru = parseInt(dataServer.koreksi, 10);
+        const koreksiAktifSekarang = getKoreksiAktif();
 
-                const elKoreksi = document.getElementById('input-koreksi');
-                const elInfo    = document.getElementById('info-simpan-koreksi');
-                if (elKoreksi) elKoreksi.value = String(koreksiBaru);
-                if (elInfo) {
-                    let lbl = koreksiBaru > 0 ? `+${koreksiBaru}` : `${koreksiBaru}`;
-                    elInfo.textContent = `🌐 Sinkron pusat (${lbl} arè) • Siklus: ${siklusSekarang}`;
-                }
+        if (!isNaN(koreksiBaru)) {
+            localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
+                siklus: siklusSekarang,
+                koreksi: koreksiBaru
+            }));
 
-                // Hitung ulang layar & notifikasi jika nilai berbeda dari yang sedang tampil
-                if (koreksiBaru !== koreksiAktifSekarang) {
-                    prosesHitung();
-                    cekPerubahanWaktuNotif(true);
-                }
+            const elKoreksi = document.getElementById('input-koreksi');
+            if (elKoreksi) elKoreksi.value = String(koreksiBaru);
+            if (elInfo) {
+                let lbl = koreksiBaru > 0 ? `+${koreksiBaru}` : `${koreksiBaru}`;
+                elInfo.textContent = `🌐 Sinkron pusat (${lbl} arè) • Siklus: ${siklusSekarang}`;
+            }
+
+            if (koreksiBaru !== koreksiAktifSekarang) {
+                prosesHitung();
+                cekPerubahanWaktuNotif(true);
             }
         }
-    } catch (e) {}
+    } catch (e) {
+        if (elInfo) elInfo.textContent += ` | ⚠️ Gagal koneksi/CORS`;
+    }
 }
+
 
 
 
