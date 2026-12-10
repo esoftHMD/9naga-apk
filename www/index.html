@@ -39,6 +39,78 @@
         .header-divider {width: 1px;height: 18px;background: rgba(255, 255, 255, 0.25);margin: 0 2px;}
         td > .badge.px-2.py-2{font-size: 11px;}
         @media (max-width: 420px) {.header-nav-pill { gap: 1px; }.btn-header-icon { width: 32px; height: 32px; }.btn-header-icon svg { width: 18px; height: 18px; }}
+                .kartu-kalender-bawah {
+            background-color: #00595c;
+            color: #ffffff;
+            border-radius: 9px;
+            padding: 20px 16px 16px 16px;
+            box-shadow: 0 10px 25px rgba(14, 42, 48, 0.22);
+        }
+        .kal-grid-hari, .kal-grid-tanggal {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            text-align: center;
+            gap: 4px 2px;
+        }
+        .kal-grid-hari {
+            margin-bottom: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            color: #cbd5e1;
+        }
+        .kal-sel-tgl {
+            position: relative;
+            height: 38px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            user-select: none;
+        }
+
+        .kal-sel-tgl:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .kal-sel-tgl.luar-bulan {
+            color: #52686e;
+        }
+        .kal-sel-tgl.aktif {
+            background-color: #ffffff;
+            color: #0e2a30;
+            font-weight: 900;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+        }
+
+        .kal-titik-sae {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background-color: #facc15;
+            position: absolute;
+            bottom: 4px;
+        }
+        .kal-sel-tgl.aktif .kal-titik-sae {
+            background-color: #0e2a30;
+        }
+@font-face {
+    font-family: 'FontArabKalender';
+    src: url('./Amiri-Bold.ttf') format('truetype');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
+.teks-arab-kalender {
+    font-family: 'FontArabKalender', serif;
+    letter-spacing: 0;
+}
+
+
     </style>
 </head>
 <body class="bg-toska">
@@ -265,6 +337,10 @@
 
     <!-- WADAH UTAMA HASIL RENDER -->
     <div id="hasil-container" class="p-1 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
+
+
+        
+
 
     <!-- WADAH MODAL RUJUKAN (Diisi oleh referensi-kitab.js) -->
     <div id="wadah-modal-rujukan"></div>
@@ -1109,6 +1185,53 @@ function prosesHitung(event) {
             </div>
         </div>
 
+
+
+        <!-- KARTU KALENDER HIJRIAH (Di Bawah Card Utama & Di Atas Jadwal Obâ’na Bâkto) -->
+        <div class="kartu-kalender-bawah mt-2" id="wadah-kalender-bawah">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <div>
+                    <div class="fw-bold fs-4 lh-sm teks-arab-kalender" id="kal-judul-bulan">جُمَادَى الآخِرَة</div>
+                    <small class="text-white-50" style="font-size: 11px;" id="kal-sub-bulan">Dhilakhèr • Nov - Des 2026</small>
+                </div>
+
+                
+                <div class="d-flex align-items-center gap-2">
+                    <span class="text-light fw-bold me-1 teks-arab-kalender" style="font-size: 16px;" id="kal-tahun-arab">١٤٤٨ هـ</span>
+                    <button type="button" onclick="geserBulanKalender(-1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Sabellunna">‹</button>
+                    <button type="button" onclick="kembaliKeHariIniKalender()" class="btn btn-sm text-dark bg-warning fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; border-radius: 10px;" title="Abâli ka Arè Samangkèn">
+                        <span style="width: 12px; height: 12px; border-radius: 50%; background-color: #0e2a30; display: inline-block;"></span>
+                    </button>
+                    <button type="button" onclick="geserBulanKalender(1)" class="btn btn-sm text-white fw-bold d-flex align-items-center justify-content-center" style="width: 44px; height: 40px; font-size: 22px; border-radius: 10px; background: rgba(255,255,255,0.16);" title="Bulân Saterrossa">›</button>
+                </div>
+
+
+
+            </div>
+
+            <div class="kal-grid-hari">
+                <div>A</div>
+                <div>S</div>
+                <div>S</div>
+                <div>R</div>
+                <div>K</div>
+                <div>J</div>
+                <div>S</div>
+            </div>
+
+            <div class="kal-grid-tanggal" id="kal-grid-tanggal"></div>
+
+            <div class="border-top border-white border-opacity-10 mt-3 pt-2 d-flex justify-content-between align-items-center" style="font-size: 11px;">
+                <span class="text-light" id="kal-info-terpilih">-</span>
+                <span class="text-white-50">
+                    <span style="display:inline-block;width:6px;height:6px;border-radius:50%;background:#facc15;margin-right:3px;"></span>Arè Saè
+                </span>
+            </div>
+        </div>
+
+
+
+
         <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Terbuka Secara Default) -->
         <div class="accordion mt-1 shadow-lg" id="accordionHisab">
             <div class="accordion-item">
@@ -1149,6 +1272,7 @@ function prosesHitung(event) {
             </div>
         </div>
     `;
+sinkronKalenderKeInput(true);
 }
 
 
@@ -1886,6 +2010,206 @@ window.addEventListener('DOMContentLoaded', function() {
         setInterval(function() { cekPerubahanWaktuNotif(false); }, 5000);
     }
 });
+
+
+const kalNamaBulan = [
+    "",
+    { arab: "مُحَرَّم", madura: "Sora" },
+    { arab: "صَفَر", madura: "Sappar" },
+    { arab: "رَبِيعُ الأَوَّل", madura: "Molod" },
+    { arab: "رَبِيعُ الثَّانِي", madura: "Rasol" },
+    { arab: "جُمَادَى الأُولَى", madura: "Dhiladâ’" },
+    { arab: "جُمَادَى الآخِرَة", madura: "Dhilakhèr" },
+    { arab: "رَجَب", madura: "Rejjheb" },
+    { arab: "شَعْبَان", madura: "Rebbâ" },
+    { arab: "رَمَضَان", madura: "Pasa" },
+    { arab: "شَوَّال", madura: "Sawal" },
+    { arab: "ذُو القَعْدَة", madura: "Takèpè’" },
+    { arab: "ذُو الحِجَّة", madura: "Rejji" }
+];
+
+
+const kalBulanMasehi = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+
+let kalTahunH = 1448;
+let kalBulanH = 6;
+
+function kalKeAngkaArab(angka) {
+    const digitArab = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    return String(angka).replace(/\d/g, d => digitArab[d]);
+}
+
+function kalJdnKeHijriah(jdn, koreksi) {
+    let l = (jdn + koreksi) - 1948440 + 10632;
+    let n = Math.floor((l - 1) / 10631);
+    l = l - 10631 * n + 354;
+    let j = (Math.floor((10985 - l) / 5316)) * (Math.floor((50 * l) / 17719)) + (Math.floor(l / 5670)) * (Math.floor((43 * l) / 15238));
+    l = l - (Math.floor((30 - j) / 15)) * (Math.floor((17719 * j) / 50)) - (Math.floor(j / 16)) * (Math.floor((15238 * j) / 43)) + 29;
+    let bulanH = Math.floor((24 * l) / 709);
+    let tglH   = l - Math.floor((709 * bulanH) / 24);
+    let tahunH = 30 * n + j - 30;
+    return { tahunH, bulanH, tglH };
+}
+
+function kalHijriahKeJdn(tahunH, bulanH, tglH, koreksi) {
+    let jdnDasar = Math.floor((11 * tahunH + 3) / 30) + 354 * tahunH + 30 * bulanH - Math.floor((bulanH - 1) / 2) + tglH + 1948440 - 385;
+    return jdnDasar - koreksi;
+}
+
+function kalJdnKeMasehi(jdn) {
+    let l = jdn + 68569;
+    let n = Math.floor((4 * l) / 146097);
+    l = l - Math.floor((146097 * n + 3) / 4);
+    let i = Math.floor((4000 * (l + 1)) / 1461001);
+    l = l - Math.floor((1461 * i) / 4) + 31;
+    let j = Math.floor((80 * l) / 2447);
+    let tanggal = l - Math.floor((2447 * j) / 80);
+    l = Math.floor(j / 11);
+    let bulan = j + 2 - 12 * l;
+    let tahun = 100 * (n - 49) + i + l;
+    return { tahun, bulan, tanggal };
+}
+
+function sinkronKalenderKeInput(resetBulan = true) {
+    let tglInput = document.getElementById('input-tanggal')?.value;
+    let jamInput = document.getElementById('input-jam')?.value || "08:00";
+    let latInput = parseFloat(document.getElementById('input-lat')?.value) || -7.01;
+    let lonInput = parseFloat(document.getElementById('input-lon')?.value) || 113.86;
+    if (!tglInput) return;
+
+    let [y, m, d] = tglInput.split('-').map(Number);
+    let [jam, mnt = 0] = jamInput.split(':').map(Number);
+    let menitLokal = (jam * 60) + mnt;
+
+    let matahari = hisab.hitungWaktuMatahari(y, m, d, latInput, lonInput, 7);
+    let isSetelahMaghrib = (menitLokal >= matahari.maghrib_menit);
+
+    let koreksi = getKoreksiAktif();
+    let jdnAktif = hisab.masehiToJDN(y, m, d) + 1 + (isSetelahMaghrib ? 1 : 0);
+
+    if (resetBulan) {
+        let hAktif = kalJdnKeHijriah(jdnAktif, koreksi);
+        kalTahunH = hAktif.tahunH;
+        kalBulanH = hAktif.bulanH;
+    }
+    renderKalenderBawah(jdnAktif);
+}
+
+
+function geserBulanKalender(arah) {
+    kalBulanH += arah;
+    if (kalBulanH > 12) {
+        kalBulanH = 1;
+        kalTahunH++;
+    } else if (kalBulanH < 1) {
+        kalBulanH = 12;
+        kalTahunH--;
+    }
+    let tglInput = document.getElementById('input-tanggal').value;
+    let [y, m, d] = tglInput.split('-').map(Number);
+    renderKalenderBawah(hisab.masehiToJDN(y, m, d) + 1);
+}
+
+function kembaliKeHariIniKalender() {
+    let now = new Date();
+    let tglSekarang = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
+    let jamSekarang = `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`;
+
+    const elTgl = document.getElementById('input-tanggal');
+    const elJam = document.getElementById('input-jam');
+    if (elTgl) elTgl.value = tglSekarang;
+    if (elJam) elJam.value = jamSekarang;
+
+    prosesHitung();
+}
+
+function pilihTanggalDariKalender(tglStr) {
+    const elTgl = document.getElementById('input-tanggal');
+    const elJam = document.getElementById('input-jam');
+    if (elTgl) {
+        elTgl.value = tglStr;
+        // Pastikan jam berada sebelum Maghrib (misal 08:00) jika sebelumnya malam hari
+        if (elJam) {
+            let jamSaatIni = parseInt(elJam.value.split(':')[0], 10) || 0;
+            if (jamSaatIni >= 17) {
+                elJam.value = "08:00";
+            }
+        }
+        prosesHitung();
+    }
+}
+
+
+function renderKalenderBawah(jdnAktif) {
+    const wadahGrid = document.getElementById('kal-grid-tanggal');
+    if (!wadahGrid) return;
+
+    let koreksi = getKoreksiAktif();
+    let latInput = parseFloat(document.getElementById('input-lat')?.value) || -7.01;
+    let lonInput = parseFloat(document.getElementById('input-lon')?.value) || 113.86;
+    let infoBln = kalNamaBulan[kalBulanH] || { arab: "", madura: "" };
+
+    document.getElementById('kal-judul-bulan').textContent = infoBln.arab;
+    document.getElementById('kal-tahun-arab').textContent  = `${kalKeAngkaArab(kalTahunH)} هـ`;
+
+
+    let jdnTgl1 = kalHijriahKeJdn(kalTahunH, kalBulanH, 1, koreksi);
+    while (kalJdnKeHijriah(jdnTgl1, koreksi).tglH !== 1 || kalJdnKeHijriah(jdnTgl1, koreksi).bulanH !== kalBulanH) {
+        let cek = kalJdnKeHijriah(jdnTgl1, koreksi);
+        if (cek.tahunH < kalTahunH || (cek.tahunH === kalTahunH && cek.bulanH < kalBulanH)) {
+            jdnTgl1++;
+        } else {
+            jdnTgl1--;
+        }
+    }
+
+    // 1. Ubah baris mTgl1 dan mAkhirGrid (hapus - 1)
+    let mTgl1 = kalJdnKeMasehi(jdnTgl1);
+    let hariPertama = new Date(mTgl1.tahun, mTgl1.bulan - 1, mTgl1.tanggal).getDay();
+    let jdnMulaiGrid = jdnTgl1 - hariPertama;
+    let mAkhirGrid = kalJdnKeMasehi(jdnTgl1 + 28);
+
+
+    document.getElementById('kal-sub-bulan').textContent =
+        `${infoBln.madura} • ${kalBulanMasehi[mTgl1.bulan - 1]} - ${kalBulanMasehi[mAkhirGrid.bulan - 1]} ${mAkhirGrid.tahun}`;
+
+
+    let htmlSel = "";
+    for (let i = 0; i < 42; i++) {
+        let jdnSel = jdnMulaiGrid + i;
+        let hSel = kalJdnKeHijriah(jdnSel, koreksi);
+        // 2. Di dalam loop for (let i = 0; i < 42; i++), ubah mSel (hapus - 1)
+        let mSel = kalJdnKeMasehi(jdnSel);
+        let tglStr = `${mSel.tahun}-${hisab.pad2(mSel.bulan)}-${hisab.pad2(mSel.tanggal)}`;
+
+        let isBulanIni = (hSel.bulanH === kalBulanH && hSel.tahunH === kalTahunH);
+        let isAktif    = (jdnSel === jdnAktif);
+
+        let analisaSiang = hisab.analisisWaktu(mSel.tahun, mSel.bulan, mSel.tanggal, "09:00", latInput, lonInput, 7, "umum", koreksi);
+        let isHariSae = (analisaSiang.verdict.skor >= 75) || [13, 14, 15].includes(hSel.tglH);
+
+        let cls = "kal-sel-tgl";
+        if (!isBulanIni) cls += " luar-bulan";
+        if (isAktif) cls += " aktif";
+
+        htmlSel += `
+        <div onclick="pilihTanggalDariKalender('${tglStr}')" class="${cls}">
+            <span>${kalKeAngkaArab(hSel.tglH)}</span>
+            ${isHariSae ? '<span class="kal-titik-sae"></span>' : ''}
+        </div>`;
+    }
+
+    wadahGrid.innerHTML = htmlSel;
+
+    // 3. Di bagian bawah renderKalenderBawah, ubah mAktif (hapus - 1)
+    let mAktif = kalJdnKeMasehi(jdnAktif);
+    let hAktif = kalJdnKeHijriah(jdnAktif, koreksi);
+    let blnAktif = kalNamaBulan[hAktif.bulanH] || { madura: "" };
+    document.getElementById('kal-info-terpilih').textContent =
+        `${mAktif.tanggal} ${kalBulanMasehi[mAktif.bulan - 1]} ${mAktif.tahun} • ${hAktif.tglH} ${blnAktif.madura} ${hAktif.tahunH} H`;
+}
+
+
 </script>
 </body>
 </html>
