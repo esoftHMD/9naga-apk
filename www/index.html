@@ -697,6 +697,13 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
         tglHijriahSingkat = `${angkaTgl} ${blnMadura} ${thnH}`;
     }
 
+    // [TAMBAHAN] Cek tanggal akhir bulan (29 & 30 H)
+    let angkaTglH = parseInt(tglAsli.split(" ")[0], 10) || 0;
+    let barisAkhirBulan = (angkaTglH >= 29)
+        ? `⚠️ Ngastètè pètongan arè, tanggal & awwâl bulân anyar.`
+        : "";
+
+
     let naghehDinahStr = rk["11. Nagheh Dinah"] || "";
     let saeNaghehDinah = naghehDinahStr.includes("Saè ka ")
         ? naghehDinahStr.split("Saè ka ")[1].split(" (")[0].trim()
@@ -725,9 +732,15 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
     tempDiv.querySelectorAll("small").forEach(el => el.remove());
     let ringkasanPolos = (tempDiv.textContent || tempDiv.innerText || "").replace(/\s+/g, " ").trim();
 
+    // Tambahkan peringatan akhir bulan (Tgl 29 & 30 H) untuk Notifikasi & Detail List
+    let angkaTglH = parseInt(tglAsli.split(" ")[0], 10) || 0;
+    if (angkaTglH >= 29) {
+        ringkasanPolos += ` ⚠️ Pèngèt Akhir Bulân (${angkaTglH} H): Ngastètè è dâlem pètongan arè, tanggal & awwâl bulân anyar.`;
+    }
 
     return {
         tglHijriahSingkat,
+        barisAkhirBulan, // <-- TAMBAHKAN INI
         arahSae,
         arahJauwi,
         warnaUtama: p.warna_klambhi,
@@ -822,6 +835,19 @@ function prosesHitung(event) {
             </ul>
         </div>`;
     }
+
+    // Peringatan khusus akhir bulan Hijriah (Tanggal 29 & 30)  <-- TARUH DI SINI
+    let tglHijriahAngka = parseInt(v.tgl_hijriah.split(' ')[0], 10) || 0;
+    let htmlPeringatanAkhirBulan = '';
+    if (tglHijriahAngka >= 29) {
+        htmlPeringatanAkhirBulan = `
+        <div class="mt-2 py-2 px-3 rounded-3 small text-dark border border-warning" style="background: #fef9c3;">
+            <strong class="d-block mb-1 text-warning-emphasis">🌙 Pèngèt Akhir Bulân (Tgl ${tglHijriahAngka} H):</strong>
+            <span>Ngastètè è dâlem pètongan arè, tanggal, sareng awwâl bulân anyar (sabâb bâdâ kamongkènan bhidhâ rukyatul hilal / istikmal).</span>
+        </div>`;
+    }
+
+
     let htmlIkhtiar = '';
     if (v.skor < 65 || p.peringatan.length > 0) {
         htmlIkhtiar = `
@@ -918,6 +944,7 @@ function prosesHitung(event) {
                 </div>
                 <div class="detail-blok-jadwal d-none text-secondary mt-1 lh-base" style="font-size: 11px;">
                     <div>📅 ${row.analisa.verdict.info_waktu}, ${info.tglHijriahSingkat} (${formatTanggalMasehi(row.tgl_masehi)})</div>
+                    ${info.barisAkhirBulan ? `<div class="text-warning-emphasis fw-semibold">${info.barisAkhirBulan}</div>` : ""}
                     <div>${info.barisArah}</div>
                     <div>${info.barisWarna}</div>
                     <div>${info.barisCatatan}</div>
@@ -1019,6 +1046,7 @@ function prosesHitung(event) {
             </div>
 
             ${htmlPeringatan}
+            ${htmlPeringatanAkhirBulan}
 
             <details class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
                 <summary class="fw-bold text-toska cursor-pointer py-1">
@@ -1160,10 +1188,12 @@ function bukaDaftarWaktuSae() {
                     </div>
                     <div class="detail-blok-jadwal d-none text-secondary mt-1 lh-base" style="font-size: 11px;">
                         <div>📅 ${row.analisa.verdict.info_waktu}, ${info.tglHijriahSingkat}</div>
+                        ${info.barisAkhirBulan ? `<div class="text-warning-emphasis fw-semibold">${info.barisAkhirBulan}</div>` : ""}
                         <div>${info.barisArah}</div>
                         <div>${info.barisWarna}</div>
                         <div>${info.barisCatatan}</div>
                     </div>
+
                 </td>
                 <td onclick="pilihDariModalSae('${row.tgl_masehi}', '${row.jam_mulai_input}')" class="pe-2 ps-1 py-2 align-middle text-end" title="Klik ka’angghuy mèlè bâkto ka’dinto">
                     <span class="badge ${badgeStyle} px-2 py-2 fw-bold">${row.skor}%</span>
@@ -1435,13 +1465,16 @@ function aktifkanNotifWaktu() {
 // SATU PUSAT FORMAT NOTIFIKASI (Dipakai oleh APK, Pratinjau, & Browser)
 function formatNotifTerpadu(opt) {
     let judul = `🕋 ${opt.namaSholat} ${opt.jamSholat} WIB | -${opt.sisaSholat}`;
+    let barisPeringatan = opt.barisAkhirBulan ? `${opt.barisAkhirBulan}\n` : "";
     let isi   = `${opt.ikonStatus} ${opt.skor}% ${opt.status} ⏱️Karè ${opt.infoDurasi}\n` +
                 `📅${opt.infoWaktu}, ${opt.tglHijriah} 🕑${opt.jamIstiwak} WIS\n` +
+                barisPeringatan +
                 `🧭Saè: ${opt.arahSae} • Jhâuwi: ${opt.arahJauwi}\n` +
                 `👕Bhârna: ${opt.warnaUtama} (${opt.warnaHariPasaran})\n` +
                 `${opt.ringkasanKaya}`;
     return { judul, isi };
 }
+
 
 function cekPerubahanWaktuNotif(kirimLangsung = false) {
     const isNativeAndroid  = (typeof window.Android9Naga !== "undefined" && typeof layananNativeAktif !== "undefined" && layananNativeAktif);
@@ -1543,6 +1576,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
             jamIstiwak:       analisa.verdict.jam_istiwak,
             infoWaktu:        analisa.verdict.info_waktu,
             tglHijriah:       info.tglHijriahSingkat,
+            barisAkhirBulan:  info.barisAkhirBulan, // <-- TAMBAHKAN INI
             arahSae:          info.arahSae,
             arahJauwi:        info.arahJauwi,
             warnaUtama:       info.warnaUtama,
@@ -1576,7 +1610,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                     let inf = bangunInfoSingkatBlok(b.analisa, tglSekarangStr);
                     let vB  = b.analisa.verdict;
                     let bersih = (txt) => String(txt || "").replace(/[|;]/g, " ");
-                    return [
+                                        return [
                         b.mulai_lokal_menit,
                         b.selesai_lokal_menit,
                         vB.skor,
@@ -1587,7 +1621,8 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                         bersih(inf.arahJauwi),
                         bersih(inf.warnaUtama),
                         bersih(inf.warnaTambahan),
-                        bersih(inf.ringkasanPolos)
+                        bersih(inf.ringkasanPolos),
+                        bersih(inf.barisAkhirBulan) // <-- TAMBAHKAN INI (indeks ke-11)
                     ].join("|");
                 }).join(";;")
                 : "";
