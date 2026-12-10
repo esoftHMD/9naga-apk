@@ -206,7 +206,7 @@ public class RealtimeNotifService extends Service {
 
     // Data Pengingat Ucapan Bandara
     public static int pengingatMenitSebelum = 5;
-    public static int pengingatVolume = 80;
+    public static int pengingatVolume = 21;
     public static String pengingatDaftarItem = "";
     public static boolean pengingatSertakanTigaUnsur = false;
 
