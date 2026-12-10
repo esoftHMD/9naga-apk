@@ -231,13 +231,16 @@ public class RealtimeNotifService extends Service {
                                 sisaBlokDtk / 3600, (sisaBlokDtk % 3600) / 60, sisaBlokDtk % 60
                             );
 
+                            String barisAkhirBln = (p.length >= 12 && !p[11].trim().isEmpty()) ? (p[11].trim() + "\\n") : "";
                             String ikonSkor = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
                             isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\\n" +
                                        "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
+                                       barisAkhirBln +
                                        "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
                                        "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
                                        p[10];
                             break;
+
                         }
                     } catch (Exception ignored) {}
                 }
