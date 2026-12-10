@@ -475,17 +475,19 @@ function simpanKoreksiBulanIni() {
 
     localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
         siklus: siklus,
-        koreksi: nilai
+        koreksi: nilai,
+        manual: true // <-- Penanda bahwa user sudah menyetel sendiri
     }));
 
     if (elInfo) {
         let lbl = nilai > 0 ? `+${nilai}` : `${nilai}`;
-        elInfo.textContent = `✅ Èsèmpen (${lbl} arè) bulân mangkèn • Siklus: ${siklus}`;
+        elInfo.textContent = `✅ Èsèmpen manual (${lbl} arè) bulân mangkèn • Siklus: ${siklus}`;
     }
 
     prosesHitung();
     cekPerubahanWaktuNotif(true);
 }
+
 
 function setKoreksiCepat(nilai) {
     const elKoreksi = document.getElementById('input-koreksi');
@@ -528,32 +530,37 @@ function muatKoreksiBulanIni() {
 
 async function sinkronKoreksiDariServer() {
     const elInfo = document.getElementById('info-simpan-koreksi');
+    const siklusSekarang = ambilKunciSiklusSekarang();
+
+    // 1. Cek prioritas: Jika user sudah menyetel manual di bulan ini, jangan timpa dari pusat
+    const rawLokal = localStorage.getItem('9naga_koreksi_bulanan');
+    if (rawLokal) {
+        try {
+            const dataLokal = JSON.parse(rawLokal);
+            if (dataLokal.siklus === siklusSekarang && dataLokal.manual === true) {
+                if (elInfo) {
+                    let lbl = dataLokal.koreksi > 0 ? `+${dataLokal.koreksi}` : `${dataLokal.koreksi}`;
+                    elInfo.textContent = `📌 Prioritas setèlan lokal (${lbl} arè) • Siklus: ${siklusSekarang}`;
+                }
+                return;
+            }
+        } catch (e) {}
+    }
+
+    // 2. Jika belum disetel manual, ambil pembaruan otomatis dari server pusat
     try {
         let dataServer = null;
         const urlLengkap = `${URL_KOREKSI_PUSAT}?t=${Date.now()}`;
 
-        // 1. Jika jalan di APK Android: ambil lewat Java Native (bebas CORS 100%)
         if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === "function") {
             const rawJson = window.Android9Naga.ambilJsonPusat(urlLengkap);
-            if (rawJson) {
-                dataServer = JSON.parse(rawJson);
-            }
+            if (rawJson) dataServer = JSON.parse(rawJson);
         } else {
-            // 2. Jika jalan di Browser Web PWA: pakai fetch biasa
             const res = await fetch(urlLengkap, { cache: "no-store" });
             if (res.ok) dataServer = await res.json();
         }
 
-        if (!dataServer) {
-            if (elInfo) elInfo.textContent += ` | ⚠️ Data kosong / offline`;
-            return;
-        }
-
-        const siklusSekarang = ambilKunciSiklusSekarang();
-        if (dataServer.siklus !== siklusSekarang) {
-            if (elInfo) elInfo.textContent += ` | ⚠️ JSON(${dataServer.siklus}) ≠ App(${siklusSekarang})`;
-            return;
-        }
+        if (!dataServer || dataServer.siklus !== siklusSekarang) return;
 
         const koreksiBaru = parseInt(dataServer.koreksi, 10);
         const koreksiAktifSekarang = getKoreksiAktif();
@@ -561,7 +568,8 @@ async function sinkronKoreksiDariServer() {
         if (!isNaN(koreksiBaru)) {
             localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
                 siklus: siklusSekarang,
-                koreksi: koreksiBaru
+                koreksi: koreksiBaru,
+                manual: false // <-- Berasal dari pusat
             }));
 
             const elKoreksi = document.getElementById('input-koreksi');
@@ -576,10 +584,9 @@ async function sinkronKoreksiDariServer() {
                 cekPerubahanWaktuNotif(true);
             }
         }
-    } catch (e) {
-        if (elInfo) elInfo.textContent += ` | ⚠️ Gagal koneksi/CORS`;
-    }
+    } catch (e) {}
 }
+
 
 
 
@@ -1659,8 +1666,10 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                         bersih(inf.arahJauwi),
                         bersih(inf.warnaUtama),
                         bersih(inf.warnaTambahan),
-                        bersih(inf.ringkasanPolos)
+                        bersih(inf.ringkasanPolos),
+                        bersih(inf.barisAkhirBulan) // <-- Pastikan baris ke-12 ini ada
                     ].join("|");
+
                 }).join(";;")
                 : "";
 
