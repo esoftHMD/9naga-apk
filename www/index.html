@@ -194,7 +194,7 @@
                 </select>
             </div>
 
-            <details class="small text-secondary bg-white p-2 rounded border mb-3">
+            <details open class="small text-secondary bg-white p-2 rounded border mb-3">
                 <summary class="cursor-pointer fw-semibold text-toska">Ator Lokasi GPS & Koreksi Hijriah</summary>
                 <div class="mt-2 pt-2 border-top">
                     <div class="row g-1 align-items-end mb-2">
@@ -450,7 +450,7 @@ function ubahUkuranFont(langkah) {
 // Terapkan ukuran font tersimpan segera saat halaman dimuat
 terapkanUkuranFont();
 
-const URL_KOREKSI_PUSAT = "https://barokaallah.net";
+const URL_KOREKSI_PUSAT = "https://nagheh.barokaallah.net/koreksi-hijriah.php";
 
 function getKoreksiAktif() {
     let val = parseInt(document.getElementById('input-koreksi')?.value, 10);
@@ -486,6 +486,15 @@ function simpanKoreksiBulanIni() {
     prosesHitung();
     cekPerubahanWaktuNotif(true);
 }
+
+function setKoreksiCepat(nilai) {
+    const elKoreksi = document.getElementById('input-koreksi');
+    if (elKoreksi) {
+        elKoreksi.value = String(nilai);
+        simpanKoreksiBulanIni();
+    }
+}
+
 
 function muatKoreksiBulanIni() {
     const elKoreksi = document.getElementById('input-koreksi');
@@ -697,12 +706,10 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
         tglHijriahSingkat = `${angkaTgl} ${blnMadura} ${thnH}`;
     }
 
-    // [TAMBAHAN] Cek tanggal akhir bulan (29 & 30 H)
     let angkaTglH = parseInt(tglAsli.split(" ")[0], 10) || 0;
-    let barisAkhirBulan = (angkaTglH >= 29)
+    let barisAkhirBulan = (angkaTglH >= 28 || angkaTglH <= 2)
         ? `⚠️ Ngastètè pètongan arè, tanggal & awwâl bulân anyar.`
         : "";
-
 
     let naghehDinahStr = rk["11. Nagheh Dinah"] || "";
     let saeNaghehDinah = naghehDinahStr.includes("Saè ka ")
@@ -732,15 +739,9 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
     tempDiv.querySelectorAll("small").forEach(el => el.remove());
     let ringkasanPolos = (tempDiv.textContent || tempDiv.innerText || "").replace(/\s+/g, " ").trim();
 
-    // Tambahkan peringatan akhir bulan (Tgl 29 & 30 H) untuk Notifikasi & Detail List
-    let angkaTglH = parseInt(tglAsli.split(" ")[0], 10) || 0;
-    if (angkaTglH >= 29) {
-        ringkasanPolos += ` ⚠️ Pèngèt Akhir Bulân (${angkaTglH} H): Ngastètè è dâlem pètongan arè, tanggal & awwâl bulân anyar.`;
-    }
-
     return {
         tglHijriahSingkat,
-        barisAkhirBulan, // <-- TAMBAHKAN INI
+        barisAkhirBulan,
         arahSae,
         arahJauwi,
         warnaUtama: p.warna_klambhi,
@@ -751,6 +752,7 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
         barisCatatan: `${ringkasanPolos}`
     };
 }
+
 
 function prosesHitung(event) {
     if (event) {
@@ -763,13 +765,14 @@ function prosesHitung(event) {
     let hajatInput = document.getElementById('input-hajat').value;
     let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
     let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
-    let koreksi = getKoreksiAktif();
+    let koreksi    = getKoreksiAktif();
 
     let [tahun, bulan, tanggal] = tglInput.split('-').map(Number);
 
     let hasil = hisab.analisisWaktu(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, koreksi);
     let daftarPerubahan = hisab.daftarPerJamIstiwak(tahun, bulan, tanggal, latInput, lonInput, 7, hajatInput, koreksi, jamInput);
 
+    // Perbarui Live Header & Jadwal Sholat Hari Ini
     let now = new Date();
     let hasilLive = hisab.analisisWaktu(now.getFullYear(), now.getMonth() + 1, now.getDate(), `${hisab.pad2(now.getHours())}:${hisab.pad2(now.getMinutes())}`, latInput, lonInput, 7, 'umum', koreksi);
     koreksiIstiwakDetik = hasilLive.verdict.koreksi_detik;
@@ -836,16 +839,51 @@ function prosesHitung(event) {
         </div>`;
     }
 
-    // Peringatan khusus akhir bulan Hijriah (Tanggal 29 & 30)  <-- TARUH DI SINI
+    
+
+    // Peringatan khusus akhir & awal bulan Hijriah (Tgl >= 28 & <= 2 H) + Tombol Hitung Ulang Tanggal
     let tglHijriahAngka = parseInt(v.tgl_hijriah.split(' ')[0], 10) || 0;
     let htmlPeringatanAkhirBulan = '';
-    if (tglHijriahAngka >= 29) {
+
+    if (tglHijriahAngka >= 28 || tglHijriahAngka <= 2) {
+        let opsiTanggalCepat = [-3, -2, -1, 0, 1, 2, 3].map(val => {
+            let cekTgl = hisab.analisisWaktu(tahun, bulan, tanggal, jamInput, latInput, lonInput, 7, hajatInput, val);
+            let tglFull = cekTgl.verdict.tgl_hijriah;
+            let angkaTgl = tglFull.split(' ')[0];
+
+            let namaBulan = (tglFull.includes('(') && tglFull.includes(')'))
+                ? tglFull.split('(')[1].split(')')[0].trim()
+                : tglFull.split(' ')[1];
+
+            let isAktif = (val === koreksi);
+            let clsBtn = isAktif
+                ? 'btn-toska fw-bold text-white shadow-sm'
+                : 'btn-outline-warning text-dark bg-white border-warning-subtle';
+            return `
+            <button type="button" onclick="setKoreksiCepat(${val})" title="${angkaTgl} ${namaBulan}" class="btn btn-sm ${clsBtn} px-1 py-1 lh-1 flex-fill" style="min-width: 0;">
+                <span class="d-block fw-bold" style="font-size: 11px;">${angkaTgl}</span>
+                <span class="d-block text-truncate opacity-75 mt-1" style="font-size: 9px;">${namaBulan}</span>
+            </button>`;
+        }).join('');
+
+        let judulPeringatan = (tglHijriahAngka >= 28)
+            ? `🌙 Pèngèt Akhir Bulân (Tgl ${tglHijriahAngka} H):`
+            : `🌙 Pèngèt Awwâl Bulân (Tgl ${tglHijriahAngka} H):`;
+
         htmlPeringatanAkhirBulan = `
         <div class="mt-2 py-2 px-3 rounded-3 small text-dark border border-warning" style="background: #fef9c3;">
-            <strong class="d-block mb-1 text-warning-emphasis">🌙 Pèngèt Akhir Bulân (Tgl ${tglHijriahAngka} H):</strong>
-            <span>Ngastètè è dâlem pètongan arè, tanggal, sareng awwâl bulân anyar (sabâb bâdâ kamongkènan bhidhâ rukyatul hilal / istikmal).</span>
+            <strong class="d-block mb-1 text-warning-emphasis">${judulPeringatan}</strong>
+            <span class="d-block mb-2">Ngastètè è dâlem pètongan arè, tanggal, sareng awwâl bulân anyar (sabâb bâdâ kamongkènan bhidhâ rukyatul hilal / istikmal).</span>
+            <div class="pt-1 border-top border-warning border-opacity-50">
+                <span class="d-block text-warning-emphasis fw-semibold mb-1" style="font-size: 11px;">Ètong Ulang (Pèlè Tanggal):</span>
+                <div class="d-flex align-items-stretch gap-1">
+                    ${opsiTanggalCepat}
+                </div>
+            </div>
         </div>`;
     }
+
+
 
 
     let htmlIkhtiar = '';
@@ -989,7 +1027,6 @@ function prosesHitung(event) {
         </span>`;
     }
 
-
     document.getElementById('hasil-container').innerHTML = `
         <!-- KARTU UTAMA -->
         <div class="${bgKartu} kartu-shadow text-light p-3 rounded-2 shadow-lg">
@@ -1045,8 +1082,8 @@ function prosesHitung(event) {
                 </div>
             </div>
 
-            ${htmlPeringatan}
             ${htmlPeringatanAkhirBulan}
+            ${htmlPeringatan}
 
             <details class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
                 <summary class="fw-bold text-toska cursor-pointer py-1">
@@ -1057,7 +1094,6 @@ function prosesHitung(event) {
                 </div>
             </details>
 
-
             ${htmlIkhtiar}
 
             <div class="pt-2 border-top small border-white border-opacity-25 d-flex justify-content-between opacity-75">
@@ -1066,18 +1102,18 @@ function prosesHitung(event) {
             </div>
         </div>
 
-        <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Tertutup Secara Default) -->
+        <!-- ACCORDION BOOTSTRAP 5: JADWAL WAKTU (Terbuka Secara Default) -->
         <div class="accordion mt-1 shadow-lg" id="accordionHisab">
             <div class="accordion-item">
                 <h2 class="accordion-header">
-                    <button class="accordion-button collapsed fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal" aria-expanded="false" aria-controls="collapseJadwal">
+                    <button class="accordion-button fw-bold small py-2.5 bg-toska text-white" type="button" data-bs-toggle="collapse" data-bs-target="#collapseJadwal" aria-expanded="true" aria-controls="collapseJadwal">
                         <div>
                             <span class="d-block">🕒 Jadwal Obâ’na Bâkto (<span id="jumlah-blok-tampil">${daftarPerubahan.length}</span> Bâkto)</span>
                             <small class="fw-normal text-white-50" style="font-size: 11px;">Klik ka’angghuy ngoladi rincian ${v.info_waktu}</small>
                         </div>
                     </button>
                 </h2>
-                <div id="collapseJadwal" class="accordion-collapse collapse">
+                <div id="collapseJadwal" class="accordion-collapse collapse show">
                     <div class="accordion-body p-0">
                         <!-- BARIS FILTER CEPAT -->
                         <div class="p-2 bg-light border-bottom d-flex gap-1 overflow-auto">
@@ -1107,6 +1143,8 @@ function prosesHitung(event) {
         </div>
     `;
 }
+
+
 
 function pilihBlokWaktu(tanggalMasehi, jamLokal) {
     document.getElementById("input-tanggal").value = tanggalMasehi;
@@ -1610,7 +1648,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                     let inf = bangunInfoSingkatBlok(b.analisa, tglSekarangStr);
                     let vB  = b.analisa.verdict;
                     let bersih = (txt) => String(txt || "").replace(/[|;]/g, " ");
-                                        return [
+                    return [
                         b.mulai_lokal_menit,
                         b.selesai_lokal_menit,
                         vB.skor,
@@ -1621,8 +1659,7 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                         bersih(inf.arahJauwi),
                         bersih(inf.warnaUtama),
                         bersih(inf.warnaTambahan),
-                        bersih(inf.ringkasanPolos),
-                        bersih(inf.barisAkhirBulan) // <-- TAMBAHKAN INI (indeks ke-11)
+                        bersih(inf.ringkasanPolos)
                     ].join("|");
                 }).join(";;")
                 : "";
