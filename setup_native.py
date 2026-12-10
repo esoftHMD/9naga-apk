@@ -199,7 +199,7 @@ public class RealtimeNotifService extends Service {
         if (daftarBlok != null && !daftarBlok.isEmpty()) {
             String[] blokItems = daftarBlok.split(";;");
             for (String b : blokItems) {
-                String[] p = b.split("\\\\|");
+                String[] p = b.split("\\|");
                 if (p.length >= 11) {
                     try {
                         int mntMulai   = Integer.parseInt(p[0].trim());
@@ -227,15 +227,15 @@ public class RealtimeNotifService extends Service {
                             int detikSelesai = mntSelesai * 60;
                             int sisaBlokDtk  = (detikSelesai - totalDetikLokal + 86400) % 86400;
                             String sisaBlokStr = String.format(
-                                Locale.US, " Karè %02d:%02d:%02d",
+                                Locale.US, "Karè %02d:%02d:%02d",
                                 sisaBlokDtk / 3600, (sisaBlokDtk % 3600) / 60, sisaBlokDtk % 60
                             );
 
                             String ikonSkor = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
-                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " • ⏱️" + sisaBlokStr + "\\n" +
-                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
-                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
-                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
+                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\n" +
+                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\n" +
+                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\n" +
+                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\n" +
                                        p[10];
                             break;
                         }
@@ -383,8 +383,32 @@ public class MainActivity extends BridgeActivity {
                         RealtimeNotifService.instance.putarAudioRaw(jenis);
                     }
                 }
+
+                @JavascriptInterface
+                public String ambilJsonPusat(String urlStr) {
+                    try {
+                        java.net.URL url = new java.net.URL(urlStr);
+                        java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
+                        conn.setRequestMethod("GET");
+                        conn.setConnectTimeout(5000);
+                        conn.setReadTimeout(5000);
+                        conn.setUseCaches(false);
+                        if (conn.getResponseCode() == 200) {
+                            java.io.BufferedReader br = new java.io.BufferedReader(
+                                new java.io.InputStreamReader(conn.getInputStream(), "UTF-8")
+                            );
+                            StringBuilder sb = new StringBuilder();
+                            String line;
+                            while ((line = br.readLine()) != null) sb.append(line);
+                            br.close();
+                            return sb.toString();
+                        }
+                    } catch (Exception ignored) {}
+                    return "";
+                }
             }, "Android9Naga");
         }
+
 
         List<String> izinList = new ArrayList<>();
         if (ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
