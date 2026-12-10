@@ -45,8 +45,8 @@ public class PengumumanBandaraHelper {
         tts = new TextToSpeech(context.getApplicationContext(), status -> {
             if (status == TextToSpeech.SUCCESS) {
                 int res = tts.setLanguage(new Locale("id", "ID"));
-                tts.setSpeechRate(0.90f);
-                tts.setPitch(1.02f);
+                tts.setSpeechRate(0.85f);
+                tts.setPitch(0.96f);
                 ttsSiap = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
             }
         });
@@ -428,9 +428,71 @@ public class RealtimeNotifService extends Service {
                                     String keyBlok = tglKey + "|ingat_blok|" + idSkor + "|" + mntMulai;
                                     if (!kunciPengingatTerakhir.equals(keyBlok)) {
                                         kunciPengingatTerakhir = keyBlok;
-                                        PengumumanBandaraHelper.putarPengumuman(this, pengingatAktif.get(idSkor), pengingatVolume);
+
+                                        String unsurLengkap = (p.length >= 13)
+                                            ? p[12].replaceAll("[()]", " ")
+                                                   .replaceAll("[—•]", ",")
+                                                   .replaceAll("\\s+", " ")
+                                                   .trim()
+                                            : "";
+
+                                        StringBuilder sbUcapan = new StringBuilder(pengingatAktif.get(idSkor));
+
+                                        // 1. Arah Saè & Jhâuwi
+                                        if (!p[6].trim().isEmpty()) {
+                                            sbUcapan.append(" Arah se sae ka ").append(p[6].trim());
+                                            if (!p[7].trim().isEmpty()) {
+                                                sbUcapan.append(", sareng jhauwi arah ").append(p[7].trim());
+                                            }
+                                            sbUcapan.append(".");
+                                        }
+
+                                        // 2. Semua Unsur Bhârna (Utama + Dhinah & Pasaran)
+                                        if (!p[8].trim().isEmpty()) {
+                                            sbUcapan.append(" Bharna kalambhi se sae ").append(p[8].trim());
+                                            if (!p[9].trim().isEmpty()) {
+                                                String warnaEkstra = p[9].trim().replaceAll("\\s*/\\s*", " otaba ");
+                                                sbUcapan.append(", ").append(warnaEkstra);
+                                            }
+                                            sbUcapan.append(".");
+                                        }
+
+                                        // 3. Semua Unsur Alam + Statusnya
+                                        if (!unsurLengkap.isEmpty() && !unsurLengkap.equals("-")) {
+                                            sbUcapan.append(" Unsur alam samangken ").append(unsurLengkap).append(".");
+                                        }
+
+                                        String teksFonetik = sbUcapan.toString()
+                                            .replaceAll("(?i)\\bbeccè’|\\bbecce’", "bec cek")
+                                            .replaceAll("(?i)\\bseddhâng|\\bseddheng", "sed deng")
+                                            .replaceAll("(?i)\\bcelleng", "cel leng")
+                                            .replaceAll("(?i)\\bjhubâ’|\\bjhuba’", "jubek")
+                                            .replaceAll("(?i)\\bjhâuwi", "jauwi")
+                                            .replaceAll("(?i)\\bbhârna", "barna")
+                                            .replaceAll("(?i)\\bkalambhi", "kalambi")
+                                            .replaceAll("(?i)\\botabâ", "otaba")
+                                            .replaceAll("(?i)\\bsamangkèn", "samangken")
+                                            .replaceAll("(?i)\\blao’", "laok")
+                                            .replaceAll("(?i)\\bdâjâ", "daja")
+                                            .replaceAll("(?i)\\bbârâ’", "barak")
+                                            .replaceAll("(?i)\\btèmor", "temor")
+                                            .replaceAll("(?i)\\bpotè", "pote")
+                                            .replaceAll("(?i)\\bkonèng", "koneng")
+                                            .replaceAll("(?i)\\bmèra", "mera")
+                                            .replaceAll("(?i)\\bbhiru", "biru")
+                                            .replaceAll("[èéê]", "e")
+                                            .replaceAll("[â]", "a")
+                                            .replaceAll("(?i)bh", "b")
+                                            .replaceAll("(?i)jh", "j")
+                                            .replaceAll("(?i)dh", "d")
+                                            .replaceAll("(?i)gh", "g")
+                                            .replaceAll("[’']", "k");
+
+                                        PengumumanBandaraHelper.putarPengumuman(this, teksFonetik, pengingatVolume);
                                     }
                                 }
+
+
                             }
 
                             int detikSelesai = mntSelesai * 60;
@@ -440,14 +502,18 @@ public class RealtimeNotifService extends Service {
                                 sisaBlokDtk / 3600, (sisaBlokDtk % 3600) / 60, sisaBlokDtk % 60
                             );
 
-                            String barisAkhirBln = (p.length >= 12 && !p[11].trim().isEmpty()) ? (p[11].trim() + "\\n") : "";
-                            String ikonSkor = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
-                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\\n" +
-                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
+                            String barisAkhirBln = (p.length >= 12 && !p[11].trim().isEmpty()) ? (p[11].trim() + "\n") : "";
+                            String barisUnsur    = (p.length >= 13 && !p[12].trim().isEmpty()) ? ("🌿 Unsur Alam: " + p[12].trim() + "\n") : "";
+                            String ikonSkor      = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
+
+                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\n" +
+                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\n" +
                                        barisAkhirBln +
-                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
-                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
+                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\n" +
+                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\n" +
+                                       barisUnsur +
                                        p[10];
+
                             break;
                         }
                     } catch (Exception ignored) {}
