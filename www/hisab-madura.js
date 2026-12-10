@@ -403,7 +403,8 @@ class HisabMaduraJS {
         let matahari = this.hitungWaktuMatahari(tahun, bulan, tanggal, lintang, bujur, zonaWaktu);
         let isSetelahMaghrib = (menitLokal >= matahari.maghrib_menit);
 
-        let jdn = this.masehiToJDN(tahun, bulan, tanggal) + 1 + (isSetelahMaghrib ? 1 : 0);
+        // Tanpa +1 agar siklus dasar tetap di bulan berjalan (1448-6 untuk 10 Des 2026)
+        let jdn = this.masehiToJDN(tahun, bulan, tanggal) + (isSetelahMaghrib ? 1 : 0);
         let l = jdn - 1948440 + 10632;
         let n = Math.floor((l - 1) / 10631);
         l = l - 10631 * n + 354;
@@ -414,6 +415,7 @@ class HisabMaduraJS {
 
         return `${tahunH}-${bulanH}`;
     }
+
 
 
     analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
