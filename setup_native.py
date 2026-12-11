@@ -67,7 +67,9 @@ public class PengumumanBandaraHelper {
         }
     }
 
-    public static void putarPengumuman(Context context, String teks, int volumePersen) {
+    public static synchronized void putarPengumuman(Context context, String teks, int volumePersen) {
+        // PRIORITAS MUTLAK: Batalkan pengumuman jika Sholawat atau Adzan sedang berbunyi
+        if (RealtimeNotifService.sedangBunyi) return;
         init(context);
         stopSemua();
 
@@ -213,7 +215,7 @@ public class RealtimeNotifService extends Service {
     private Handler handler = new Handler(Looper.getMainLooper());
     private Runnable ticker;
     private static MediaPlayer mediaPlayer = null;
-    private static boolean sedangBunyi = false;
+    public static volatile boolean sedangBunyi = false;
     private String kunciAudioTerakhir = "";
     private String kunciPengingatTerakhir = "";
 
@@ -315,7 +317,7 @@ public class RealtimeNotifService extends Service {
         String s = nm.toLowerCase(Locale.US).trim();
         if (s.contains("imsak")) return "imsak";
         if (s.contains("sobbu") || s.contains("subuh")) return "subuh";
-        if (s.contains("thuluk") || s.contains("terbit")) return "thuluk";
+        if (s.contains("thuluk") || s.contains("thulu") || s.contains("terbit")) return "thuluk";
         if (s.contains("dhuha") || s.contains("duha")) return "dhuha";
         if (s.contains("dhuhur") || s.contains("dzuhur")) return "dzuhur";
         if (s.contains("ashar") || s.contains("asar")) return "ashar";
@@ -432,7 +434,6 @@ public class RealtimeNotifService extends Service {
 
                                         StringBuilder sbUcapan = new StringBuilder(pengingatAktif.get(idSkor));
 
-                                        // Hanya dibacakan jika sakelar "Serta'aghi oca'an Arah, Bhârna & Unsur Alam" aktif
                                         if (pengingatSertakanTigaUnsur) {
                                             String unsurLengkap = (p.length >= 13)
                                                 ? p[12].replaceAll("[()]", " ")
@@ -490,9 +491,6 @@ public class RealtimeNotifService extends Service {
                                         PengumumanBandaraHelper.putarPengumuman(this, teksFonetik, pengingatVolume);
                                     }
                                 }
-
-
-
                             }
 
                             int detikSelesai = mntSelesai * 60;
@@ -513,7 +511,6 @@ public class RealtimeNotifService extends Service {
                                        "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
                                        barisUnsur +
                                        p[10];
-
 
                             break;
                         }
@@ -641,7 +638,6 @@ public class MainActivity extends BridgeActivity {
                     RealtimeNotifService.pengingatSertakanTigaUnsur = sertakanTigaUnsur;
                     if (daftarItemStr != null) RealtimeNotifService.pengingatDaftarItem = daftarItemStr;
                 }
-
 
                 @JavascriptInterface
                 public void putarPengumumanNative(String teks, int volume) {
@@ -772,5 +768,3 @@ with open(m_path, "w", encoding="utf-8") as f:
     f.write(m)
 
 print("Konfigurasi native terpadu (termasuk Pengumuman Bandara TTS & Queries Android 11+) berhasil!")
-
-
