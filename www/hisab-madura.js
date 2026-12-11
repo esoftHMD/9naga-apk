@@ -474,26 +474,49 @@ class HisabMaduraJS {
         return `${tahunH}-${bulanH}`;
     }
 
-    analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
+        analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
         let [jam, menit = 0] = jamLokal.split(':').map(Number);
         let menitLokal = (jam * 60) + menit;
 
+        // 1. Hitung Posisi Surya, Jadwal Sholat & Waktu Istiwak
         let matahari = this.hitungWaktuMatahari(tahun, bulan, tanggal, lintang, bujur, zonaWaktu);
-        let isSetelahMaghrib = (menitLokal >= matahari.maghrib_menit);
+        let jadwalSholatHariIni = this.hitungJadwalSholat(tahun, bulan, tanggal, lintang, bujur, zonaWaktu);
 
-        let menitHakiki = ((menitLokal + matahari.koreksi_bujur + matahari.eot_menit) % 1440 + 1440) % 1440;
-        let menitIstiwak = ((menitHakiki - 720) % 1440 + 1440) % 1440;
+        let subuhMnt  = jadwalSholatHariIni.find(s => s.id === 'subuh').menit;
+        let dhuhaMnt  = jadwalSholatHariIni.find(s => s.id === 'dhuha').menit;
+        let dhuhurMnt = jadwalSholatHariIni.find(s => s.id === 'dzuhur').menit;
+        let asharMnt  = jadwalSholatHariIni.find(s => s.id === 'ashar').menit;
+
+        let isSetelahMaghrib = (menitLokal >= matahari.maghrib_menit);
+        let isMalem = (menitLokal >= matahari.maghrib_menit || menitLokal < matahari.terbit_menit);
+
+        let menitHakiki   = ((menitLokal + matahari.koreksi_bujur + matahari.eot_menit) % 1440 + 1440) % 1440;
+        let menitIstiwak  = ((menitHakiki - 720) % 1440 + 1440) % 1440;
         let jamIstiwakStr = this.formatIstiwak12(menitIstiwak, true);
 
-        // 1. JDN Dasar Murni (Mandiri: hanya bergantung pada Tanggal Masehi & waktu Maghrib)
-        let jdnDasar = this.masehiToJDN(tahun, bulan, tanggal) + (isSetelahMaghrib ? 1 : 0);
+        // 2. Penentuan 7 Pembagian Sub-Waktu Harian Madura
+        let ketSubWaktu = '';
+        if (menitLokal >= matahari.maghrib_menit && menitLokal < 1260) {
+            ketSubWaktu = 'Rik-bherik';        // Maghrib - 21:00
+        } else if (menitLokal >= 1260) {
+            ketSubWaktu = 'Malem';             // 21:00 - 24:00
+        } else if (menitLokal >= 0 && menitLokal < 240) {
+            ketSubWaktu = 'Jhetak Bâjâ';       // 00:00 - 04:00
+        } else if (menitLokal >= 240 && menitLokal < matahari.terbit_menit) {
+            ketSubWaktu = 'Pajjhâr';           // 04:00 - Thulu'
+        } else if (menitLokal >= matahari.terbit_menit && menitLokal < dhuhurMnt) {
+            ketSubWaktu = 'Ghulagghu';         // Thulu' - Dhuhur
+        } else if (menitLokal >= dhuhurMnt && menitLokal < asharMnt) {
+            ketSubWaktu = 'Seyang';            // Dhuhur - Asar
+        } else if (menitLokal >= asharMnt && menitLokal < matahari.maghrib_menit) {
+            ketSubWaktu = 'Sorè';              // Asar - Maghrib
+        }
 
-        // 2. Hari & Pasaran (Terkunci pada jdnDasar, kebal terhadap koreksiHijriah)
-        let idxHari    = (jdnDasar + 2) % 7; // <-- Ubah dari + 1 menjadi + 2
-        let idxPasaran = (jdnDasar + 1) % 5; // <-- Tetap + 1 (Paèng)
+        // 3. JDN Dasar, Hari, Pasaran & Tanggal Hijriah
+        let jdnDasar   = this.masehiToJDN(tahun, bulan, tanggal) + (isSetelahMaghrib ? 1 : 0);
+        let idxHari    = (jdnDasar + 2) % 7;
+        let idxPasaran = (jdnDasar + 1) % 5;
 
-
-        // 3. Tanggal Hijriah (Satu-satunya bagian yang menerima koreksiHijriah)
         let jdnH   = jdnDasar + 1 + koreksiHijriah;
         let l      = jdnH - 1948440 + 10632;
         let n      = Math.floor((l - 1) / 10631);
@@ -504,6 +527,7 @@ class HisabMaduraJS {
         let tglH   = l - Math.floor((709 * bulanH) / 24);
         let tahunH = 30 * n + j - 30;
 
+        // 4. Perhitungan Sa'at Bintang, Nabi, Unsur Alam & Jhèjèh
         let isSiang = (menitLokal >= matahari.terbit_menit && menitLokal < matahari.maghrib_menit);
         let jamKe, idxPlanet, idxNabi, menitSegmen, durasiSegmen5;
         if (isSiang) {
@@ -529,6 +553,7 @@ class HisabMaduraJS {
         let unsur  = DataKitabMadura.unsurData[((jamKe - 1) + idxHari) % 4];
         let dhejeh = DataKitabMadura.saatLimaData[(Math.min(4, Math.floor(menitSegmen / durasiSegmen5)) + idxPasaran) % 5];
 
+        // 5. Arah Nagheh, Rijalul Ghaib, Manzil Bulan & Windu
         let nagheh = DataKitabMadura.naghehArah[idxHari];
         let idxRijal = (tglH - 1) % 8;
         let rijalPantangan = DataKitabMadura.arah8[idxRijal];
@@ -571,6 +596,7 @@ class HisabMaduraJS {
         else if ((tglH >= 7 && tglH <= 10) || (tglH >= 16 && tglH <= 18)) infoAreTase = "Waspada / Seddheng (Angin aobâ-obâ)";
         else if (tglH >= 11 && tglH <= 15) infoAreTase = "Porrama (Aèng pasang tèngghi, arus derres)";
 
+        // 6. Peringatan Nahas & Kesesuaian Hajat
         let peringatan = [];
         let bonusHajat = 0;
         let isNahasBln = DataKitabMadura.nahasBulanan[bulanH] && DataKitabMadura.nahasBulanan[bulanH].includes(tglH);
@@ -619,7 +645,7 @@ class HisabMaduraJS {
             if (isKalaDinah) peringatan.push(`Bâkto Kala Dinah (${kalaHariIni.jam}) — Jhâuwi ngalè tana`);
         }
 
-        // Hitung Neptu Hari + Pasaran (Pembagi 5 & Pembagi 7)
+        // 7. Neptu, Harmoni Anasir & Waktu Karahah Matahari
         let totalNeptu = DataKitabMadura.neptuHari[idxHari] + DataKitabMadura.neptuPasaran[idxPasaran];
         let sisaNeptu5 = totalNeptu % 5;
         let infoNeptu  = DataKitabMadura.petonganLima[sisaNeptu5];
@@ -630,13 +656,11 @@ class HisabMaduraJS {
         let sisaNeptu7 = totalNeptu % 7;
         let infoNeptu7 = DataKitabMadura.petonganPettong[sisaNeptu7];
 
-        // Hitung Hari 1 Muharram Tahun Hijriah Aktif (Mujarrobat ad-Dairabi)
         let jdnAwalTahun = jdnH - Math.round((bulanH - 1) * 29.53) - (tglH - 1);
         let idxHariAwalTahun = ((jdnAwalTahun - koreksiHijriah) + 1) % 7;
         if (idxHariAwalTahun < 0) idxHariAwalTahun += 7;
         let ketAwalTahun = DataKitabMadura.watakAwalTaon[idxHariAwalTahun];
 
-        // Hitung Harmoni Empa' Anasir
         let unsurJam   = unsur.nama.split(' ')[0];
         let unsurMusim = DataKitabMadura.burujData[idxBuruj].unsur;
         let bonusAnasir = 0;
@@ -656,7 +680,6 @@ class HisabMaduraJS {
             statusAnasir = "Tabrakan Unsur (Apoy vs Aèng)";
         }
 
-        // Cek Jendela Waktu Karahah Matahari
         let kulminasiMnt = Math.round((12.0 + ((zonaWaktu * 15.0 - bujur) / 15.0) - (matahari.eot_menit / 60.0)) * 60);
         let isWaktuSyuruq = (menitLokal >= matahari.terbit_menit && menitLokal < matahari.terbit_menit + 15);
         let isWaktuZawal  = (menitLokal >= kulminasiMnt - 10 && menitLokal <= kulminasiMnt + 2);
@@ -674,7 +697,7 @@ class HisabMaduraJS {
             peringatan.push("Bâkto Ghurub (Para’ Maghrib) — Bâkto peralihan, korang saè molaè hajat");
         }
 
-        // Rumus Sa'at al-Qamar
+        // 8. Fase Bulan, Berkah Waktu, Khali al-Masar & Sifat Jam
         let bonusQamar = 0;
         let ketFaseQamar = "";
         if (tglH >= 1 && tglH <= 7) {
@@ -691,11 +714,6 @@ class HisabMaduraJS {
             ketFaseQamar = "Mahaq / Peteng (Ngastètè Malèm)";
         }
 
-        // Rumus Waktu Berkah Bidayatul Hidayah
-        let jadwalSholatHariIni = this.hitungJadwalSholat(tahun, bulan, tanggal, lintang, bujur, zonaWaktu);
-        let subuhMnt = jadwalSholatHariIni.find(s => s.id === 'subuh').menit;
-        let dhuhaMnt = jadwalSholatHariIni.find(s => s.id === 'dhuha').menit;
-
         let bonusBerkahWaktu = 0;
         let labelBerkahWaktu = "";
         if (menitLokal >= subuhMnt && menitLokal < matahari.terbit_menit) {
@@ -706,7 +724,6 @@ class HisabMaduraJS {
             labelBerkahWaktu = "Bâkto Dhuha (Rejjhekkè & Urusan Lancar)";
         }
 
-        // Rumus Khali al-Masar
         let durasiSatuJamBintang = isSiang
             ? (matahari.maghrib_menit - matahari.terbit_menit) / 12.0
             : (1440 - (matahari.maghrib_menit - matahari.terbit_menit)) / 12.0;
@@ -718,7 +735,6 @@ class HisabMaduraJS {
         let isKhaliAlMasar = (sisaMenitBintang > 0 && sisaMenitBintang <= 12);
         let penaltiKhali = isKhaliAlMasar ? -6 : 0;
 
-        // Sifat Jam Ganjil/Genap
         let jamKeIstiwak = parseInt(jamIstiwakStr.split(':')[0], 10) || 12;
         let isJamGanjil  = (jamKeIstiwak % 2 === 1);
         let sifatJamStr  = isJamGanjil
@@ -729,7 +745,6 @@ class HisabMaduraJS {
         if (isJamGanjil && (hajat === 'dagang' || hajat === 'safar')) bonusSifatJam = 4;
         if (!isJamGanjil && (hajat === 'nikah' || hajat === 'bangun')) bonusSifatJam = 4;
 
-        // Ittishal Qamar bil-Kawakib
         const daftarIttishal = [
             { planet: 'Qamar',    skor: 3, ket: 'Lancar safar & umum' },
             { planet: 'Athorid',  skor: 3, ket: 'Saè èlmo, nolès & akad' },
@@ -741,13 +756,11 @@ class HisabMaduraJS {
         ];
         let ittishalHari = daftarIttishal[(tglH - 1) % 7];
 
-        // Waktu Sahar & Ayyamul Bidh
         let isWaktuSahar  = (menitLokal >= 90 && menitLokal < subuhMnt);
         let isAyyamulBidh = [13, 14, 15].includes(tglH);
         let bonusLathaif  = (isWaktuSahar ? 5 : 0) + (isAyyamulBidh ? 3 : 0);
         let infoLathaif   = isWaktuSahar ? ' • Bâkto Sahar (Mustajab)' : '';
 
-        // Adab Langkah & Tadawi
         let adabHari = DataKitabMadura.adabLangkahHarian[idxHari];
         let isTglHijamah = [17, 19, 21].includes(tglH);
         let isHariHijamah = [1, 2, 4].includes(idxHari);
@@ -755,7 +768,7 @@ class HisabMaduraJS {
             ? "Otama Sanget (Tgl & Arè Sunnah Hijamah/Atambhâ)"
             : (isTglHijamah ? "Saè (Tanggal Sunnah Hijamah)" : (isAyyamulBidh ? "Waspada (Porrama Dârâ Tèngghi)" : "Seddheng / Aman"));
 
-        // Kalibrasi Bobot Akhir
+        // 9. Kalkulasi Skor Akhir & Pembentukan Output
         let skorTanggal = isNahasMtl ? 15 : 75;
         let skorManzil  = manzil.status === "Sangat Beccè'" ? 92 : (manzil.status === "Beccè'" ? 75 : (manzil.status === 'Seddheng' ? 55 : 20));
         let skorNabi    = [6, 2, 5].includes(idxNabi) ? 90 : ([0, 4].includes(idxNabi) ? 75 : 40);
@@ -763,15 +776,15 @@ class HisabMaduraJS {
         let poinNeptu  = Math.round(infoNeptu.skor * 0.4) + Math.round(infoNeptu7.skor * 0.5);
         let poinAnasir = Math.round(bonusAnasir * 0.6);
 
-        let skorDasar = (skorTanggal * 0.22) 
-                + (planet.skor * 0.23) 
-                + (skorNabi * 0.15) 
-                + (unsur.skor * 0.15) 
-                + (dhejeh.skor * 0.10) 
+        let skorDasar = (skorTanggal * 0.22)
+                + (planet.skor * 0.23)
+                + (skorNabi * 0.15)
+                + (unsur.skor * 0.15)
+                + (dhejeh.skor * 0.10)
                 + (skorManzil * 0.15)
-                + Math.round(bonusHajat * 0.7) 
-                + poinNeptu 
-                + poinAnasir 
+                + Math.round(bonusHajat * 0.7)
+                + poinNeptu
+                + poinAnasir
                 + penaltiSurya
                 + bonusQamar
                 + bonusBerkahWaktu
@@ -801,11 +814,13 @@ class HisabMaduraJS {
         else if (isRebbhuTerakhir) daftarNahasBln.push('Rebbhu Pungkasan (Rebbhu dhi-budhi bulân)');
         let ketNahasBulan = daftarNahasBln.length === 0 ? 'Aman dâri Nahas Bulân' : daftarNahasBln.join(' + ');
 
+        let labelUtamaWaktu = `${isMalem ? 'Malèm ' : 'Arè '}${DataKitabMadura.namaHari[idxHari]}${ketSubWaktu ? ` (${ketSubWaktu})` : ''}`;
+
         return {
             verdict: {
                 skor: skorAkhir, status: statusLabel, warna_kartu: warnaKartu, ringkasan: ringkasan,
                 jam_istiwak: `${jamIstiwakStr}`,
-                info_waktu: `${isSetelahMaghrib ? 'Malèm ' : 'Arè '}${DataKitabMadura.namaHari[idxHari]} ${DataKitabMadura.namaPasaran[idxPasaran]}`,
+                info_waktu: `${labelUtamaWaktu} ${DataKitabMadura.namaPasaran[idxPasaran]}`,
                 tgl_hijriah: `${tglH} ${DataKitabMadura.bulanHijriah[bulanH]} ${tahunH} H`,
                 jadwal_surya: `Syuruq: ${matahari.jam_syuruq} | Maghrib: ${matahari.jam_maghrib}`,
                 koreksi_detik: Math.round((matahari.koreksi_bujur + matahari.eot_menit) * 60)
@@ -841,6 +856,7 @@ class HisabMaduraJS {
             }
         };
     }
+
 
     daftarPerJamIstiwak(tahun, bulan, tanggal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1, jamInput = '12:00') {
         let [jIn, mIn = 0] = jamInput.split(':').map(Number);
@@ -899,12 +915,14 @@ class HisabMaduraJS {
         let kulminasiSelesai = Math.round((12.0 + ((zonaWaktu * 15.0 - bujur) / 15.0) - (matSelesai.eot_menit / 60.0)) * 60);
 
         let sholatSiklus = this.hitungJadwalSholat(tglSelesai.getFullYear(), tglSelesai.getMonth() + 1, tglSelesai.getDate(), lintang, bujur, zonaWaktu);
-        let subuhSiklus = sholatSiklus.find(s => s.id === 'subuh').menit;
-        let dhuhaSiklus = sholatSiklus.find(s => s.id === 'dhuha').menit;
+        let subuhSiklus  = sholatSiklus.find(s => s.id === 'subuh').menit;
+        let dhuhaSiklus  = sholatSiklus.find(s => s.id === 'dhuha').menit;
+        let dhuhurSiklus = sholatSiklus.find(s => s.id === 'dzuhur').menit;
+        let asharSiklus  = sholatSiklus.find(s => s.id === 'ashar').menit;
 
         let batasKhusus = [
-            0, 90, 780,
-            subuhSiklus, dhuhaSiklus,
+            0, 90, 240, 780, 1260,
+            subuhSiklus, dhuhaSiklus, dhuhurSiklus, asharSiklus,
             kalaHari.mulai, kalaHari.selesai,
             matSelesai.terbit_menit + 15,
             kulminasiSelesai - 10, kulminasiSelesai + 3,
@@ -965,7 +983,7 @@ class HisabMaduraJS {
             let analisa = this.analisisWaktu(dAktif.getFullYear(), dAktif.getMonth() + 1, dAktif.getDate(), jamStr, lintang, bujur, zonaWaktu, hajat, koreksiHijriah);
 
             let r = analisa.rincian_kitab;
-            let kunciStatus = `${analisa.verdict.skor}|${r["2. Sa'at Bintang"]}|${r["3. Sa'at Nabbih"]}|${r["5. Sa'at Jhèjèh"]}|${r["8. Posisi Bulân"]}|${r["14. Ngalè Tana"]}`;
+            let kunciStatus = `${analisa.verdict.info_waktu}|${analisa.verdict.skor}|${r["2. Sa'at Bintang"]}|${r["3. Sa'at Nabbih"]}|${r["5. Sa'at Jhèjèh"]}|${r["8. Posisi Bulân"]}|${r["14. Ngalè Tana"]}`;
 
             if (!blokAktif) {
                 blokAktif = { tgl_masehi: tglAktifStr, mulai_lokal: menitLokal, kunci: kunciStatus, data: analisa };

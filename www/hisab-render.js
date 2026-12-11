@@ -360,7 +360,9 @@ function prosesHitung(event) {
         );
 
         let bagianWaktu = row.waktu_hijriah.split(" ");
-        let hariSajaFmt = bagianWaktu.length >= 2 ? `${bagianWaktu[0]} ${bagianWaktu[1]}` : row.waktu_hijriah;
+        bagianWaktu.pop(); // Hapus nama pasaran di kata terakhir
+        let hariSajaFmt = bagianWaktu.join(" ");
+
 
         let [jamMulai24, mntMulai] = row.jam_mulai_input.split(":").map(Number);
         let ampmMulai  = jamMulai24 >= 12 ? "PM" : "AM";
@@ -397,8 +399,11 @@ function prosesHitung(event) {
                     <div>${info.barisCatatan}</div>
                 </div>
             </td>
-            <td onclick="pilihBlokWaktu('${row.tgl_masehi}', '${row.jam_mulai_input}')" class="px-1 py-2 align-middle text-end">
-                <span class="badge ${badgeStyle} px-2 py-2 fw-bold">${row.skor}%</span>
+            <td onclick="pilihBlokWaktu('${row.tgl_masehi}', '${row.jam_mulai_input}')" title="Klik ka’angghuy ngoladi rincian bâkto ka’dinto" class="px-2 py-2 align-middle text-end">
+                <span class="btn-skor-klik badge ${badgeStyle} rounded-2 px-2 py-1 fw-bold d-inline-flex align-items-center justify-content-center gap-1 shadow-sm border border-white border-opacity-25">
+                    <span>${row.skor}%</span>
+                    <span style="font-size: 21px; opacity: 0.9;">›</span>
+                </span>
             </td>
         </tr>`;
     }).join("");
@@ -699,7 +704,10 @@ function bukaDaftarWaktuSae() {
             let ikonBaris  = row.warna_kartu === "blue" ? "🔵" : "🟢";
 
             let bagianWaktu = row.waktu_hijriah.split(" ");
-            let hariSajaFmt = bagianWaktu.length >= 2 ? `${bagianWaktu[0]} ${bagianWaktu[1]}` : row.waktu_hijriah;
+            bagianWaktu.pop(); // Hapus nama pasaran di kata terakhir
+            let hariSajaFmt = bagianWaktu.join(" ");
+
+
 
             let [jamMulai24, mntMulai] = row.jam_mulai_input.split(":").map(Number);
             let ampmMulai  = jamMulai24 >= 12 ? "PM" : "AM";
