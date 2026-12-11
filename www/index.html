@@ -117,8 +117,62 @@
             <div id="live-tgl-hijriah" class="fw-semibold text-warning border-top border-white border-opacity-10 pt-1 mt-1">...</div>
         </div>
 
-        <!-- LIVE CLOCK BERJALAN + SHOLAT LIVE -->
+                <!-- LIVE CLOCK BERJALAN + KOMPAS FALAK, KA'BAH & PANDUAN SHOLAT -->
         <div class="mt-2 p-2 rounded-3 border border-white border-opacity-25" style="background: rgba(0,0,0,0.25);">
+            
+            <!-- BARIS ATAS: KOMPAS MINI (KIRI) — KA'BAH BESAR (TENGAH) — PANDUAN SHOLAT ASWAJA (KANAN) -->
+            <div class="d-flex align-items-center justify-content-between px-2 pb-2 mb-2 border-bottom border-white border-opacity-10">
+                
+                <!-- Kiri: Kompas Mini Digital Falak -->
+                <button type="button" id="btn-kompas-mini" onclick="bukaModalKompasKiblat()" title="Kompas Digital Falak — Arah Kiblat" class="btn btn-sm text-white border border-white border-opacity-25 rounded-3 px-2 py-1 d-flex flex-column align-items-center justify-content-center position-relative" style="background: rgba(255,255,255,0.08); min-width: 66px;">
+                    <div class="position-relative d-flex align-items-center justify-content-center" style="width: 26px; height: 26px;">
+                        <svg id="svg-kompas-mini-piringan" width="26" height="26" viewBox="0 0 32 32" fill="none" style="transition: transform 0.15s ease-out; will-change: transform;">
+                            <circle cx="16" cy="16" r="14" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="2 2"/>
+                            <circle cx="16" cy="16" r="11" stroke="rgba(94, 234, 212, 0.4)" stroke-width="0.8"/>
+                            <!-- Penanda Utara (Merah) -->
+                            <polygon points="16,2 14.2,6 17.8,6" fill="#ef4444"/>
+                            <!-- Penanda Arah Kiblat (Emas) -->
+                            <g id="grup-penanda-kiblat-mini" style="transform-origin: 16px 16px; transform: rotate(294deg);">
+                                <line x1="16" y1="16" x2="16" y2="4.5" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="16" cy="4.5" r="2.2" fill="#facc15"/>
+                            </g>
+                            <circle cx="16" cy="16" r="2" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <span id="label-kompas-mini" class="mt-1 fw-bold font-mono text-warning" style="font-size: 9.5px; line-height: 1;">Kiblat</span>
+                </button>
+
+                <!-- Tengah: Ikon Ka'bah Agak Besar -->
+                <div class="d-flex flex-column align-items-center justify-content-center px-2" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">
+                    <svg width="48" height="48" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+                        <ellipse cx="32" cy="57" rx="22" ry="4" fill="rgba(0,0,0,0.35)"/>
+                        <polygon points="12,18 32,26 32,54 12,46" fill="#18181b" stroke="#52525b" stroke-width="1"/>
+                        <polygon points="52,18 32,26 32,54 52,46" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+                        <polygon points="32,11 52,18 32,26 12,18" fill="#27272a" stroke="#71717a" stroke-width="1"/>
+                        <!-- Sabuk Emas Kiswah -->
+                        <polygon points="12,24 32,32 32,36 12,28" fill="#facc15"/>
+                        <polygon points="52,24 32,32 32,36 52,28" fill="#eab308"/>
+                        <!-- Kaligrafi Emas -->
+                        <line x1="16" y1="27.5" x2="28" y2="32.3" stroke="#fef9c3" stroke-width="1.1" stroke-dasharray="2 2"/>
+                        <line x1="48" y1="27.5" x2="36" y2="32.3" stroke="#fef9c3" stroke-width="1.1" stroke-dasharray="2 2"/>
+                        <!-- Pintu Ka'bah -->
+                        <polygon points="38,37 44,34.5 44,47 38,49.5" fill="#facc15" stroke="#fef9c3" stroke-width="0.6"/>
+                    </svg>
+                </div>
+
+                <!-- Kanan: Tombol Panduan Sholat Ahlus Sunnah wal Jama'ah -->
+                <button type="button" onclick="bukaModalPanduanSholat()" title="Panduan Sholat Ahlus Sunnah wal Jama'ah" class="btn btn-sm text-white border border-white border-opacity-25 rounded-3 px-2 py-1 d-flex flex-column align-items-center justify-content-center" style="background: rgba(255,255,255,0.08); min-width: 66px;">
+                    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        <path d="M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" fill="#facc15" stroke="none"/>
+                    </svg>
+                    <span class="mt-1 fw-bold text-white-50" style="font-size: 9.5px; line-height: 1;">Panduan</span>
+                </button>
+
+            </div>
+
+            <!-- BARIS TENGAH: JAM WIB | COUNTDOWN SHOLAT | JAM ISTIWAK -->
             <div class="row g-1 align-items-center font-mono">
                 <div class="col-4 text-start">
                     <span class="d-block text-uppercase text-white-50 font-sans" style="font-size: 10px;">Jhâm WIB</span>
@@ -137,6 +191,8 @@
             <!-- GRID 8 WAKTU SHOLAT HARI INI (SESUAI GPS) -->
             <div id="live-grid-sholat" class="row g-1 mt-2 pt-2 border-top border-white border-opacity-10 text-center"></div>
         </div>
+
+
 
     </div>
 
@@ -335,6 +391,99 @@
             </div>
         </div>
     </div>
+    <!-- MODAL KOMPAS KIBLAT (DETAIL DIGITAL FALAK) -->
+    <div class="modal fade" id="modalKompasKiblat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0">🧭 Kompas Digital Falak (Kiblat)</h5>
+                        <small id="info-koordinat-kiblat" class="text-white-50" style="font-size: 11px;">GPS: -7.0100, 113.8600</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="modal-body text-center py-3">
+                    
+                    <!-- Garis Penunjuk Atas (Patokan Kepala HP) -->
+                    <div class="mb-1 fw-bold text-toska" style="font-size: 11px;">▲ PATOKAN KEPALA HP ▲</div>
+
+                    <!-- Piringan Kompas Besar -->
+                    <div class="position-relative mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle border border-4 border-secondary shadow" style="width: 195px; height: 195px; background: radial-gradient(circle, #f8fafc 58%, #e2e8f0 100%);">
+                        
+                        <!-- Garis Bidik Tetap (Lurus ke Atas) -->
+                        <div class="position-absolute" style="top: 0; bottom: 0; width: 1.5px; background: rgba(0, 89, 92, 0.25); z-index: 1;"></div>
+                        <div class="position-absolute" style="left: 0; right: 0; height: 1.5px; background: rgba(0, 89, 92, 0.25); z-index: 1;"></div>
+
+                        <!-- Piringan yang Berputar Mengikuti Sensor HP -->
+                        <div id="piringan-kompas-dinamis" class="position-relative w-100 h-100 d-flex align-items-center justify-content-center" style="transition: transform 0.12s linear; will-change: transform; z-index: 2;">
+                            <span class="position-absolute fw-bold text-danger" style="top: 6px; font-size: 13px;">U (0°)</span>
+                            <span class="position-absolute fw-bold text-secondary" style="bottom: 6px; font-size: 12px;">S</span>
+                            <span class="position-absolute fw-bold text-secondary" style="right: 8px; font-size: 12px;">T</span>
+                            <span class="position-absolute fw-bold text-secondary" style="left: 8px; font-size: 12px;">B</span>
+                            
+                            <!-- Penunjuk Sudut Kiblat di Piringan -->
+                            <div id="jarum-kiblat-statis" class="position-absolute w-100 h-100 d-flex flex-column align-items-center" style="transform: rotate(294deg);">
+                                <span style="margin-top: 16px; font-size: 22px; filter: drop-shadow(0 2px 3px rgba(0,0,0,0.3));">🕋</span>
+                                <div style="width: 3.5px; height: 56px; background: linear-gradient(to bottom, #eab308, #00595c); border-radius: 3px;"></div>
+                            </div>
+                        </div>
+
+                        <!-- Poros Tengah -->
+                        <div class="position-absolute rounded-circle bg-dark border border-2 border-white shadow-sm" style="width: 14px; height: 14px; z-index: 3;"></div>
+                    </div>
+
+                    <!-- Kotak Detail Angka Digital Falak Live -->
+                    <div class="row g-2 text-center font-mono mb-2">
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border">
+                                <span class="d-block text-muted font-sans" style="font-size: 10px;">Adhep HP</span>
+                                <strong id="detail-azimut-hp" class="text-dark fs-6">--°</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border">
+                                <span class="d-block text-muted font-sans" style="font-size: 10px;">Sudut Kiblat</span>
+                                <strong id="info-derajat-kiblat" class="text-toska fs-6">294.0°</strong>
+                            </div>
+                        </div>
+                        <div class="col-4">
+                            <div class="p-2 rounded-3 bg-light border">
+                                <span class="d-block text-muted font-sans" style="font-size: 10px;">Selisih</span>
+                                <strong id="detail-selisih-kiblat" class="text-warning fs-6">--°</strong>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="status-sensor-kompas" class="small mt-1">
+                        <span class="badge bg-light text-dark border">Posisi HP rata (horizontal) ka'angghuy sensor falak</span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- MODAL PANDUAN SHOLAT AHLUS SUNNAH WAL JAMA'AH -->
+    <div class="modal fade" id="modalPanduanSholat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0">📖 Panduan Sholat Aswaja</h5>
+                        <small class="text-white-50" style="font-size:11px;">Ahlus Sunnah wal Jama'ah (Madzhab Syafi'i)</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="modal-body small" id="isi-panduan-sholat"></div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+            </div>
+        </div>
+    </div>
 
 </div>
 
@@ -342,6 +491,7 @@
 <script src="audio-manager.js"></script>
 <script src="notif-audio.js"></script>
 <script src="pengingat-manager.js"></script>
+<script src="panduan-sholat.js"></script>
 <script src="hisab-render.js"></script>
 <script src="notifikasi-live.js"></script>
 <script src="pwa-init.js"></script>

@@ -1,4 +1,4 @@
-const CACHE_NAME = '9Naga-BarokaAllah-v9.9.53';
+const CACHE_NAME = '9Naga-BarokaAllah-v9.9.55';
 const ASSETS_OFFLINE = [
     './',
     './index.html',
@@ -8,6 +8,7 @@ const ASSETS_OFFLINE = [
     './kalender-hijriah.js',
     './config-state.js',
     './hisab-render.js',
+    './panduan-sholat.js',
     './audio-manager.js',
     './notif-audio.js',
     './notifikasi-live.js',
