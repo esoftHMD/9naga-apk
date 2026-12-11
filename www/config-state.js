@@ -56,10 +56,41 @@ terapkanUkuranFont();
 
 // --- KOREKSI HIJRIAH & SINKRONISASI SERVER ---
 const URL_KOREKSI_PUSAT = "https://nagheh.barokaallah.net/koreksi-hijriah.php";
+const KEY_STORAGE_KOREKSI_MAP = '9naga_koreksi_per_bulan_v2';
+
+function bacaPetaKoreksiBulanan() {
+    try {
+        const raw = localStorage.getItem(KEY_STORAGE_KOREKSI_MAP);
+        return raw ? JSON.parse(raw) : {};
+    } catch (e) {
+        return {};
+    }
+}
+
+function tulisPetaKoreksiBulanan(peta) {
+    try {
+        // Batasi agar hanya menyimpan maksimal 24 siklus bulan terakhir supaya memori tetap ringan
+        const kunci = Object.keys(peta).sort();
+        while (kunci.length > 24) {
+            const terlama = kunci.shift();
+            delete peta[terlama];
+        }
+        localStorage.setItem(KEY_STORAGE_KOREKSI_MAP, JSON.stringify(peta));
+    } catch (e) {}
+}
 
 function getKoreksiAktif() {
     let val = parseInt(document.getElementById('input-koreksi')?.value, 10);
-    return isNaN(val) ? 1 : val;
+    return isNaN(val) ? 0 : val;
+}
+
+// Ambil koreksi tersimpan untuk siklus bulan tertentu (digunakan juga saat geser kalender)
+function getKoreksiUntukSiklus(siklusTarget) {
+    const peta = bacaPetaKoreksiBulanan();
+    if (peta[siklusTarget] && typeof peta[siklusTarget].koreksi === 'number') {
+        return peta[siklusTarget].koreksi;
+    }
+    return 0; // Bawaan normal (0 arè) jika belum ada koreksi pusat/manual di bulan tersebut
 }
 
 function ambilKunciSiklusSekarang() {
@@ -78,15 +109,17 @@ function simpanKoreksiBulanIni() {
     let nilai  = parseInt(elKoreksi.value, 10);
     let siklus = ambilKunciSiklusSekarang();
 
-    localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
-        siklus: siklus,
+    const peta = bacaPetaKoreksiBulanan();
+    peta[siklus] = {
         koreksi: nilai,
-        manual: true
-    }));
+        manual: true,
+        updatedAt: Date.now()
+    };
+    tulisPetaKoreksiBulanan(peta);
 
     if (elInfo) {
         let lbl = nilai > 0 ? `+${nilai}` : `${nilai}`;
-        elInfo.textContent = `✅ Èsèmpen manual (${lbl} arè) bulân mangkèn • Siklus: ${siklus}`;
+        elInfo.textContent = `✅ Èsèmpen manual (${lbl} arè) • Siklus: ${siklus}`;
     }
 
     prosesHitung();
@@ -107,47 +140,29 @@ function muatKoreksiBulanIni() {
     if (!elKoreksi) return;
 
     let siklusSekarang = ambilKunciSiklusSekarang();
-    let raw = localStorage.getItem('9naga_koreksi_bulanan');
+    const peta = bacaPetaKoreksiBulanan();
+    const dataBulan = peta[siklusSekarang];
 
-    if (raw) {
-        try {
-            let data = JSON.parse(raw);
-            if (data.siklus === siklusSekarang) {
-                elKoreksi.value = String(data.koreksi);
-                if (elInfo) {
-                    let lbl = data.koreksi > 0 ? `+${data.koreksi}` : `${data.koreksi}`;
-                    elInfo.textContent = `📌 Setèlan tersèmpen: ${lbl} arè • Siklus: ${siklusSekarang}`;
-                }
-                return;
-            } else {
-                localStorage.removeItem('9naga_koreksi_bulanan');
-            }
-        } catch (e) {}
+    if (dataBulan && typeof dataBulan.koreksi === 'number') {
+        elKoreksi.value = String(dataBulan.koreksi);
+        if (elInfo) {
+            let lbl = dataBulan.koreksi > 0 ? `+${dataBulan.koreksi}` : `${dataBulan.koreksi}`;
+            let sumber = dataBulan.manual ? 'Setèlan lokal' : 'Sinkron pusat';
+            elInfo.textContent = `📌 ${sumber}: ${lbl} arè • Siklus: ${siklusSekarang}`;
+        }
+        return;
     }
 
-    elKoreksi.value = "1";
+    elKoreksi.value = "0";
     if (elInfo) {
-        elInfo.textContent = `Standar Rukyat (+1 arè) • Siklus: ${siklusSekarang}`;
+        elInfo.textContent = `Standar Rukyat (0 arè) • Siklus: ${siklusSekarang}`;
     }
 }
 
 async function sinkronKoreksiDariServer() {
     const elInfo = document.getElementById('info-simpan-koreksi');
     const siklusSekarang = ambilKunciSiklusSekarang();
-
-    const rawLokal = localStorage.getItem('9naga_koreksi_bulanan');
-    if (rawLokal) {
-        try {
-            const dataLokal = JSON.parse(rawLokal);
-            if (dataLokal.siklus === siklusSekarang && dataLokal.manual === true) {
-                if (elInfo) {
-                    let lbl = dataLokal.koreksi > 0 ? `+${dataLokal.koreksi}` : `${dataLokal.koreksi}`;
-                    elInfo.textContent = `📌 Prioritas setèlan lokal (${lbl} arè) • Siklus: ${siklusSekarang}`;
-                }
-                return;
-            }
-        } catch (e) {}
-    }
+    const peta = bacaPetaKoreksiBulanan();
 
     try {
         let dataServer = null;
@@ -161,29 +176,51 @@ async function sinkronKoreksiDariServer() {
             if (res.ok) dataServer = await res.json();
         }
 
-        if (!dataServer || dataServer.siklus !== siklusSekarang) return;
+        if (!dataServer) return;
 
-        const koreksiBaru = parseInt(dataServer.koreksi, 10);
-        const koreksiAktifSekarang = getKoreksiAktif();
+        // Mendukung format JSON pusat: baik satuan { siklus, koreksi } maupun riwayat banyak bulan { riwayat: { "1448-6": 1, "1448-7": 0 } }
+        let adaPerubahan = false;
 
-        if (!isNaN(koreksiBaru)) {
-            localStorage.setItem('9naga_koreksi_bulanan', JSON.stringify({
-                siklus: siklusSekarang,
-                koreksi: koreksiBaru,
-                manual: false
-            }));
+        if (dataServer.riwayat && typeof dataServer.riwayat === "object") {
+            for (const [siklusKey, valKoreksi] of Object.entries(dataServer.riwayat)) {
+                const angka = parseInt(valKoreksi, 10);
+                if (!isNaN(angka) && (!peta[siklusKey] || peta[siklusKey].manual !== true)) {
+                    peta[siklusKey] = { koreksi: angka, manual: false, updatedAt: Date.now() };
+                    adaPerubahan = true;
+                }
+            }
+        }
 
+        if (dataServer.siklus && dataServer.koreksi !== undefined) {
+            const angkaUtama = parseInt(dataServer.koreksi, 10);
+            if (!isNaN(angkaUtama) && (!peta[dataServer.siklus] || peta[dataServer.siklus].manual !== true)) {
+                peta[dataServer.siklus] = { koreksi: angkaUtama, manual: false, updatedAt: Date.now() };
+                adaPerubahan = true;
+            }
+        }
+
+        if (adaPerubahan) {
+            tulisPetaKoreksiBulanan(peta);
+        }
+
+        // Terapkan ke tampilan jika siklus bulan aktif saat ini diperbarui dari server (dan tidak dikunci manual)
+        const dataAktif = peta[siklusSekarang];
+        if (dataAktif && dataAktif.manual !== true) {
+            const koreksiAktifSekarang = getKoreksiAktif();
             const elKoreksi = document.getElementById('input-koreksi');
-            if (elKoreksi) elKoreksi.value = String(koreksiBaru);
+            if (elKoreksi) elKoreksi.value = String(dataAktif.koreksi);
             if (elInfo) {
-                let lbl = koreksiBaru > 0 ? `+${koreksiBaru}` : `${koreksiBaru}`;
+                let lbl = dataAktif.koreksi > 0 ? `+${dataAktif.koreksi}` : `${dataAktif.koreksi}`;
                 elInfo.textContent = `🌐 Sinkron pusat (${lbl} arè) • Siklus: ${siklusSekarang}`;
             }
 
-            if (koreksiBaru !== koreksiAktifSekarang) {
+            if (dataAktif.koreksi !== koreksiAktifSekarang) {
                 prosesHitung();
                 cekPerubahanWaktuNotif(true);
             }
+        } else if (dataAktif && dataAktif.manual === true && elInfo) {
+            let lbl = dataAktif.koreksi > 0 ? `+${dataAktif.koreksi}` : `${dataAktif.koreksi}`;
+            elInfo.textContent = `📌 Prioritas setèlan lokal (${lbl} arè) • Siklus: ${siklusSekarang}`;
         }
     } catch (e) {}
 }

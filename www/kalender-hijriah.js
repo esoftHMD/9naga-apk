@@ -92,10 +92,28 @@ function geserBulanKalender(arah) {
         kalBulanH = 12;
         kalTahunH--;
     }
-    let tglInput = document.getElementById('input-tanggal').value;
-    let [y, m, d] = tglInput.split('-').map(Number);
-    renderKalenderBawah(hisab.masehiToJDN(y, m, d) + 1);
+
+    // Ambil koreksi khusus milik bulan kalender yang sedang dibuka
+    let siklusTarget = `${kalTahunH}-${kalBulanH}`;
+    let koreksi = (typeof getKoreksiUntukSiklus === 'function')
+        ? getKoreksiUntukSiklus(siklusTarget)
+        : getKoreksiAktif();
+
+    let jdnTgl1 = kalHijriahKeJdn(kalTahunH, kalBulanH, 1, koreksi);
+    while (kalJdnKeHijriah(jdnTgl1, koreksi).tglH !== 1 || kalJdnKeHijriah(jdnTgl1, koreksi).bulanH !== kalBulanH) {
+        let cek = kalJdnKeHijriah(jdnTgl1, koreksi);
+        if (cek.tahunH < kalTahunH || (cek.tahunH === kalTahunH && cek.bulanH < kalBulanH)) {
+            jdnTgl1++;
+        } else {
+            jdnTgl1--;
+        }
+    }
+
+    let mTgl1 = kalJdnKeMasehi(jdnTgl1);
+    let tglBaruStr = `${mTgl1.tahun}-${hisab.pad2(mTgl1.bulan)}-${hisab.pad2(mTgl1.tanggal)}`;
+    pilihTanggalDariKalender(tglBaruStr);
 }
+
 
 function kembaliKeHariIniKalender() {
     let now = new Date();

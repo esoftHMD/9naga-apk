@@ -400,11 +400,12 @@ function prosesHitung(event) {
                 </div>
             </td>
             <td onclick="pilihBlokWaktu('${row.tgl_masehi}', '${row.jam_mulai_input}')" title="Klik ka’angghuy ngoladi rincian bâkto ka’dinto" class="px-2 py-2 align-middle text-end">
-                <span class="btn-skor-klik badge ${badgeStyle} rounded-2 px-2 py-1 fw-bold d-inline-flex align-items-center justify-content-center gap-1 shadow-sm border border-white border-opacity-25">
-                    <span>${row.skor}%</span>
-                    <span style="font-size: 21px; opacity: 0.9;">›</span>
+                <span class="btn-skor-klik badge ${badgeStyle} rounded-2 px-2 py-2 fw-bold d-inline-flex align-items-center justify-content-center gap-1 shadow-sm border border-white border-opacity-25">
+                    <span class="lh-1" style="font-size: 13px;">${row.skor}%</span>
+                    <span class="lh-1" style="font-size: 21px; opacity: 0.9; margin-top: -2px;">›</span>
                 </span>
             </td>
+
         </tr>`;
     }).join("");
 
