@@ -122,7 +122,6 @@ function formatNotifTerpadu(opt) {
     return { judul, isi };
 }
 
-
 function cekPerubahanWaktuNotif(kirimLangsung = false) {
     const isNativeAndroid  = (typeof window.Android9Naga !== "undefined" && typeof layananNativeAktif !== "undefined" && layananNativeAktif);
     const isPreviewTerbuka = !document.getElementById("preview-notif-box")?.classList.contains("d-none");
@@ -158,8 +157,11 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
         ? (targetSholat.menit - menitSekarang)
         : ((1440 - menitSekarang) + targetSholat.menit);
 
+    // 1. PRIORITAS UTAMA: CEK WAKTU SHOLAWAT & ADZAN (BATALKAN PENGUMUMAN LAIN JIKA MASUK WAKTUNYA)
+    let sedangSholawatAtauAdzan = (!audioSholawat.paused || !audioAdzan.paused);
+
     if (!window.Android9Naga) {
-        const daftarTargetSholawat = ['subuh', 'thuluk', 'dzuhur', 'ashar', 'maghrib', 'isya'];
+        const daftarTargetSholawat = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
         let tglHariIniKey = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
 
         for (let s of daftarSholatNotif) {
@@ -168,12 +170,28 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                 ? ((1440 - menitSekarang) + s.menit)
                 : (s.menit - menitSekarang);
 
-            if (selisihKeWaktu === setelanAudio.menitSholawat) {
-                let kunciSholawat = `${tglHariIniKey}|${s.id}`;
+            // Waktu Sholawat
+            if (setelanAudio.menitSholawat > 0 && selisihKeWaktu === setelanAudio.menitSholawat) {
+                let kunciSholawat = `${tglHariIniKey}|sholawat|${s.id}`;
                 if (sholawatTerakhirDiputar !== kunciSholawat) {
                     sholawatTerakhirDiputar = kunciSholawat;
+                    if (typeof stopPengumuman9Naga === 'function') stopPengumuman9Naga();
+                    audioAdzan.pause();
                     audioSholawat.currentTime = 0;
                     audioSholawat.play().catch(() => {});
+                    sedangSholawatAtauAdzan = true;
+                }
+            }
+            // Waktu Adzan
+            else if (selisihKeWaktu === 0) {
+                let kunciAdzan = `${tglHariIniKey}|adzan|${s.id}`;
+                if (sholawatTerakhirDiputar !== kunciAdzan) {
+                    sholawatTerakhirDiputar = kunciAdzan;
+                    if (typeof stopPengumuman9Naga === 'function') stopPengumuman9Naga();
+                    audioSholawat.pause();
+                    audioAdzan.currentTime = 0;
+                    audioAdzan.play().catch(() => {});
+                    sedangSholawatAtauAdzan = true;
                 }
             }
         }
@@ -183,11 +201,12 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
     let kunciMenit = `${kunciBlok}|${menitSekarang}`;
     let isBlokBaru = (blokTerakhirNotif !== "" && !blokTerakhirNotif.startsWith(kunciBlok));
 
-    // Pemicu Pengumuman Bandara (Waktu Sholat & 4 Skor Jam)
-    if (typeof cekPemicuPengingatAudio === 'function') {
+    // 2. PRIORITAS KEDUA: PENGINGAT UCAPAN BANDARA (Hanya di Browser Web & Tidak Sedang Sholawat/Adzan)
+    if (!window.Android9Naga && !sedangSholawatAtauAdzan && typeof cekPemicuPengingatAudio === 'function') {
         cekPemicuPengingatAudio(now, menitSekarang, daftarSholatNotif, analisa.verdict.skor, isBlokBaru);
     }
 
+    // 3. PEMBARUAN TEKS NOTIFIKASI & SINKRONISASI ANDROID NATIVE
     if (kirimLangsung || blokTerakhirNotif !== kunciMenit) {
         blokTerakhirNotif = kunciMenit;
 
@@ -214,10 +233,9 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
             arahJauwi:        info.arahJauwi,
             warnaUtama:       info.warnaUtama,
             warnaHariPasaran: info.warnaTambahan,
-            unsurAlam:        info.unsurAlam, // <-- Tambahkan ini
+            unsurAlam:        info.unsurAlam,
             ringkasanKaya:    info.ringkasanPolos
         };
-
 
         let hasilFmt = formatNotifTerpadu(dataNotif);
         let judul    = hasilFmt.judul;
@@ -256,9 +274,8 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
                         bersih(inf.warnaTambahan),
                         bersih(inf.ringkasanPolos),
                         bersih(inf.barisAkhirBulan),
-                        bersih(inf.unsurAlam) // <-- Kolom ke-13 (p[12] di Java)
+                        bersih(inf.unsurAlam)
                     ].join("|");
-
                 }).join(";;")
                 : "";
 
@@ -303,6 +320,8 @@ function cekPerubahanWaktuNotif(kirimLangsung = false) {
         }
     }
 }
+
+
 
 function aktifkanNotifWaktu() {
     if (window.Android9Naga) {

@@ -403,11 +403,13 @@ function prosesHitung(event) {
         </tr>`;
     }).join("");
 
-    let blokAktifKartu = daftarPerubahan.find(function(row) {
+    // [DIUBAH] Menggunakan findIndex agar urutan blok sebelumnya bisa diambil
+    let idxBlokAktif = daftarPerubahan.findIndex(function(row) {
         return (row.mulai_lokal_menit <= row.selesai_lokal_menit)
             ? (menitDicari >= row.mulai_lokal_menit && menitDicari < row.selesai_lokal_menit)
             : (menitDicari >= row.mulai_lokal_menit || menitDicari < row.selesai_lokal_menit);
     });
+    let blokAktifKartu = idxBlokAktif !== -1 ? daftarPerubahan[idxBlokAktif] : null;
 
     window.targetDetikBlokAktif = null;
     let infoSisaDurasi = '';
@@ -417,6 +419,24 @@ function prosesHitung(event) {
             window.targetDetikBlokAktif = blokAktifKartu.selesai_lokal_menit * 60;
         }
 
+        // [DITAMBAH] 1. Hitung Target Blok Sebelumnya
+        let tglSebelumnya = blokAktifKartu.tgl_masehi;
+        let jamSebelumnya = '';
+        if (idxBlokAktif > 0) {
+            let blokPrev = daftarPerubahan[idxBlokAktif - 1];
+            tglSebelumnya = blokPrev.tgl_masehi;
+            jamSebelumnya = blokPrev.jam_mulai_input;
+        } else {
+            let mntMundur = (blokAktifKartu.mulai_lokal_menit - 1 + 1440) % 1440;
+            if (blokAktifKartu.mulai_lokal_menit === 0) {
+                let [yP, mP, dP] = blokAktifKartu.tgl_masehi.split('-').map(Number);
+                let dtPrev = new Date(yP, mP - 1, dP - 1);
+                tglSebelumnya = `${dtPrev.getFullYear()}-${hisab.pad2(dtPrev.getMonth() + 1)}-${hisab.pad2(dtPrev.getDate())}`;
+            }
+            jamSebelumnya = `${hisab.pad2(Math.floor(mntMundur / 60))}:${hisab.pad2(mntMundur % 60)}`;
+        }
+
+        // [TETAP] 2. Hitung Target Blok Berikutnya & Sisa Durasi
         let sisaMenit = (blokAktifKartu.selesai_lokal_menit - menitDicari + 1440) % 1440;
         let sisaTeks = sisaMenit >= 60
             ? (sisaMenit % 60 > 0 ? `${Math.floor(sisaMenit / 60)} jhâm ${sisaMenit % 60} mnt` : `${Math.floor(sisaMenit / 60)} jhâm`)
@@ -431,10 +451,18 @@ function prosesHitung(event) {
         let jamBerikutnya = `${hisab.pad2(Math.floor(blokAktifKartu.selesai_lokal_menit / 60))}:${hisab.pad2(blokAktifKartu.selesai_lokal_menit % 60)}`;
 
         infoSisaDurasi = `
-        <span onclick="pilihBlokWaktu('${tglBerikutnya}', '${jamBerikutnya}')" title="Klik ka’angghuy ngoladi bâkto saterrossa (${jamBerikutnya} WIB)" class="badge rounded-pill border border-white border-opacity-25 text-white fw-normal ms-auto cursor-pointer" style="background: rgba(0,0,0,0.22); font-size: 11px;">
-            ⏱️Karè <span id="live-sisa-blok">${sisaTeks}</span> ➔ ${jamBerikutnya}
-        </span>`;
+        <div class="d-inline-flex align-items-center gap-1 ms-auto shrink-0">
+            <span onclick="pilihBlokWaktu('${tglSebelumnya}', '${jamSebelumnya}')" title="Klik ka’angghuy ngoladi bâkto sabellunna (${jamSebelumnya} WIB)" class="badge rounded-pill border-2 border border-white border-opacity-75 text-white fw-bold cursor-pointer d-inline-flex align-items-center justify-content-center shadow-sm" style="background: rgba(0,0,0,0.38); padding: 7px 12px; min-height: 32px;">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+            </span>
+            <span onclick="pilihBlokWaktu('${tglBerikutnya}', '${jamBerikutnya}')" title="Klik ka’angghuy ngoladi bâkto saterrossa (${jamBerikutnya} WIB)" class="badge rounded-pill border-2 border border-white border-opacity-75 text-white fw-bold cursor-pointer d-inline-flex align-items-center shadow-sm" style="background: rgba(0,0,0,0.38); font-size: 11px; padding: 7px 12px; min-height: 32px;">
+                ⏱️ Karè <span id="live-sisa-blok" class="mx-1 fw-bolder">${sisaTeks}</span> ➔ ${jamBerikutnya}
+            </span>
+        </div>`;
+
+
     }
+
 
     document.getElementById('hasil-container').innerHTML = `
         <!-- KARTU UTAMA -->
@@ -454,11 +482,14 @@ function prosesHitung(event) {
                 </div>
             </div>
 
-            <div class="mt-3 d-flex align-items-center flex-wrap gap-2">
-                <span class="display-6 fw-bolder mb-0">${v.skor}%</span>
-                <span class="fs-5 fw-bold">${v.status}</span>
+            <div class="mt-3 d-flex justify-content-between align-items-center gap-2">
+                <div class="lh-1">
+                    <span class="display-6 fw-bolder d-block mb-1">${v.skor}%</span>
+                    <span class="fs-6 fw-bold d-block">${v.status}</span>
+                </div>
                 ${infoSisaDurasi}
             </div>
+
 
             <p class="mt-1 mb-2 small opacity-90 lh-base">${buatRingkasanKaya(hasil)}</p>
 

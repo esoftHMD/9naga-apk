@@ -295,6 +295,11 @@ function tesUcapanItem(id) {
 // 9. Pemicu Otomatis Real-Time
 function cekPemicuPengingatAudio(now, menitSekarang, daftarSholat, skorSekarang, isBlokBaru) {
     if (typeof putarPengumuman9Naga !== 'function') return;
+   
+    if ((typeof audioSholawat !== 'undefined' && !audioSholawat.paused) ||
+        (typeof audioAdzan !== 'undefined' && !audioAdzan.paused)) {
+        return;
+    }
 
     const tglKey = `${now.getFullYear()}-${hisab.pad2(now.getMonth() + 1)}-${hisab.pad2(now.getDate())}`;
     const waktuPunyaSholawat = ['subuh', 'dzuhur', 'ashar', 'maghrib', 'isya'];
