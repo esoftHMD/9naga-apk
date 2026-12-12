@@ -82,54 +82,102 @@ const DATA_ADZAN_IQAMAH = [
 ];
 
 // ==========================================
-// DATA TAB 2: WUDHU & TAYAMMUM (THAHARAH)
+// DATA TAB 2: WUDHU LENGKAP (DOA TIAP ANGGOTA) & TAYAMMUM
 // ==========================================
 const DATA_WUDHU_TAYAMMUM = [
     {
-        judul: "1. Neyat Wudhu",
-        arab: "نَوَيْتُ الْوُضُوءَ لِرَفْعِ الْحَدَثِ الْأَصْغَرِ فَرْضًا لِلَّهِ تَعَالَى",
-        latin: "Nawaitul-wudhuu'a liraf'il-hadatsil-ashghari fardhan lillaahi ta'aalaa.",
-        arti: "Kaulâ neyat wudhu ka’angghuy ngèlangaghi hadats kènè’ fardhu karana Allah Ta’ala."
+        judul: "1. Ngobâssè Duwâ' Tapak Tanang (Sunnah Awal)",
+        ket: "Sabellunna wudhu disunnahkan maos Basmalah sareng ngobâssè duwâ’ tapak tanang 3x.",
+        arab: "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ، اَللَّهُمَّ احْفَظْ يَدَيَّ مِنْ مَعَاصِيكَ كُلِّهَا",
+        latin: "Bismillaahir-rahmaanir-rahiim. Allaahummahfazh yadayya min ma'aashiika kullihaa.",
+        arti: "Kalabân nyebbhut asma Allah Sè Maha Bellâs tor Maha Asè. Duh Allah, jâgâ duwâ’ tanang kaulâ dâri sakabbhina kalakowan maksiat dâ’ Panjhennengngan."
     },
     {
-        judul: "2. Ennem (6) Rukun Wudhu (Madzhab Syafi'i)",
-        poin: [
-            "1. Neyat è dâlem até abhâreng kalabân ngobâssè mowa sè kapèng sèttong.",
-            "2. Ngobâssè sakabbhina mowa (molaè tombuna obu’ è attas dhâi kantos bâbâna jânggu’, tor dâri kopèng kanan kantos kopèng kacèr).",
-            "3. Ngobâssè duwâ’ tanang kantos sèko’.",
-            "4. Ngosap sabâgiyân cèthak (kulè’ oṭabâ obu’ è bâtes cèthak).",
-            "5. Ngobâssè duwâ’ soko kantos mata soko.",
-            "6. Tartib (ngalakonè kalabân orotan sè lerres dâri nomer 1 kantos 5)."
-        ]
+        judul: "2. Akèmor / Madhmadhah (Sunnah 3x)",
+        ket: "Ngobâssè dhâlemma colo’ kantos bhersè.",
+        arab: "اَللَّهُمَّ أَعِنِّي عَلَى ذِكْرِكَ وَشُكْرِكَ وَحُسْنِ عِبَادَتِكَ",
+        latin: "Allaahumma a'innii 'alaa dzikrika wa syukrika wa husni 'ibaadatik.",
+        arti: "Duh Allah, tolong kaulâ ka’angghuy terros ènga’ (dzikir), asyokkor, tor mabâghus ibadah dâ’ Panjhennengngan."
     },
     {
-        judul: "3. Doa Sa'amponna Wudhu",
+        judul: "3. Nyèrot Aèng ka Èlong / Istinsyaq (Sunnah 3x)",
+        ket: "Nyèrot aèng sakonè’ ka èlong lajhu makalowar polè (Istintsar).",
+        arab: "اَللَّهُمَّ أَرِحْنِي رَائِحَةَ الْجَنَّةِ وَلَا تُرِحْنِي رَائِحَةَ النَّارِ",
+        latin: "Allaahumma arihnii raa'ihatal-jannati wa laa turihnii raa'ihatan-naar.",
+        arti: "Duh Allah, parèngè kaulâ ngambhu ro’omma sowarghâ tor jhâ’ parèngè kaulâ ngambhu bâuwa apuy naraka."
+    },
+    {
+        judul: "4. Neyat Wudhu & Ngobâssè Mowa (Rukun ka-1 & ka-2 • 3x)",
+        ket: "Neyat è dâlem até abhâreng kalabân aèng sè kapèng sèttong nyèddhing mowa (tombuna obu’ kantos bâbâna jânggu’, kopèng kanan kantos kacèr).",
+        arab: "نَوَيْتُ الْوُضُوءَ لِرَفْعِ الْحَدَثِ الْأَصْغَرِ فَرْضًا لِلَّهِ تَعَالَى<br><br>اَللَّهُمَّ بَيِّضْ وَجْهِي يَوْمَ تَبْيَضُّ وُجُوهٌ وَتَسْوَدُّ وُجُوهٌ",
+        latin: "Nawaitul-wudhuu'a liraf'il-hadatsil-ashghari fardhan lillaahi ta'aalaa.<br><br>Doa Mowa: Allaahumma bayyidh wajhii yauma tabyadhdhu wujuuhuw-wa taswaddu wujuuh.",
+        arti: "Kaulâ neyat wudhu ka’angghuy ngèlangaghi hadats kènè’ fardhu karana Allah Ta’ala. (Duh Allah, pèpotè mowa kaulâ è arè Kiamat nalèka bâdâ mowa sè potè bân bâdâ mowa sè celleng)."
+    },
+    {
+        judul: "5. Ngobâssè Tanang Kanan Kantos Sèko' (Rukun ka-3 • 3x)",
+        ket: "Wajib ngobâssè molaè ujung ghârigghi’ kantos lèbât sèko’ kanan 3x.",
+        arab: "اَللَّهُمَّ أَعْطِنِي كِتَابِي بِيَمِينِي وَحَاسِبْنِي حِسَابًا يَسِيرًا",
+        latin: "Allaahumma a'thinii kitaabii biyamiinii wa haasibnii hisaaban yasiiraa.",
+        arti: "Duh Allah, parèngaghi kitab cathedhân amal kaulâ kalabân tanang kanan kaulâ, tor hisab kaulâ kalabân hisab sè ghâmpang."
+    },
+    {
+        judul: "6. Ngobâssè Tanang Kacèr Kantos Sèko' (Rukun ka-3 • 3x)",
+        ket: "Wajib ngobâssè molaè ujung ghârigghi’ kantos lèbât sèko’ kacèr 3x.",
+        arab: "اَللَّهُمَّ لَا تُعْطِنِي كِتَابِي بِشِمَالِي وَلَا مِنْ وَرَاءِ ظَهْرِي",
+        latin: "Allaahumma laa tu'thinii kitaabii bisyimaalii wa laa min waraa'i zhahrii.",
+        arti: "Duh Allah, jhâ’ parèngaghi kitab cathedhân amal kaulâ kalabân tanang kacèr kaulâ oṭabâ dâri budhina tenggheng kaulâ."
+    },
+    {
+        judul: "7. Ngosap Sabâgiyân Cèthak (Rukun ka-4 • 3x)",
+        ket: "Ngosap kulè’ oṭabâ obu’ è bâtes cèthak kalabân tanang sè bhâsa.",
+        arab: "اَللَّهُمَّ حَرِّمْ شَعْرِي وَبَشَرِي عَلَى النَّارِ وَأَظِلَّنِي تَحْتَ ظِلِّ عَرْشِكَ يَوْمَ لَا ظِلَّ إِلَّا ظِلُّكَ",
+        latin: "Allaahumma harrim sya'rii wa basyarii 'alan-naari wa azhillanii tahta zhilli 'arsyika yauma laa zhilla illaa zhilluk.",
+        arti: "Duh Allah, haramaghi obu’ sareng kulè’ kaulâ dâri apuy naraka, tor ayomè kaulâ è bâbâna ayomanna 'Arsy Panjhennengngan è arè sè tadâ’ ayoman kajhâbhâ ayoman Panjhennengngan."
+    },
+    {
+        judul: "8. Ngosap Duwâ' Kopèng (Sunnah 3x)",
+        ket: "Ngosap bâgiyân dâlem sareng lowar duwâ’ kopèng kalabân aèng anyar.",
+        arab: "اَللَّهُمَّ اجْعَلْنِي مِنَ الَّذِينَ يَسْتَمِعُونَ الْقَوْلَ فَيَتَّبِعُونَ أَحْسَنَهُ",
+        latin: "Allaahummaj'alnii minalladziina yastami'uunal-qaula fayattabi'uuna ahsanah.",
+        arti: "Duh Allah, dhâddhiyâghi kaulâ tamaso’ orèng sè mèyarsa’aghi dhâbu lajhu noro’è sè palèng saè."
+    },
+    {
+        judul: "9. Ngobâssè Soko Kanan & Kacèr Kantos Mata Soko (Rukun ka-5 • 3x)",
+        ket: "Ngobâssè soko kanan 3x lajhu soko kacèr 3x kantos lèbât mata soko, sambi nyela-nyela ghârigghi’ soko.",
+        arab: "اَللَّهُمَّ ثَبِّتْ قَدَمَيَّ عَلَى الصِّرَاطِ يَوْمَ تَزِلُّ فِيهِ الْأَقْدَامُ<br><br>اَللَّهُمَّ إِنِّي أَعُوذُ بِكَ أَنْ تَزِلَّ قَدَمِي عَنِ الصِّرَاطِ فِي النَّارِ",
+        latin: "Soko Kanan: Allaahumma tsabbit qadamayya 'alash-shiraathi yauma tazillu fiihil-aqdaam.<br><br>Soko Kacèr: Allaahumma innii a'uudzu bika an tazilla qadamii 'anish-shiraathi fin-naar.",
+        arti: "Soko Kanan: Duh Allah, teteppaghi duwâ’ soko kaulâ è attas tèthèyan Shirathal Mustaqim. Soko Kacèr: Duh Allah, kaulâ nyalèndhung dâ’ Panjhennengngan sopajâ soko kaulâ ta’ kaplèset dâri tèthèyan ka dâlem naraka."
+    },
+    {
+        judul: "10. Doa Sa'amponna Wudhu (Ngadhep Kiblat)",
+        ket: "Èmaos sa’amponna wudhu kalabân ngadhep kiblat sareng ngangkat duwâ’ tanang. Rujukan: HR. Muslim, Tirmidzi & Kitab Al-Adzkar.",
         arab: "أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَحْدَهُ لَا شَرِيكَ لَهُ، وَأَشْهَدُ أَنَّ مُحَمَّدًا عَبْدُهُ وَرَسُولُهُ. اَللَّهُمَّ اجْعَلْنِي مِنَ التَّوَّابِينَ وَاجْعَلْنِي مِنَ الْمُتَطَهِّرِينَ، وَاجْعَلْنِي مِنْ عِبَادِكَ الصَّالِحِينَ",
         latin: "Asyhadu allaa ilaaha illallaahu wahdahuu laa syariikalah, wa asyhadu anna Muhammadan 'abduhuu wa rasuuluh. Allaahummaj'alnii minat-tawwaabiina waj'alnii minal-mutathahhiriin, waj'alnii min 'ibaadikash-shaalihiin.",
         arti: "Kaulâ anyaksè’è tadâ’ Pangèran kajhâbhâ Allah Sèttong, tor Kanjeng Nabi Muhammad panèka abdhi sareng otosanna Allah. Duh Allah, dhâddhiyâghi kaulâ tamaso’ orèng sè atobat, orèng sè asoccè, sareng abdhi Panjhennengngan sè shalih."
     },
     {
-        judul: "4. Perkawis Sè Mabâttalaghi Wudhu (4 Perkawis)",
+        judul: "11. Rèngkesan 6 Rukun Wudhu & 4 Perkawis Sè Mabâttalaghi",
+        ket: "Rukun ka-6 èngghi panèka Tartib (ngalakonè kalabân orotan sè lerres dâri neyat/mowa kantos soko).",
         poin: [
-            "1. Kalowarra sèttong perkawis dâri qubul (jalan adâ’) oṭabâ dubur (jalan budhi), kajhâbhâ mani.",
-            "2. Èlang akal (tèdung sè ta’ neteppaghi pantat, ghilâ, pèngsan, oṭabâ mabu’).",
-            "3. Atèmpona kulè’ lakè’ sareng binè’ dhibâsa sè bânnè mahram tanpa alèng-alèng.",
-            "4. Nyèddhing qubul oṭabâ dubur manossa kalabân dhâlemma tapak tanang oṭabâ ghârigghi’."
+            "🏛️ 6 Rukun Wudhu: (1) Neyat, (2) Ngobâssè mowa, (3) Ngobâssè duwâ’ tanang kantos sèko’, (4) Ngosap sabâgiyân cèthak, (5) Ngobâssè duwâ’ soko kantos mata soko, (6) Tartib.",
+            "⚠️ 4 Pembatal Wudhu: (1) Kalowar perkawis dâri qubul oṭabâ dubur, (2) Èlang akal/tèdung sè ta’ neteppaghi pantat, (3) Atèmpona kulè’ lakè’-binè’ dhibâsa bânnè mahram tanpa alèng-alèng, (4) Nyèddhing qubul/dubur kalabân dhâlemma tapak tanang."
         ]
     },
     {
-        judul: "5. Neyat & 4 Rukun Tayammum (Pangghântè Wudhu)",
+        judul: "12. Neyat & 4 Rukun Tayammum (Pangghântè Wudhu)",
+        ket: "Èlakonè nalèka tadâ’ aèng oṭabâ alangan ngangghuy aèng karana sakè’.",
         arab: "نَوَيْتُ التَّيَمُّمَ لِاسْتِبَاحَةِ الصَّلَاةِ فَرْضًا لِلَّهِ تَعَالَى",
         latin: "Nawaitut-tayammuma listibaahatish-shalaati fardhan lillaahi ta'aalaa.",
         arti: "Kaulâ neyat tayammum ka’angghuy ollè alakonè sholat fardhu karana Allah Ta’ala.",
         poin: [
-            "Rukun 1: Neyat abhâreng mindahaghi debhu ka mowa.",
-            "Rukun 2: Ngosap mowa kalabân debhu sè soccè.",
-            "Rukun 3: Ngosap duwâ’ tanang kantos sèko’ kalabân debhu sè soccè.",
-            "Rukun 4: Tartib (mowa dhimèn, lajhu duwâ’ tanang)."
+            "1. Neyat è dâlem até abhâreng mindahaghi debhu sè soccè ka mowa.",
+            "2. Ngosap sakabbhina mowa kalabân debhu sè soccè.",
+            "3. Ngosap duwâ’ tanang kantos sèko’ kalabân debhu sè soccè.",
+            "4. Tartib (mowa dhimèn, lajhu duwâ’ tanang)."
         ]
     }
 ];
+
 
 // ==========================================
 // DATA WIRID & DOA BA'DA SHOLAT (DIGABUNG DI TAB 3)
@@ -174,76 +222,146 @@ const DATA_WIRID_SHOLAT = [
 ];
 
 // ==========================================
-// DATA TAB 4: BACAAN SHOLAT & 13 RUKUN SHOLAT
+// DATA TAB 4: BACAAN SHOLAT LENGKAP & 13 RUKUN SHOLAT
 // ==========================================
 const DATA_BACAAN_SHOLAT = [
     {
         judul: "1. Takbiratul Ihram (Rukun Qauli)",
+        ket: "Èmaos kalabân ngangkat duwâ’ tanang sajâjhâr bhâu oṭabâ kopèng abhâreng kalabân neyat sholat è dâlem até.",
         arab: "اللهُ أَكْبَرُ",
         latin: "Allaahu Akbar.",
         arti: "Allah Maha Rajâ."
     },
     {
-        judul: "2. Doa Iftitah (Sunnah Hai'ah)",
+        judul: "2. Doa Iftitah — Versi Lanjhâng (Sunnah Hai'ah)",
+        ket: "Èmaos è raka'at kapèng sèttong sa’amponna Takbiratul Ihram sabellunna Ta'awwudz.",
         arab: "اللهُ أَكْبَرُ كَبِيرًا وَالْحَمْدُ لِلَّهِ كَثِيرًا وَسُبْحَانَ اللهِ بُكْرَةً وَأَصِيلًا، إِنِّي وَجَّهْتُ وَجْهِيَ لِلَّذِي فَطَرَ السَّمَاوَاتِ وَالْأَرْضَ حَنِيفًا مُسْلِمًا وَمَا أَنَا مِنَ الْمُشْرِكِينَ، إِنَّ صَلَاتِي وَنُسُكِي وَمَحْيَايَ وَمَمَاتِي لِلَّهِ رَبِّ الْعَالَمِينَ، لَا شَرِيكَ لَهُ وَبِذَلِكَ أُمِرْتُ وَأَنَا مِنَ الْمُسْلِمِينَ",
         latin: "Allaahu akbar kabiiraa walhamdu lillaahi katsiiraa wa subhaanallaahi bukrataw-wa ashiilaa. Innii wajjahtu wajhiya lilladzii fatharas-samaawaati wal-ardha haniifam-muslimaw-wamaa anaa minal musyrikiin. Inna shalaatii wa nusukii wa mahyaaya wa mamaatii lillaahi rabbil-'aalamiin. Laa syariika lahuu wa bidzaalika umirtu wa anaa minal muslimiin.",
-        arti: "Allah Maha Rajâ kalabân sakabbhina kaagungan, sakabbhina pojhi ka’angghuy Allah kalabân bânnya’, tor Maha Soccè Allah è bâkto lagghu sareng sorè..."
+        arti: "Allah Maha Rajâ kalabân sakabbhina kaagungan, sakabbhina pojhi ka’angghuy Allah kalabân bânnya’, tor Maha Soccè Allah è bâkto lagghu sareng sorè. Saongghuna kaulâ ngadheppaghi mowa kaulâ dâ’ Sè nyèpta’aghi langngè’ sareng bhumè..."
     },
     {
-        judul: "3. Surah Al-Fatihah (Rukun Qauli)",
+        judul: "3. Doa Iftitah — Versi Rèngkes (Ka'angghuy Ma'mum Masbuq)",
+        ket: "Saè èmaos manabi bâkto imam ampon para’ maos Al-Fatihah.",
+        arab: "الْحَمْدُ لِلَّهِ حَمْدًا كَثِيرًا طَيِّبًا مُبَارَكًا فِيهِ",
+        latin: "Alhamdulillaahi hamdan katsiiran thayyiban mubaarakan fiih.",
+        arti: "Sakabbhina pojhi ka’angghuy Allah kalabân pojhiyân sè bânnya’, bhâghus, tor bârâka è dâlemma."
+    },
+    {
+        judul: "4. Bacaan Ta'awwudz (Sunnah Sabellunna Al-Fatihah)",
+        ket: "Èmaos kalabân lirih (sirr) sabbhân raka'at sabellunna maos Bismillah.",
+        arab: "أَعُوذُ بِاللهِ مِنَ الشَّيْطَانِ الرَّجِيمِ",
+        latin: "A'uudzu billaahi minasy-syaithaanir-rajiim.",
+        arti: "Kaulâ nyalèndhung dâ’ Allah dâri ghudhâ’ânna syètan sè èlaknat."
+    },
+    {
+        judul: "5. Surah Al-Fatihah (Rukun Qauli)",
+        ket: "Wajib èmaos è sabbhân raka'at (Basmalah tamaso’ ayat kapèng sèttong dâlem Madzhab Syafi'i).",
         arab: "بِسْمِ اللهِ الرَّحْمَنِ الرَّحِيمِ ﴿١﴾ الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ ﴿٢﴾ الرَّحْمَنِ الرَّحِيمِ ﴿٣﴾ مَالِكِ يَوْمِ الدِّينِ ﴿٤﴾ إِيَّاكَ نَعْبُدُ وَإِيَّاكَ نَسْتَعِينُ ﴿٥﴾ اهْدِنَا الصِّرَاطَ الْمُسْتَقِيمَ ﴿٦﴾ صِرَاطَ الَّذِينَ أَنْعَمْتَ عَلَيْهِمْ غَيْرِ الْمَغْضُوبِ عَلَيْهِمْ وَلَا الضَّالِّينَ ﴿٧﴾ آمِينَ",
         latin: "Bismillaahir-rahmaanir-rahiim (1). Alhamdu lillaahi rabbil-'aalamiin (2). Ar-rahmaanir-rahiim (3). Maaliki yaumid-diin (4). Iyyaaka na'budu wa iyyaaka nasta'iin (5). Ihdinash-shiraathal-mustaqiim (6). Shiraathal-ladziina an'amta 'alaihim ghairil-maghdhuubi 'alaihim wa ladh-dhaalliin (7). Aamiin.",
-        arti: "Kalabân nyebbhut asma Allah Sè Maha Bellâs tor Maha Asè..."
+        arti: "Kalabân nyebbhut asma Allah Sè Maha Bellâs tor Maha Asè. Sakabbhina pojhi ka’angghuy Allah Pangèran sakabbhina alam..."
     },
     {
-        judul: "4. Bacaan Ruku' (3x)",
+        judul: "6. Takbir Intiqal (Sabbhân Ngallè Gerakan)",
+        ket: "Èmaos sabbhân toron ka ruku’, sujud, oṭabâ ngadhek (kajhâbhâ jhâgâ dâri ruku’).",
+        arab: "اللهُ أَكْبَرُ",
+        latin: "Allaahu Akbar.",
+        arti: "Allah Maha Rajâ."
+    },
+    {
+        judul: "7. Bacaan Ruku' (3x)",
+        ket: "Ruku’ kalabân tuma'ninah (bhâdhân rata 90 derajat, tanang negghu’ to’ot).",
         arab: "سُبْحَانَ رَبِّيَ الْعَظِيمِ وَبِحَمْدِهِ",
         latin: "Subhaana rabbiyal-'azhiimi wa bihamdih (3x).",
         arti: "Maha Soccè Pangèran kaulâ Sè Maha Aghung tor kalabân mojhi dâ’ Salèrana."
     },
     {
-        judul: "5. Bacaan I'tidal",
+        judul: "8. Bacaan I'tidal (Jhâgâ dâri Ruku')",
+        ket: "Ngadhek jhejhek kalabân tuma'ninah sabellunna toron sujud.",
         arab: "سَمِعَ اللهُ لِمَنْ حَمِدَهُ — رَبَّنَا لَكَ الْحَمْدُ مِلْءُ السَّمَاوَاتِ وَمِلْءُ الْأَرْضِ وَمِلْءُ مَا شِئْتَ مِنْ شَيْءٍ بَعْدُ",
         latin: "Sami'allaahu liman hamidah — Rabbanaa lakal-hamdu mil'us-samaawaati wa mil'ul-ardhi wa mil'u maa syi'ta min syai'in ba'du.",
         arti: "Allah mèyarsa orèng sè mojhi Salèrana. Duh Pangèran kaulâ, ka’angghuy Panjhennengngan sakabbhina pojhi sepenno langngè’ sareng bhumè..."
     },
     {
-        judul: "6. Bacaan Sujud (3x)",
+        judul: "9. Bacaan Sujud (3x)",
+        ket: "Sujud kalabân 7 angghuta bhâdhân (dhâi, duwâ’ tapak tanang, duwâ’ to’ot, duwâ’ ujung ghârigghi’ soko).",
         arab: "سُبْحَانَ رَبِّيَ الْأَعْلَى وَبِحَمْدِهِ",
         latin: "Subhaana rabbiyal-a'laa wa bihamdih (3x).",
         arti: "Maha Soccè Pangèran kaulâ Sè Maha Tèngghi tor kalabân mojhi dâ’ Salèrana."
     },
     {
-        judul: "7. Duduk Antara Dua Sujud",
+        judul: "10. Duduk Antara Dua Sujud (Duduk Iftirasy)",
+        ket: "Toju’ è attas soko kacèr, soko kanan èjhâgâ’aghi kalabân tuma'ninah.",
         arab: "رَبِّ اغْفِرْ لِي وَارْحَمْنِي وَاجْبُرْنِي وَارْفَعْنِي وَارْزُقْنِي وَاهْدِنِي وَعَافِنِي وَاعْفُ عَنِّي",
         latin: "Rabbighfirlii warhamnii wajburnii warfa'nii warzuqnii wahdinii wa'aafinii wa'fu 'annii.",
         arti: "Duh Pangèran, sapora kaulâ, kasèyanè kaulâ, cokopè kakorangan kaulâ, angkat drajhât kaulâ, parèngè rejjhekkè kaulâ, parèngè pètodhu kaulâ, parèngè sèhat kaulâ, tor sapora kasala’an kaulâ."
     },
     {
-        judul: "8. Tasyahud Awal (Sunnah Ab'adh)",
+        judul: "11. Tasyahud Awal (Sunnah Ab'adh)",
+        ket: "Èmaos è raka'at kapèng duwâ’ dâlem sholat sè 3 oṭabâ 4 raka'at.",
         arab: "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ. اَللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ",
         latin: "At-tahiyyaatul mubaarakaatush-shalawaatuth-thayyibaatu lillaah. As-salaamu 'alaika ayyuhan-nabiyyu wa rahmatullaahi wa barakaatuh. As-salaamu 'alainaa wa 'alaa 'ibaadillaahish-shaalihiin. Asyhadu allaa ilaaha illallaah wa asyhadu anna Muhammadar-rasuulullaah. Allaahumma shalli 'alaa sayyidinaa Muhammad.",
         arti: "Sakabbhina kahormadhân, kabârâka’an, sholawat, sareng kabhâghusân kaghunganna Allah..."
     },
     {
-        judul: "9. Tasyahud Akhir & Shalawat Ibrahimiyah (Rukun Qauli)",
+        judul: "12. Tasyahud Akhir & Shalawat Ibrahimiyah (Rukun Qauli)",
+        ket: "Toju’ Tawarruk (pantat kacèr langsung nyèddhing lantai), lajhu maos Tasyahud samporna kantos Innaka Hamiidum-Majiid.",
         arab: "التَّحِيَّاتُ الْمُبَارَكَاتُ الصَّلَوَاتُ الطَّيِّبَاتُ لِلَّهِ، السَّلَامُ عَلَيْكَ أَيُّهَا النَّبِيُّ وَرَحْمَةُ اللهِ وَبَرَكَاتُهُ، السَّلَامُ عَلَيْنَا وَعَلَى عِبَادِ اللهِ الصَّالِحِينَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا اللهُ وَأَشْهَدُ أَنَّ مُحَمَّدًا رَسُولُ اللهِ. اَللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ، وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ",
         latin: "At-tahiyyaatul mubaarakaatush-shalawaatuth-thayyibaatu lillaah... Allaahumma shalli 'alaa sayyidinaa Muhammad wa 'alaa aali sayyidinaa Muhammad, kamaa shallaita 'alaa sayyidinaa Ibraahiim wa 'alaa aali sayyidinaa Ibraahiim, wa baarik 'alaa sayyidinaa Muhammad wa 'alaa aali sayyidinaa Muhammad, kamaa baarakta 'alaa sayyidinaa Ibraahiim wa 'alaa aali sayyidinaa Ibraahiim fil-'aalamiina innaka hamiidum-majiid.",
         arti: "Sakabbhina kahormadhân, kabârâka’an, sholawat, sareng kabhâghusân kaghunganna Allah..."
     },
     {
-        judul: "10. Salam Pertama (Rukun) & Kedua (Sunnah)",
-        arab: "السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ",
-        latin: "As-salaamu 'alaikum wa rahmatullaah.",
-        arti: "Kaslametân sareng rahmat Allah mugi tetep ka panjhennengngan sadhâjâ."
+        judul: "13. Doa Sabellunna Salam (Nyo'on Perlindungan 4 Perkawis)",
+        ket: "Sunnah èmaos sa’amponna Shalawat Ibrahimiyah sabellunna atolè salam (HR. Muslim).",
+        arab: "اَللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنْ عَذَابِ جَهَنَّمَ، وَمِنْ عَذَابِ الْقَبْرِ، وَمِنْ فِتْنَةِ الْمَحْيَا وَالْمَمَاتِ، وَمِنْ شَرِّ فِتْنَةِ الْمَسِيحِ الدَّجَّالِ",
+        latin: "Allaahumma innii a'uudzu bika min 'adzaabi jahannam, wa min 'adzaabil-qabr, wa min fitnatil-mahyaa wal-mamaat, wa min syarri fitnatil-masiihid-dajjaal.",
+        arti: "Duh Allah, kaulâ nyalèndhung dâ’ Panjhennengngan dâri sèksa naraka Jahannam, sèksa kobhur, fitnah odi’ sareng matè, tor dâri kajhubâ’ân fitnah Al-Masih Dajjal."
     },
     {
-        judul: "11. Bacaan Sujud Sahwi (2x Sujud Sabellunna Salam)",
+        judul: "14. Salam Pertama (Rukun) & Kedua (Sunnah) Beserta Bacaannya",
+        ket: "Salam kapèng sèttong atolè ka kanan kantos pèpè katon dâri budhi (Rukun), lajhu salam kapèng duwâ’ atolè ka kacèr (Sunnah). Rujukan: Hasyiyah Al-Bujairimi & Amaliyah Pesantren.",
+        arab: "١. السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ ➔ (أَسْأَلُكَ الْفَوْزَ بِالْجَنَّةِ)<br><br>٢. السَّلَامُ عَلَيْكُمْ وَرَحْمَةُ اللهِ ➔ (أَسْأَلُكَ النَّجَاةَ مِنَ النَّارِ وَالْعَفْوَ عِنْدَ الْحِسَابِ)",
+        latin: "1. Salam Kanan: As-salaamu 'alaikum wa rahmatullaah ➔ (As'alukal-fauza bil-jannah).<br><br>2. Salam Kacèr: As-salaamu 'alaikum wa rahmatullaah ➔ (As'alukan-najaata minan-naari wal-'afwa 'indal-hisaab).",
+        arti: "1. Kaslametân sareng rahmat Allah mugi tetep ka panjhennengngan sadhâjâ (Kaulâ nyo’on kaontongan maso’ sowarghâ).<br><br>2. Kaslametân sareng rahmat Allah mugi tetep ka panjhennengngan sadhâjâ (Kaulâ nyo’on kaslametân dâri naraka sareng pangapora è bâkto hisab)."
+    },
+    {
+        judul: "15. Doa Ngosap Dhâi (Kening) Sa'amponna Salam",
+        ket: "Sa’amponna salam kapèng duwâ’, tapak tanang kanan èosappaghi ka dhâi kalabân maos doa ka’dinto. Rujukan: Kitab Al-Adzkar (Imam An-Nawawi) & I'anatuth Thalibin.",
+        arab: "بِسْمِ اللهِ الَّذِي لَا إِلَهَ إِلَّا هُوَ الرَّحْمَنُ الرَّحِيمُ، اَللَّهُمَّ أَذْهِبْ عَنِّي الْهَمَّ وَالْحَزَنَ",
+        latin: "Bismillaahilladzii laa ilaaha illaa huwar-rahmaanur-rahiim. Allaahumma adzhib 'annil-hamma wal-hazan.",
+        arti: "Kalabân nyebbhut asma Allah sè tadâ’ Pangèran kajhâbhâ Salèrana Sè Maha Bellâs tor Maha Asè. Duh Allah, èlangaghi dâri kaulâ rassa sossa sareng kaseddhiyân."
+    },
+    {
+        judul: "16. Bacaan Sujud Sahwi (Loppabhân Raka'at / Sunnah Ab'adh)",
+        ket: "Èlakonè 2x sujud sabellunna salam manabi loppabhân bitongan raka'at oṭabâ ningghâllaghi Qunut / Tasyahud Awal.",
         arab: "سُبْحَانَ مَنْ لَا يَنَامُ وَلَا يَسْهُو",
         latin: "Subhaana man laa yanaamu wa laa yashuu (3x).",
         arti: "Maha Soccè Allah Sè ta’ asarèn tor ta’ loppabhân."
+    },
+    {
+        judul: "17. Bacaan Sujud Tilawah & Sujud Syukur",
+        ket: "Èmaos nalèka maos/mèyarsa ayat Sajdah oṭabâ ollè nikmat/salamet dâri bhâbhâjâ.",
+        arab: "سَجَدَ وَجْهِيَ لِلَّذِي خَلَقَهُ وَصَوَّرَهُ وَشَقَّ سَمْعَهُ وَبَصَرَهُ بِحَوْلِهِ وَقُوَّتِهِ فَتَبَارَكَ اللهُ أَحْسَنُ الْخَالِقِينَ",
+        latin: "Sajada wajhiya lilladzii khalaqahuu wa shawwarahuu wa syaqqa sam'ahuu wa basharahuu bihaulihii wa quwwatihii fatabaarakallaahu ahsanul-khaaliqiin.",
+        arti: "Mowa kaulâ asujud dâ’ Sè nyèpta’aghi, abhânto ropana, tor mukka’ pangrèngan sareng panèngal kalabân dhâjâ tor kakowadhân Salèrana."
     }
 ];
+
+const DAFTAR_RUKUN_SHOLAT = [
+    "1. Neyat è dâlem até (Rukun Qalbi).",
+    "2. Ngadhek jhejhek ka’angghuy sè kowat dâlem sholat fardhu (Rukun Fi'li).",
+    "3. Takbiratul Ihram — Allaahu Akbar (Rukun Qauli).",
+    "4. Maos Surah Al-Fatihah sabbhân raka'at (Rukun Qauli).",
+    "5. Ruku’ kalabân tuma'ninah (Rukun Fi'li).",
+    "6. I'tidal (jhâgâ dâri ruku’) kalabân tuma'ninah (Rukun Fi'li).",
+    "7. Sujud duwâ’ kalè sabbhân raka'at kalabân tuma'ninah (Rukun Fi'li).",
+    "8. Toju’ antara duwâ’ sujud kalabân tuma'ninah (Rukun Fi'li).",
+    "9. Toju’ Tasyahud Akhir (Rukun Fi'li).",
+    "10. Maos Tasyahud Akhir (Rukun Qauli).",
+    "11. Maos Sholawat dâ’ Kanjeng Nabi Muhammad SAW è Tasyahud Akhir (Rukun Qauli).",
+    "12. Salam sè kapèng sèttong — atolè ka kanan (Rukun Qauli).",
+    "13. Tartib — ngalakonè sakabbhina rukun kalabân orotan sè lerres (Rukun Ma'nawi)."
+];
+
 
 const DAFTAR_SHOLAT = [
     // KELOMPOK 1: SHOLAT WAJIB (FARDHU)
@@ -712,7 +830,38 @@ const DAFTAR_SHOLAT = [
             arti: "Duh Allah, tolakaghi dâri kaulâ sadhâjâ balâ’, wabah panyakè’, kalakowan keji, tor cobhâ’ân sè katon oṭabâ sè samar, dâri naghârâ kaulâ ka’dinto sareng sadhâjâ naghârâ orèng Islam."
         },
         opsiJamaah: false
+    },
+    {
+        no: 35,
+        kategori: "wajib",
+        nama: "Sholat Jenazah (Fardhu Kifayah)",
+        rakaat: "4 Takbir (Tanpa Ruku' & Sujud) • Fardhu Kifayah",
+        arabBase: "أُصَلِّي عَلَى هَذَا الْمَيِّتِ (هَذِهِ الْمَيِّتَةِ) أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ",
+        latinBase: "Ushallii 'alaa haadzal-mayyiti (haadzihil-mayyitati) arba'a takbiiraatin fardha kifaayatin",
+        artiBase: "Kaulâ neyat nyolati mayyit lakè’ (binè’) ka’dinto empa’ takbir fardhu kifayah",
+        surat: "Takbir 1: Al-Fatihah. Takbir 2: Shalawat Ibrahimiyah. Takbir 3: Doa Mayyit (è bâbâ). Takbir 4: Doa Sabellunna Salam, lajhu Salam.",
+        rujukan: "HR. Muslim & Kitab Minhajut Thalibin (Imam An-Nawawi)",
+        doa: {
+            judul: "🤲 Bacaan Takbir 2, Takbir 3 & Takbir 4 Sholat Jenazah / Ghaib",
+            arab: "<br><br>اَللَّهُمَّ صَلِّ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا صَلَّيْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ، وَبَارِكْ عَلَى سَيِّدِنَا مُحَمَّدٍ وَعَلَى آلِ سَيِّدِنَا مُحَمَّدٍ، كَمَا بَارَكْتَ عَلَى سَيِّدِنَا إِبْرَاهِيمَ وَعَلَى آلِ سَيِّدِنَا إِبْرَاهِيمَ فِي الْعَالَمِينَ إِنَّكَ حَمِيدٌ مَجِيدٌ<br><br>اَللَّهُمَّ اغْفِرْ لَهُ (لَهَا) وَارْحَمْهُ (هَا) وَعَافِهِ (هَا) وَاعْفُ عَنْهُ (عَنْهَا)<br><br>اَللَّهُمَّ لَا تَحْرِمْنَا أَجْرَهُ (هَا) وَلَا تَفْتِنَّا بَعْدَهُ (هَا) وَاغْفِرْ لَنَا وَلَهُ (لَهَا)",
+            latin: "Takbir 2: Allaahumma shalli 'alaa sayyidinaa Muhammad wa 'alaa aali sayyidinaa Muhammad, kamaa shallaita 'alaa sayyidinaa Ibraahiim wa 'alaa aali sayyidinaa Ibraahiim, wa baarik 'alaa sayyidinaa Muhammad wa 'alaa aali sayyidinaa Muhammad, kamaa baarakta 'alaa sayyidinaa Ibraahiim wa 'alaa aali sayyidinaa Ibraahiim fil-'aalamiina innaka hamiidum-majiid.<br><br>Takbir 3: Allaahummaghfir lahuu (lahaa) warhamhu (haa) wa 'aafihii (haa) wa'fu 'anhu ('anhaa).<br><br>Takbir 4: Allaahumma laa tahrimnaa ajrahuu (haa) wa laa taftinnaa ba'dahuu (haa) waghfir lanaa wa lahuu (lahaa).",
+            arti: "Takbir 2: Duh Allah, mugi Panjhennengngan aparèng rahmat ta’dhim tor kabârâka’an dâ’ Kanjeng Nabi Muhammad sareng kalowargana akadhi dâ’ Nabi Ibrahim sareng kalowargana.<br><br>Takbir 3: Duh Allah, sapora mayyit ka’dinto, kasèyanè, parèngè kasèhadhân, tor sapora kasala’anna.<br><br>Takbir 4: Duh Allah, jhâ’ ngalangè kaulâ sadhâjâ dâri ganjaranna, jhâ’ aberri’ fitnah sa’amponna sèdhâna, tor sapora kaulâ sadhâjâ sareng mayyit ka’dinto."
+        },
+        opsiJamaah: true
+    },
+    {
+        no: 36,
+        kategori: "wajib",
+        nama: "Sholat Ghaib (Jenazah Jauh)",
+        rakaat: "4 Takbir (Tanpa Ruku' & Sujud) • Fardhu Kifayah",
+        arabBase: "أُصَلِّي عَلَى الْمَيِّتِ الْغَائِبِ (الْمَيِّتَةِ الْغَائِبَةِ) أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ",
+        latinBase: "Ushallii 'alal-mayyitil-ghaa'ibi (al-mayyitatil-ghaa'ibati) arba'a takbiiraatin fardha kifaayatin",
+        artiBase: "Kaulâ neyat nyolati mayyit lakè’ (binè’) sè ghaib/jhâu empa’ takbir fardhu kifayah",
+        surat: "Tata carana sami sareng Sholat Jenazah (4 Takbir: Al-Fatihah, Shalawat Ibrahimiyah, Doa Mayyit, Doa Penutup, lajhu Salam).",
+        rujukan: "HR. Bukhari-Muslim (Kisah Raja Najasyi) & Fathul Qarib",
+        opsiJamaah: true
     }
+
 ];
 
 // ==========================================
@@ -938,6 +1087,9 @@ function renderModalPanduanUtama(filterTeks) {
     // TAB 2: WUDHU & TAYAMMUM
     if (tabPanduanAktif === 'wudhu') {
         const kontenWudhu = DATA_WUDHU_TAYAMMUM.map(blok => {
+            const ketHtml = blok.ket
+                ? `<small class="text-muted d-block mb-2" style="font-size: 10.5px;">${blok.ket}</small>`
+                : '';
             const arabHtml = blok.arab
                 ? `<div class="p-2 mb-1 rounded bg-white border text-end teks-arab-kalender" dir="rtl" style="font-size: 18px; line-height: 1.9;">${blok.arab}</div>` +
                   `<div class="fst-italic text-dark mb-1" style="font-size: 11px;">${blok.latin}</div>` +
@@ -946,27 +1098,38 @@ function renderModalPanduanUtama(filterTeks) {
             const poinHtml = blok.poin
                 ? `<div class="d-flex flex-column gap-1 mt-1">${blok.poin.map(p => `<div class="p-2 bg-white rounded border small text-dark">${p}</div>`).join('')}</div>`
                 : '';
-            return `<div class="p-2 mb-2 rounded-3 bg-light border"><strong class="d-block text-toska mb-2">${blok.judul}</strong>${arabHtml}${poinHtml}</div>`;
+            return `<div class="p-2 mb-2 rounded-3 bg-light border"><strong class="d-block text-toska mb-1">${blok.judul}</strong>${ketHtml}${arabHtml}${poinHtml}</div>`;
         }).join('');
 
         wadah.innerHTML = htmlTabNav + kontenWudhu;
         return;
     }
 
-    // TAB 4: BACAAN SHOLAT
+
+    // TAB 4: BACAAN SHOLAT LENGKAP & 13 RUKUN SHOLAT
     if (tabPanduanAktif === 'bacaan') {
         const kontenBacaan = DATA_BACAAN_SHOLAT.map(item =>
             `<div class="p-2 mb-2 rounded-3 bg-light border">` +
-                `<strong class="d-block text-toska mb-2">${item.judul}</strong>` +
+                `<strong class="d-block text-toska mb-1">${item.judul}</strong>` +
+                `${item.ket ? `<small class="text-muted d-block mb-2" style="font-size: 10.5px;">${item.ket}</small>` : ''}` +
                 `<div class="p-2 mb-1 rounded bg-white border text-end teks-arab-kalender" dir="rtl" style="font-size: 18px; line-height: 1.9;">${item.arab}</div>` +
                 `<div class="fst-italic text-dark mb-1" style="font-size: 11px;">${item.latin}</div>` +
                 `<div class="text-secondary small border-top pt-1 mt-1">${item.arti}</div>` +
             `</div>`
         ).join('');
 
-        wadah.innerHTML = htmlTabNav + kontenBacaan;
+        const blokRukun =
+            `<div class="mt-3 pt-3 border-top">` +
+                `<div class="p-2 mb-2 rounded-3 bg-toska text-white fw-bold small">🏛️ Tello Bellâs (13) Rukun Sholat (Madzhab Syafi'i)</div>` +
+                `<div class="d-flex flex-column gap-1">` +
+                    DAFTAR_RUKUN_SHOLAT.map(r => `<div class="p-2 bg-white rounded border small text-dark">${r}</div>`).join('') +
+                `</div>` +
+            `</div>`;
+
+        wadah.innerHTML = htmlTabNav + kontenBacaan + blokRukun;
         return;
     }
+
 
     // TAB 3 (DEFAULT): NIAT SHOLAT + QUNUT + WIRID BA'DA SHOLAT
     const teksAsli = String(filterTeks || '');
@@ -1128,5 +1291,128 @@ function renderModalPanduanUtama(filterTeks) {
 }
 
 
+// ==========================================
+// 3. DAFTAR NAMA SHOLAT SESUAI WAKTU AKTIF & RUJUKAN KE NIAT
+// ==========================================
+function ambilDaftarSholatSesuaiWaktu(teksWaktu) {
+    const s = String(teksWaktu || '').toLowerCase();
+
+    // 1. Menuju Imsak (Masih waktu Isya' & Qiyamul Lail)
+    if (s.includes('imsak')) {
+        return [
+            { label: "Isya'", cari: "Sholat Isya'" },
+            { label: 'Tahajud', cari: 'Tahajud' },
+            { label: 'Witir', cari: 'Witir' }
+        ];
+    }
+    // 2. Menuju Sobbu (Masih waktu Sahur / Tahajud + persiapan Sobbu)
+    if (s.includes('sobbu') || s.includes('subuh')) {
+        return [
+            { label: 'Tahajud', cari: 'Tahajud' },
+            { label: 'Witir', cari: 'Witir' },
+            { label: 'Qabliyah Sobbu', cari: 'Qabliyah Sobbu' },
+            { label: 'Sobbu', cari: 'Sholat Sobbu' }
+        ];
+    }
+    // 3. Menuju Thulu' (Waktu Sholat Sobbu aktif)
+    if (s.includes('thulu')) {
+        return [
+            { label: 'Qabliyah Sobbu', cari: 'Qabliyah Sobbu' },
+            { label: 'Sobbu', cari: 'Sholat Sobbu' }
+        ];
+    }
+    // 4. Menuju Dhuha (Menjelang Dhuha)
+    if (s.includes('dhuha')) {
+        return [
+            { label: 'Dhuha', cari: 'Dhuha' },
+            { label: 'Sunnah Wudhu', cari: 'Wudhu' }
+        ];
+    }
+    // 5. Menuju Dhuhur (Masih waktu Dhuha + persiapan Dhuhur / Juma'at)
+    if (s.includes('dhuhur') || s.includes('dzuhur')) {
+        const isJumat = (new Date().getDay() === 5);
+        return isJumat
+            ? [
+                { label: 'Dhuha', cari: 'Dhuha' },
+                { label: 'Tahiyyatul Masjid', cari: 'Tahiyyatul' },
+                { label: "Juma'at", cari: "Juma'at" }
+              ]
+            : [
+                { label: 'Dhuha', cari: 'Dhuha' },
+                { label: 'Qabliyah Dhuhur', cari: 'Qabliyah Dhuhur' },
+                { label: 'Dhuhur', cari: 'Sholat Dhuhur' },
+                { label: "Ba'diyah Dhuhur", cari: "Ba'diyah Dhuhur" }
+              ];
+    }
+    // 6. Menuju Asar (Masih waktu Dhuhur aktif + persiapan Asar)
+    if (s.includes('asar') || s.includes('ashar')) {
+        return [
+            { label: 'Dhuhur', cari: 'Sholat Dhuhur' },
+            { label: "Ba'diyah Dhuhur", cari: "Ba'diyah Dhuhur" },
+            { label: 'Qabliyah Asar', cari: 'Qabliyah Asar' },
+            { label: 'Asar', cari: 'Sholat Asar' }
+        ];
+    }
+    // 7. Menuju Maghrib (Masih waktu Asar aktif + persiapan Maghrib)
+    if (s.includes('maghrib')) {
+        return [
+            { label: 'Qabliyah Asar', cari: 'Qabliyah Asar' },
+            { label: 'Asar', cari: 'Sholat Asar' },
+            { label: 'Qabliyah Maghrib', cari: 'Qabliyah Maghrib' },
+            { label: 'Maghrib', cari: 'Sholat Maghrib' },
+            { label: "Ba'diyah Maghrib", cari: "Ba'diyah Maghrib" }
+        ];
+    }
+    // 8. Menuju Isya' (Masih waktu Maghrib aktif + persiapan Isya')
+    if (s.includes('isya')) {
+        return [
+            { label: 'Maghrib', cari: 'Sholat Maghrib' },
+            { label: "Ba'diyah Maghrib", cari: "Ba'diyah Maghrib" },
+            { label: 'Awwabin', cari: 'Awwabin' },
+            { label: "Qabliyah Isya'", cari: "Qabliyah Isya'" },
+            { label: "Isya'", cari: "Sholat Isya'" },
+            { label: "Ba'diyah Isya'", cari: "Ba'diyah Isya'" }
+        ];
+    }
+    return [];
+}
+
+
+function bukaNiatSholatSpesifik(kataCari) {
+    tabPanduanAktif = 'niat';
+    filterKategoriAktif = 'semua';
+    renderModalPanduanUtama(kataCari);
+
+    const modalEl = document.getElementById('modalPanduanSholat');
+    if (!modalPanduanSholatBS && modalEl) {
+        modalPanduanSholatBS = new bootstrap.Modal(modalEl);
+        modalEl.addEventListener('hidden.bs.modal', hentikanAudioNiat);
+    }
+    if (modalPanduanSholatBS) modalPanduanSholatBS.show();
+}
+
+function perbaruiBannerNotifSholat() {
+    const wadahBanner  = document.getElementById('notif-sholat-aktif');
+    const elNamaTarget = document.getElementById('sholat-berikut-nama');
+    if (!wadahBanner || !elNamaTarget) return;
+
+    const daftarRujukan = ambilDaftarSholatSesuaiWaktu(elNamaTarget.textContent.trim());
+    if (daftarRujukan.length === 0) {
+        wadahBanner.innerHTML = '';
+        return;
+    }
+
+    const daftarTeks = daftarRujukan.map(item => {
+        const kataAman = item.cari.replace(/'/g, "\\'");
+        return `<span onclick="bukaNiatSholatSpesifik('${kataAman}')" role="button" class="text-warning fw-semibold" style="cursor: pointer;">${item.label}</span>`;
+    }).join(' <span class="text-white-50">•</span> ');
+
+    wadahBanner.innerHTML =
+        `<div class="text-start text-white-50" style="font-size: 11px; line-height: 1.5;">` +
+            `<span class="text-white">📖 Sholat:</span> ${daftarTeks}` +
+        `</div>`;
+}
+
+setInterval(perbaruiBannerNotifSholat, 1000);
 
 
