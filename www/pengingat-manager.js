@@ -7,7 +7,7 @@ const DAFTAR_ITEM_PENGINGAT = [
     // Grup Waktu Sholat & Harian
     { id: 'imsak',   grup: 'sholat', label: '🌙 Imsak',   defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ bâkto Imsak, ngèrèng asiyap.' },
     { id: 'subuh',   grup: 'sholat', label: '🕌 Sobbu',   defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ sholawat Sobbu, ngèrèng asiyap ka masjid.' },
-    { id: 'thuluk',  grup: 'sholat', label: '🌅 Thuluk',  defaultAktif: false, defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ bâkto Thuluk otabâ arè moncar.' },
+    { id: 'thuluk',  grup: 'sholat', label: '🌅 Thuluk',  defaultAktif: true, defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ bâkto Thuluk otabâ arè moncar.' },
     { id: 'dhuha',   grup: 'sholat', label: '☀️ Dhuha',   defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ maso’ bâkto sholat Dhuha.' },
     { id: 'dzuhur',  grup: 'sholat', label: '☀️ Dhuhur',  defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ sholawat Dhuhur, ngèrèng asiyap.' },
     { id: 'ashar',   grup: 'sholat', label: '🌤️ Ashar',   defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ sholawat Ashar, ngèrèng asiyap.' },
@@ -15,10 +15,10 @@ const DAFTAR_ITEM_PENGINGAT = [
     { id: 'isya',    grup: 'sholat', label: '🌃 Isya',    defaultAktif: true,  defaultTeks: 'Èpaènga’aghi jhâ’ sakejjhâ’ aggi’ sholawat Isya, ngèrèng asiyap.' },
 
     // Grup 4 Skor Blok Waktu
-    { id: 'skor_sangat_becce', grup: 'skor', label: '🟢 Skor Sangat Beccè’ (≥85%)', defaultAktif: true,  defaultTeks: 'Parhatèyan, samangkèn maso’ bâkto Sangat Beccè’ ka’angghuy molaè hajhât rajâ.' },
+    { id: 'skor_sangat_becce', grup: 'skor', label: '🟢 Skor Sangat Beccè’ (≥85%)',  defaultAktif: false,  defaultTeks: 'Parhatèyan, samangkèn maso’ bâkto Sangat Beccè’ ka’angghuy molaè hajhât rajâ.' },
     { id: 'skor_becce',        grup: 'skor', label: '🔵 Skor Beccè’ (75–84%)',       defaultAktif: false, defaultTeks: 'Parhatèyan, samangkèn maso’ bâkto Beccè’.' },
     { id: 'skor_aman',         grup: 'skor', label: '🟡 Skor Aman (50–74%)',         defaultAktif: false, defaultTeks: 'Parhatèyan, samangkèn maso’ bâkto Aman otabâ seddhâng.' },
-    { id: 'skor_jhube',        grup: 'skor', label: '🔴 Skor Jhubâ’ (<50%)',         defaultAktif: true,  defaultTeks: 'Pèngèt, samangkèn maso’ bâkto korang saè, ngèrèng ngastètè.' }
+    { id: 'skor_jhube',        grup: 'skor', label: '🔴 Skor Jhubâ’ (<50%)',         defaultAktif: false,  defaultTeks: 'Pèngèt, samangkèn maso’ bâkto korang saè, ngèrèng ngastètè.' }
 ];
 
 // 2. State Pengaturan Aktif
@@ -261,7 +261,9 @@ function renderDaftarPengingatUI() {
         ${grupSholat.map(buatKartuItem).join('')}
 
         <div class="fw-bold text-secondary small mt-2 pt-2 border-top">⏱️ Obâ’na 4 Skor Jhâm</div>
-        <div class="p-2 rounded-2 border bg-white small mb-1">
+        ${grupSkor.map(buatKartuItem).join('')}
+
+        <div class="p-2 rounded-2 border bg-white small mt-1">
             <div class="form-check form-switch mb-0">
                 <input class="form-check-input cursor-pointer" type="checkbox" id="chk-pengingat-tiga-unsur" ${setelanPengingat.sertakanTigaUnsur ? 'checked' : ''} onchange="simpanSetelanPengingat()">
                 <label class="form-check-label fw-semibold text-dark cursor-pointer" for="chk-pengingat-tiga-unsur">
@@ -269,7 +271,6 @@ function renderDaftarPengingatUI() {
                 </label>
             </div>
         </div>
-        ${grupSkor.map(buatKartuItem).join('')}
     `;
 }
 
@@ -344,3 +345,33 @@ function cekPemicuPengingatAudio(now, menitSekarang, daftarSholat, skorSekarang,
         }
     }
 }
+
+// 10. Reset Pengaturan & Teks Pengingat ke Bawaan Madura
+function resetTeksPengingatMadura() {
+    if (!confirm("Pabâli sadhâjâ setèlan sareng oca’an pèngèt ka bâwâ’ân Madhurâ?")) return;
+
+    setelanPengingat.menitSebelum = 5;
+    setelanPengingat.volume = 21;
+    setelanPengingat.sertakanTigaUnsur = false;
+
+    DAFTAR_ITEM_PENGINGAT.forEach(item => {
+        setelanPengingat.items[item.id] = {
+            aktif: item.defaultAktif,
+            teks: item.defaultTeks
+        };
+    });
+
+    const elMnt = document.getElementById('input-menit-pengingat');
+    const elVol = document.getElementById('input-vol-pengingat');
+    if (elMnt) elMnt.value = setelanPengingat.menitSebelum;
+    if (elVol) elVol.value = setelanPengingat.volume;
+
+    try {
+        localStorage.setItem('9naga_setelan_pengingat_mdr', JSON.stringify(setelanPengingat));
+    } catch (e) {}
+
+    updateLabelPengingat();
+    renderDaftarPengingatUI();
+    syncPengingatKeAndroid();
+}
+
