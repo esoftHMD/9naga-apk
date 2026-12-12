@@ -250,7 +250,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 1,
         kategori: "wajib",
-        nama: "Sholat Sobbu",
+        nama: "Sobbu",
         rakaat: "2 Raka'at • Fardhu 'Ain",
         arabBase: "أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhash-shubhi rak'ataini mustaqbilal qiblati adaa'an",
@@ -269,7 +269,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 2,
         kategori: "wajib",
-        nama: "Sholat Dhuhur",
+        nama: "Dhuhur",
         rakaat: "4 Raka'at • Fardhu 'Ain",
         arabBase: "أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhazh-zhuhri arba'a raka'aatin mustaqbilal qiblati adaa'an",
@@ -281,7 +281,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 3,
         kategori: "wajib",
-        nama: "Sholat Asar",
+        nama: "Asar",
         rakaat: "4 Raka'at • Fardhu 'Ain",
         arabBase: "أُصَلِّي فَرْضَ الْعَصْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-'ashri arba'a raka'aatin mustaqbilal qiblati adaa'an",
@@ -293,7 +293,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 4,
         kategori: "wajib",
-        nama: "Sholat Maghrib",
+        nama: "Maghrib",
         rakaat: "3 Raka'at • Fardhu 'Ain",
         arabBase: "أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-maghribi tsalaatsa raka'aatin mustaqbilal qiblati adaa'an",
@@ -305,7 +305,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 5,
         kategori: "wajib",
-        nama: "Sholat Isya'",
+        nama: "Isya'",
         rakaat: "4 Raka'at • Fardhu 'Ain",
         arabBase: "أُصَلِّي فَرْضَ الْعِشَاءِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-'isyaa'i arba'a raka'aatin mustaqbilal qiblati adaa'an",
@@ -317,7 +317,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 6,
         kategori: "wajib",
-        nama: "Sholat Juma'at",
+        nama: "Juma'at",
         rakaat: "2 Raka'at • Fardhu 'Ain (Berjamaah)",
         arabBase: "أُصَلِّي فَرْضَ الْجُمُعَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-jumu'ati rak'ataini mustaqbilal qiblati adaa'an",
@@ -332,7 +332,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 7,
         kategori: "sunnah",
-        nama: "Sholat Idul Fitri",
+        nama: "Idul Fitri",
         rakaat: "2 Raka'at • Sunnah Mu'akkad (Berjamaah)",
         arabBase: "أُصَلِّي سُنَّةً لِعِيدِ الْفِطْرِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan li 'iidil-fithri rak'ataini",
@@ -344,7 +344,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 8,
         kategori: "sunnah",
-        nama: "Sholat Idul Adha",
+        nama: "Idul Adha",
         rakaat: "2 Raka'at • Sunnah Mu'akkad (Berjamaah)",
         arabBase: "أُصَلِّي سُنَّةً لِعِيدِ الْأَضْحَى رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan li 'iidil-adhhaa rak'ataini",
@@ -356,7 +356,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 9,
         kategori: "sunnah",
-        nama: "Sholat Kusuf (Gerhana Matahari)",
+        nama: "Kusuf (Gerhana Matahari)",
         rakaat: "2 Raka'at • Sunnah Mu'akkad (Berjamaah)",
         arabBase: "أُصَلِّي سُنَّةً لِكُسُوفِ الشَّمْسِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan likusuufisy-syamsi rak'ataini",
@@ -368,7 +368,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 10,
         kategori: "sunnah",
-        nama: "Sholat Khusuf (Gerhana Bulan)",
+        nama: "Khusuf (Gerhana Bulan)",
         rakaat: "2 Raka'at • Sunnah Mu'akkad (Berjamaah)",
         arabBase: "أُصَلِّي سُنَّةً لِخُسُوفِ الْقَمَرِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan likhusuufil-qamari rak'ataini",
@@ -380,7 +380,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 11,
         kategori: "sunnah",
-        nama: "Sholat Istisqa' (Minta Hujan)",
+        nama: "Istisqa' (Minta Hujan)",
         rakaat: "2 Raka'at • Sunnah Mu'akkad (Berjamaah)",
         arabBase: "أُصَلِّي سُنَّةَ الْاِسْتِسْقَاءِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatal-istisqaa'i rak'ataini",
@@ -392,7 +392,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 12,
         kategori: "sunnah",
-        nama: "Sholat Witir (2 Raka'at)",
+        nama: "Witir (2 Raka'at)",
         rakaat: "2 Raka'at • Sunnah Mu'akkad Utama",
         arabBase: "أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan minal-witri rak'ataini mustaqbilal qiblati",
@@ -404,7 +404,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 13,
         kategori: "sunnah",
-        nama: "Sholat Witir (1 Raka'at)",
+        nama: "Witir (1 Raka'at)",
         rakaat: "1 Raka'at • Penutup Ganjil",
         arabBase: "أُصَلِّي سُنَّةَ الْوِتْرِ رَكْعَةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-witri rak'atan mustaqbilal qiblati",
@@ -422,7 +422,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 14,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Fajar (Qabliyah Sobbu)",
+        nama: "Sunnah Fajar (Qabliyah Sobbu)",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الصُّبْحِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatash-shubhi rak'ataini qabliyyatan mustaqbilal qiblati",
@@ -434,7 +434,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 15,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Qabliyah Dhuhur",
+        nama: "Rawatib Qabliyah Dhuhur",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الظُّهْرِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatazh-zhuhri rak'ataini qabliyyatan mustaqbilal qiblati",
@@ -446,7 +446,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 16,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Ba'diyah Dhuhur",
+        nama: "Rawatib Ba'diyah Dhuhur",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الظُّهْرِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatazh-zhuhri rak'ataini ba'diyyatan mustaqbilal qiblati",
@@ -458,7 +458,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 17,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Qabliyah Asar",
+        nama: "Rawatib Qabliyah Asar",
         rakaat: "2 Raka'at • Ghairu Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الْعَصْرِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'ashri rak'ataini qabliyyatan mustaqbilal qiblati",
@@ -470,7 +470,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 18,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Qabliyah Maghrib",
+        nama: "Rawatib Qabliyah Maghrib",
         rakaat: "2 Raka'at • Ghairu Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الْمَغْرِبِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-maghribi rak'ataini qabliyyatan mustaqbilal qiblati",
@@ -482,7 +482,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 19,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Ba'diyah Maghrib",
+        nama: "Rawatib Ba'diyah Maghrib",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الْمَغْرِبِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-maghribi rak'ataini ba'diyyatan mustaqbilal qiblati",
@@ -494,7 +494,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 20,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Qabliyah Isya'",
+        nama: "Rawatib Qabliyah Isya'",
         rakaat: "2 Raka'at • Ghairu Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الْعِشَاءِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'isyaa'i rak'ataini qabliyyatan mustaqbilal qiblati",
@@ -506,7 +506,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 21,
         kategori: "sunnah",
-        nama: "Sholat Rawatib Ba'diyah Isya'",
+        nama: "Rawatib Ba'diyah Isya'",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الْعِشَاءِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'isyaa'i rak'ataini ba'diyyatan mustaqbilal qiblati",
@@ -518,7 +518,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 22,
         kategori: "sunnah",
-        nama: "Sholat Tahajud",
+        nama: "Tahajud",
         rakaat: "2 Raka'at • Qiyamul Lail",
         arabBase: "أُصَلِّي سُنَّةَ التَّهَجُّدِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-tahajjudi rak'ataini mustaqbilal qiblati",
@@ -536,7 +536,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 23,
         kategori: "sunnah",
-        nama: "Sholat Tarawih",
+        nama: "Tarawih",
         rakaat: "2 Raka'at • Bulan Ramadhan (20 Raka'at)",
         arabBase: "أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-taraawiihi rak'ataini mustaqbilal qiblati",
@@ -548,7 +548,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 24,
         kategori: "sunnah",
-        nama: "Sholat Dhuha",
+        nama: "Dhuha",
         rakaat: "2 Raka'at • Waktu Pagi",
         arabBase: "أُصَلِّي سُنَّةَ الضُّحَى رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatadh-dhuhaa rak'ataini mustaqbilal qiblati",
@@ -566,7 +566,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 25,
         kategori: "sunnah",
-        nama: "Sholat Tahiyyatul Masjid",
+        nama: "Tahiyyatul Masjid",
         rakaat: "2 Raka'at • Saat Masuk Masjid",
         arabBase: "أُصَلِّي سُنَّةَ تَحِيَّةِ الْمَسْجِدِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnata tahiyyatil-masjidi rak'ataini mustaqbilal qiblati",
@@ -578,7 +578,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 26,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Wudhu",
+        nama: "Sunnah Wudhu",
         rakaat: "2 Raka'at • Setelah Berwudhu",
         arabBase: "أُصَلِّي سُنَّةَ الْوُضُوءِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-wudhuu'i rak'ataini mustaqbilal qiblati",
@@ -590,7 +590,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 27,
         kategori: "sunnah",
-        nama: "Sholat Awwabin",
+        nama: "Awwabin",
         rakaat: "2 Raka'at • Antara Maghrib & Isya'",
         arabBase: "أُصَلِّي سُنَّةَ الْأَوَّابِينَ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-awwaabiina rak'ataini mustaqbilal qiblati",
@@ -602,7 +602,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 28,
         kategori: "sunnah",
-        nama: "Sholat Tasbih",
+        nama: "Tasbih",
         rakaat: "4 Raka'at (2x Salam / 1x Salam) • 300x Tasbih",
         arabBase: "أُصَلِّي سُنَّةَ التَّسْبِيحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-tasbiihi rak'ataini mustaqbilal qiblati",
@@ -620,7 +620,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 29,
         kategori: "sunnah",
-        nama: "Sholat Istikharah",
+        nama: "Istikharah",
         rakaat: "2 Raka'at • Mohon Petunjuk Pilihan",
         arabBase: "أُصَلِّي سُنَّةَ الْاِسْتِخَارَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-istikhaarati rak'ataini mustaqbilal qiblati",
@@ -638,7 +638,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 30,
         kategori: "sunnah",
-        nama: "Sholat Hajat",
+        nama: "Hajat",
         rakaat: "2 Raka'at • Mohon Terkabul Hajat",
         arabBase: "أُصَلِّي سُنَّةَ الْحَاجَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-haajati rak'ataini mustaqbilal qiblati",
@@ -656,7 +656,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 31,
         kategori: "sunnah",
-        nama: "Sholat Taubat",
+        nama: "Taubat",
         rakaat: "2 Raka'at • Mohon Ampunan Dosa",
         arabBase: "أُصَلِّي سُنَّةَ التَّوْبَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-taubati rak'ataini mustaqbilal qiblati",
@@ -674,7 +674,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 32,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Safar",
+        nama: "Sunnah Safar",
         rakaat: "2 Raka'at • Sebelum / Sesudah Bepergian",
         arabBase: "أُصَلِّي سُنَّةَ السَّفَرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatas-safari rak'ataini mustaqbilal qiblati",
@@ -686,7 +686,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 33,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Ihram & Thawaf",
+        nama: "Sunnah Ihram & Thawaf",
         rakaat: "2 Raka'at • Ibadah Haji / Umrah",
         arabBase: "أُصَلِّي سُنَّةَ الطَّوَافِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnath-thawaafi rak'ataini mustaqbilal qiblati",
@@ -698,7 +698,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 34,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Mutlak (Lidaf'il Bala)",
+        nama: "Sunnah Mutlak (Lidaf'il Bala)",
         rakaat: "4 Raka'at (2x Salam) • Tolak Bala / Rebbhu Wekasan",
         arabBase: "أُصَلِّي سُنَّةً رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan rak'ataini mustaqbilal qiblati",
@@ -897,11 +897,13 @@ function renderModalPanduanUtama(filterTeks) {
     if (!wadah) return;
 
     const htmlTabNav =
-        `<div class="btn-group btn-group-sm w-100 mb-3" role="group">` +
-            `<button type="button" onclick="gantiTabPanduan('adzan')" class="btn ${tabPanduanAktif === 'adzan' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">📢 Adzan</button>` +
-            `<button type="button" onclick="gantiTabPanduan('wudhu')" class="btn ${tabPanduanAktif === 'wudhu' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">💧 Wudhu</button>` +
-            `<button type="button" onclick="gantiTabPanduan('niat')" class="btn ${tabPanduanAktif === 'niat' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">🤲 Niat &amp; Wirid</button>` +
-            `<button type="button" onclick="gantiTabPanduan('bacaan')" class="btn ${tabPanduanAktif === 'bacaan' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">📖 Bacaan</button>` +
+        `<div class="sticky-top bg-white p-2 mb-2 border-bottom" style="z-index: 10; margin-top: -8px; padding-top: 8px;">` +
+            `<div class="btn-group btn-group-sm w-100" role="group">` +
+                `<button type="button" onclick="gantiTabPanduan('adzan')" class="btn ${tabPanduanAktif === 'adzan' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">📢 Adzan</button>` +
+                `<button type="button" onclick="gantiTabPanduan('wudhu')" class="btn ${tabPanduanAktif === 'wudhu' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">💧 Wudhu</button>` +
+                `<button type="button" onclick="gantiTabPanduan('niat')" class="btn ${tabPanduanAktif === 'niat' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">🤲 Niat &amp; Wirid</button>` +
+                `<button type="button" onclick="gantiTabPanduan('bacaan')" class="btn ${tabPanduanAktif === 'bacaan' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">📖 Bacaan</button>` +
+            `</div>` +
         `</div>`;
 
     // TAB 1: ADZAN & IQAMAH
@@ -1002,7 +1004,7 @@ function renderModalPanduanUtama(filterTeks) {
             : `<span class="badge bg-secondary bg-opacity-25 text-dark mt-1" style="font-size: 9px;">Sunnah</span>`;
 
         const infoPosisi = item.opsiJamaah
-            ? `<span class="badge bg-warning text-dark mt-1 ms-1" style="font-size: 9px;">${mode === 'makmum' ? "Ma'mum" : (mode === 'imam' ? "Imam" : "Dhibi'")}</span>`
+            ? `<span class="badge bg-warning text-dark mt-1" style="font-size: 9px;">${mode === 'makmum' ? "Ma'mum" : (mode === 'imam' ? "Imam" : "Dhibi'")}</span>`
             : '';
 
         const blokSurat = item.surat
@@ -1039,9 +1041,8 @@ function renderModalPanduanUtama(filterTeks) {
             : '';
 
         return `<tr ${bgBaris}>` +
-            `<td class="text-center fw-bold text-toska align-top pt-2" style="width: 32px;">${item.no}</td>` +
-            `<td class="align-top pt-2" style="width: 33%;">` +
-                `<strong class="d-block text-dark lh-sm">${item.nama}</strong>` +
+            `<td class="align-top pt-2" style="width: 15%;">` +
+                `<strong style="font-size: 13px;" class="d-block fw-bold text-dark lh-sm">${item.nama}</strong>` +
                 `<small class="text-muted d-block mt-1" style="font-size: 10px;">${item.rakaat}</small>` +
                 `${lencana}${infoPosisi}` +
             `</td>` +
@@ -1059,7 +1060,7 @@ function renderModalPanduanUtama(filterTeks) {
 
     const tbodyExist = document.getElementById('tbody-daftar-sholat');
     if (tbodyExist && document.activeElement?.id === 'input-cari-sholat') {
-        tbodyExist.innerHTML = barisTabel || `<tr><td colspan="3" class="text-center text-muted py-4">Sholat sè èsarè ta’ ètemmo.</td></tr>`;
+        tbodyExist.innerHTML = barisTabel || `<tr><td colspan="2" class="text-center text-muted py-4">Sholat sè èsarè ta’ ètemmo.</td></tr>`;
         return;
     }
 
@@ -1080,15 +1081,23 @@ function renderModalPanduanUtama(filterTeks) {
             ).join('') +
         `</div>`;
 
+        const navTabPolos =
+        `<div class="btn-group btn-group-sm w-100 mb-2" role="group">` +
+            `<button type="button" onclick="gantiTabPanduan('adzan')" class="btn btn-outline-secondary px-1" style="font-size: 10.5px;">📢 Adzan</button>` +
+            `<button type="button" onclick="gantiTabPanduan('wudhu')" class="btn btn-outline-secondary px-1" style="font-size: 10.5px;">💧 Wudhu</button>` +
+            `<button type="button" onclick="gantiTabPanduan('niat')" class="btn btn-toska fw-bold px-1" style="font-size: 10.5px;">🤲 Niat &amp; Wirid</button>` +
+            `<button type="button" onclick="gantiTabPanduan('bacaan')" class="btn btn-outline-secondary px-1" style="font-size: 10.5px;">📖 Bacaan</button>` +
+        `</div>`;
+
     wadah.innerHTML =
-        htmlTabNav +
-        `<div class="mb-2">` +
+        `<div class="sticky-top bg-white p-2 mb-2 border-bottom" style="z-index: 10; margin-top: -8px; padding-top: 8px;">` +
+            navTabPolos +
             `<div class="input-group input-group-sm mb-2">` +
                 `<input type="text" id="input-cari-sholat" list="list-pilihan-sholat" value="${teksAmanAttr}" oninput="saringTabelSholat(this.value)" onchange="saringTabelSholat(this.value)" class="form-control" placeholder="🔍 Ketik oṭabâ pèlè daftar sholat...">` +
                 `${teksAsli ? `<button type="button" onclick="hapusPencarianSholat()" class="btn btn-outline-secondary fw-bold" title="Hapus pencarian">✕</button>` : ''}` +
             `</div>` +
             `<datalist id="list-pilihan-sholat">${opsiDatalist}</datalist>` +
-            `<div class="d-flex gap-1 mb-1">` +
+            `<div class="d-flex gap-1">` +
                 `<div class="btn-group btn-group-sm flex-fill" role="group">` +
                     `<button type="button" onclick="ubahFilterKategori('semua')" class="btn ${filterKategoriAktif === 'semua' ? 'btn-toska fw-bold' : 'btn-outline-secondary'}" style="font-size: 10.5px;">Semua</button>` +
                     `<button type="button" onclick="ubahFilterKategori('wajib')" class="btn ${filterKategoriAktif === 'wajib' ? 'btn-toska fw-bold' : 'btn-outline-secondary'}" style="font-size: 10.5px;">Wajib</button>` +
@@ -1105,17 +1114,17 @@ function renderModalPanduanUtama(filterTeks) {
             `<table class="table table-sm table-bordered align-middle mb-0 small">` +
                 `<thead class="bg-toska text-white text-center">` +
                     `<tr>` +
-                        `<th style="width: 32px;">No</th>` +
-                        `<th style="width: 33%;">Nama</th>` +
+                        `<th>Nama</th>` +
                         `<th>Niat &amp; Bacaan Surat</th>` +
                     `</tr>` +
                 `</thead>` +
                 `<tbody id="tbody-daftar-sholat">` +
-                    `${barisTabel || '<tr><td colspan="3" class="text-center text-muted py-4">Sholat sè èsarè ta’ ètemmo.</td></tr>'}` +
+                    `${barisTabel || '<tr><td colspan="2" class="text-center text-muted py-4">Sholat sè èsarè ta’ ètemmo.</td></tr>'}` +
                 `</tbody>` +
             `</table>` +
         `</div>` +
         blokWiridBawah;
+
 }
 
 

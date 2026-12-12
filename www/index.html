@@ -114,7 +114,7 @@
         
 
                 <!-- LIVE CLOCK BERJALAN + KOMPAS FALAK, KA'BAH & PANDUAN SHOLAT -->
-        <div class="m-0 p-2">
+        <div class="m-0 p-0">
             
             <!-- BARIS ATAS: KOMPAS MINI (KIRI) — KA'BAH BESAR (TENGAH) — PANDUAN SHOLAT ASWAJA (KANAN) -->
             <div class="d-flex align-items-center justify-content-between">
@@ -139,8 +139,8 @@
                 </button>
 
                 <!-- Tengah: Ikon Ka'bah Agak Besar -->
-                <div class="d-flex flex-column align-items-center justify-content-center px-2" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">
-                    <svg width="66" height="66" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+                <div class="d-flex flex-column align-items-center justify-content-center px-2" style="margin-top: -21px; filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">
+                    <svg width="111" height="111" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
                         <ellipse cx="32" cy="57" rx="22" ry="4" fill="rgba(0,0,0,0.35)"/>
                         <polygon points="12,18 32,26 32,54 12,46" fill="#18181b" stroke="#52525b" stroke-width="1"/>
                         <polygon points="52,18 32,26 32,54 52,46" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
@@ -167,29 +167,29 @@
                 </button>
 
             </div>
-            <!-- INFO TANGGAL HARI INI -->
-            <div class="mb-2 pb-2 border-bottom border-white border-opacity-10 text-center">
-                <div id="live-tgl-masehi" class="fw-semibold text-white">...</div>
-                <div id="live-tgl-hijriah" class="fw-semibold text-warning">...</div>
-            </div>
             <!-- BARIS TENGAH: JAM WIB | COUNTDOWN SHOLAT | JAM ISTIWAK -->
             <div class="row g-1 align-items-center font-mono">
-                <div class="col-4 text-start">
+                <div class="col-3 text-start">
                     <span class="d-block text-uppercase text-white-50 font-sans" style="font-size: 10px;">Jhâm WIB</span>
                     <span id="live-lokal" class="fs-6 fw-bold text-white">--:--:--</span>
                 </div>
-                <div class="col-4 text-center border-start border-end border-white border-opacity-25 px-1">
-                    <span id="sholat-berikut-nama" class="d-block text-info fw-bold font-sans text-truncate" style="font-size: 10px;">--</span>
-                    <span id="sholat-berikut-sisa" class="fw-bold text-white" style="font-size: 13px;">--:--:--</span>
+                <div class="col-6 text-center border-start border-end border-white border-opacity-25 px-1">
+                    <span id="sholat-berikut-nama" class="d-block text-warning fw-bold pb-1" style="font-size: 17px;">--</span>
+                    <span id="sholat-berikut-sisa" class="fw-bold text-white" style="font-size: 15px;">--:--:--</span>
                 </div>
-                <div class="col-4 text-end">
+                <div class="col-3 text-end">
                     <span class="d-block text-uppercase text-warning font-sans" style="font-size: 10px;">Jhâm Istiwak</span>
                     <span id="live-istiwak" class="fs-6 fw-bold text-warning">--:--:--</span>
                 </div>
             </div>
 
+            <!-- INFO TANGGAL HARI INI -->
+            <div class="mt-2 pt-2 border-top border-white border-opacity-10 text-center">
+                <div id="live-tgl-hijriah" class="fw-semibold text-warning">...</div>
+                <div id="live-tgl-masehi" class="fw-semibold text-white">...</div>
+            </div>
             <!-- GRID 8 WAKTU SHOLAT HARI INI (SESUAI GPS) -->
-            <div id="live-grid-sholat" class="row g-1 mt-2 pt-2 border-top border-white border-opacity-10 text-center"></div>
+            <div id="live-grid-sholat" class="row g-1 mt-2 pt-1 border-top border-white border-opacity-10 text-center"></div>
         </div>
 
 
@@ -197,9 +197,9 @@
     </div>
 
 
-        <!-- FORM INPUT PENCARIAN (Tersembunyi secara default) -->
-    <div id="wadah-form-hisab" class="d-none bg-toska px-0 pb-4">
-        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-4 shadow-sm">
+    <!-- FORM INPUT PENCARIAN (Tersembunyi secara default) -->
+    <div id="wadah-form-hisab" class="d-none px-0 pb-4">
+        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-3 shadow-sm">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
                 <span class="fw-bold text-toska" style="font-size: 11px;">⚙️ Ator Tanggal, Hajat &amp; Lokasi</span>
                 <button type="button" onclick="toggleFormHisab()" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
@@ -346,7 +346,7 @@
 
 
     <!-- PRATINJAU TAMPILAN NOTIFIKASI (REAL-TIME, TERSEMBUNYI SECARA DEFAULT) -->
-    <div id="preview-notif-box" class="d-none bg-toska px-0 pb-4">
+    <div id="preview-notif-box" class="d-none px-0 pb-4">
         <div class="p-3 bg-light rounded-3 shadow-sm border border-secondary border-opacity-25" style="font-size: 12px;">
             <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
                 <span class="fw-bold text-toska" style="font-size: 11px;">🔔 Pratinjau Tampilan Notifikasi</span>
@@ -449,7 +449,7 @@
                     </div>
                     <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
                 </div>
-                <div class="modal-body small" id="isi-panduan-sholat"></div>
+                <div class="modal-body small p-0" id="isi-panduan-sholat"></div>
                 <div class="modal-footer bg-light py-2">
                     <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
                 </div>

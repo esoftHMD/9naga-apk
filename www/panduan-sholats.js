@@ -766,7 +766,7 @@ function renderKontenSholat(filterTeks) {
     ).join('');
 
     wadah.innerHTML =
-        `<div class="mb-2">` +
+        `<div class="m-0 p-3">` +
             `<div class="input-group input-group-sm mb-2">` +
                 `<input type="text" id="input-cari-sholat" list="list-pilihan-sholat" value="${teksAmanAttr}" oninput="saringTabelSholat(this.value)" onchange="saringTabelSholat(this.value)" class="form-control" placeholder="🔍 Ketik oṭabâ pèlè daftar sholat...">` +
                 `${teksAsli ? `<button type="button" onclick="hapusPencarianSholat()" class="btn btn-outline-secondary fw-bold" title="Hapus pencarian">✕</button>` : ''}` +

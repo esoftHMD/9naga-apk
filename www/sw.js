@@ -1,4 +1,4 @@
-const CACHE_NAME = '9Naga-BarokaAllah-v9.9.58';
+const CACHE_NAME = '9Naga-BarokaAllah-v9.9.59';
 const ASSETS_OFFLINE = [
     './',
     './index.html',
