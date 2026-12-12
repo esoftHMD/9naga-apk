@@ -1,3 +1,6 @@
+// hisab-madura.js - Mesin Perhitungan Falak & Palintangan Madura (9Naghâh — BarokaAllah)
+// Diselaraskan dengan Kitab Tajul Muluk, Mujarobat Dairabi, Kanzun Najah was Surur & Palintangan Madura
+
 const DataKitabMadura = {
     bulanHijriah: {
         1: 'Muharram (Sorah)', 2: 'Safar (Sappar)', 3: 'Rabiul Awal (Molod)',
@@ -5,8 +8,8 @@ const DataKitabMadura = {
         7: 'Rajab (Rejjheb)', 8: "Sya'ban (Rebba)", 9: 'Ramadhan (Pasah)',
         10: 'Syawal (Sabhâl)', 11: "Dzulqa'dah (Takèpèk)", 12: 'Dzulhijjah (Reajèh)'
     },
-    namaHari: ['Ahad', 'Sennin', 'Salasa', 'Rebbhu', 'Kemmis', "Juma'at", 'Satto'],
-    namaPasaran: ['Manis', 'Paèng', 'Pon', 'Bâgi', 'Klèbun'],
+    namaHari: new Array('Ahad', 'Sennin', 'Salasa', 'Rebbhu', 'Kemmis', "Juma'at", 'Satto'),
+    namaPasaran: new Array('Manis', 'Paèng', 'Pon', 'Bâgi', 'Klèbun'),
     neptuHari: new Array(5, 4, 3, 7, 8, 6, 9),
     neptuPasaran: new Array(5, 9, 7, 4, 8),
 
@@ -15,14 +18,14 @@ const DataKitabMadura = {
         { nama: "Sandhang (Rejjhekkè)", skor: 10, ket: "Lancar rejjhekkè & kabhutoan arèan" },
         { nama: "Pangan (Makmor)", skor: 15, ket: "Bârâka, subur & ontong dâlem usaha" },
         { nama: "Gedhong (Koko / Arta)", skor: 12, ket: "Koko, saè maddek bengko & nyèmpen arta" },
-        { nama: "Lara (Waspada)", skor: -10, ket: "Rawan sakè’ otabâ pasalisiyan; ngastètè" }
+        { nama: "Lara (Waspada)", skor: -10, ket: "Rawan sakè’ oṭabâ pasalisiyan; ngastètè" }
     ],
     petonganPettong: [
         { nama: "Segara Wasesa", skor: 7, ket: "Bârâka & jembar rejjhekkèna akadhi tasè’" },
         { nama: "Tunggak Semi", skor: 6, ket: "Rejjhekkè terros tombu sanajjân èghuna’aghi" },
         { nama: "Satria Wibawa", skor: 5, ket: "Olle kamoljâ’ân & èhormadhi orèng bânnya’" },
         { nama: "Sumur Sinaba", skor: 4, ket: "Dâddhi kennengngan nyarè èlmo & pètodhu" },
-        { nama: "Satria Wirang", skor: -5, ket: "Waspada todhus otabâ pasalisiyan; ngastètè" },
+        { nama: "Satria Wirang", skor: -5, ket: "Waspada todhus oṭabâ pasalisiyan; ngastètè" },
         { nama: "Bumi Kapetak", skor: -4, ket: "Berrâ’ è dâlem usaha; parlo sabbhâr & ikhtiar" },
         { nama: "Lebu Katiup Angin", skor: -7, ket: "Arta ghâmpang kalowar; tahan blânjhâ rajâ" }
     ],
@@ -36,13 +39,13 @@ const DataKitabMadura = {
         6: "Taon Satto (Naongan Zuhal) — Tennang & koko, tapè alon ajhâlân"
     },
     ikhtiarTolakBala: {
-        0: "Sedekah aèng ènom otabâ dhâ’ârân manès sabellunna mangkat, maos Ayat Kursi 3x.",
+        0: "Sedekah aèng ènom oṭabâ dhâ’ârân manès sabellunna mangkat, maos Ayat Kursi 3x.",
         1: "Sedekah bherrâs/kakanan potè, maos Shalawat Nariyah 3x & Bismillah tawakkaltu.",
         2: "Sedekah dâ’ fakèr mèskèn, tahan amarah, maos Al-Ikhlas 3x & Istighfar 7x.",
         3: "Sedekah pèssè kènè’ è masjid/kotak amal, maos Al-Fatihah 1x & Hasbunallah 7x.",
-        4: "Sedekah buwâ otabâ dhâ’ârân konèng, maos Shalawat Munjiyat & doa kalowar bengko.",
+        4: "Sedekah buwâ oṭabâ dhâ’ârân konèng, maos Shalawat Munjiyat & doa kalowar bengko.",
         5: "Sedekah è arè Juma'at (minyak/aèng/dhâ’ârân), maos Al-Kahfi/Shalawat 10x.",
-        6: "Sedekah ka na’-kana’ yatim otabâ orèng seppo, maos Al-Falaq & An-Nas 3x."
+        6: "Sedekah ka na’-kana’ yatim oṭabâ orèng seppo, maos Al-Falaq & An-Nas 3x."
     },
 
     watakWeton35: {
@@ -95,12 +98,12 @@ const DataKitabMadura = {
 
     planetData: {
         SY: { nama: "Syams (Mata'arè)", status: "Sangat Beccè'", skor: 95 },
-        ZH: { nama: 'Zuhroh (Bintang Tèmor)', status: "Sangat Beccè'", skor: 90 },
-        AT: { nama: 'Athorid', status: "Beccè'", skor: 80 },
-        QM: { nama: 'Qamar (Bulân)', status: "Beccè'", skor: 85 },
-        ZL: { nama: 'Zuhal', status: "Nahas / Berrâ'", skor: 25 },
-        MS: { nama: 'Musytari', status: "Sangat Beccè'", skor: 95 },
-        MR: { nama: 'Mirrikh', status: 'Nahas / Panas', skor: 20 }
+        ZH: { nama: 'Zuhroh (Bintang Tèmor)', status: "Sangat Beccè'", skor: 92 },
+        AT: { nama: 'Athorid', status: "Beccè'", skor: 82 },
+        QM: { nama: 'Qamar (Bulân)', status: "Beccè'", skor: 86 },
+        ZL: { nama: 'Zuhal', status: "Nahas / Berrâ'", skor: 35 },
+        MS: { nama: 'Musytari', status: "Sangat Beccè'", skor: 96 },
+        MR: { nama: 'Mirrikh', status: 'Nahas / Panas', skor: 30 }
     },
     siklusPlanet: ['SY', 'ZH', 'AT', 'QM', 'ZL', 'MS', 'MR'],
     nabiData: [
@@ -113,28 +116,40 @@ const DataKitabMadura = {
         'Nabi Muhammad SAW (Palèng otama / samporna)'
     ],
     unsurData: [
-        { nama: 'Apoy (Api)', sifat: 'Panas, kerras, ghâncang', skor: 45 },
-        { nama: 'Angin (Udara)', sifat: 'Lancar, ghâncang ajhâlân', skor: 80 },
-        { nama: 'Aèng (Air)', sifat: 'Cellep, damai, bârâka', skor: 90 },
-        { nama: 'Tana (Ghunong / Bhumè)', sifat: "Koko, tennang, tapè berrâ'", skor: 65 }
+        { nama: 'Apoy (Api)', sifat: 'Panas, kerras, ghâncang', skor: 50 },
+        { nama: 'Angin (Udara)', sifat: 'Lancar, ghâncang ajhâlân', skor: 82 },
+        { nama: 'Aèng (Air)', sifat: 'Cellep, damai, bârâka', skor: 92 },
+        { nama: 'Tana (Ghunong / Bhumè)', sifat: "Koko, tennang, tapè berrâ'", skor: 70 }
     ],
     saatLimaData: [
-        { nama: "Slamet", arah: "Dâjâ", warna: "Potè", hex: "#FFFFFF", skor: 90, watak: "Slamet dâri bhâbhâjâ; saè safar, ngadhebbi pejabat & akad" },
-        { nama: "Rejhekkè", arah: "Tèmor", warna: "Konèng", hex: "#FACC15", skor: 95, watak: "Pènto rejjhekkè tabukka’; saè adâghâng, mokka’ usaha & naghi otang" },
-        { nama: "Pangkalan", arah: "Neng-neng", warna: "Celleng", hex: "#1E293B", skor: 20, watak: "Alangan & tatèndhâ; saèna neng-neng è bengko, tunda hajat rajâ" },
-        { nama: "Pacak Besse", arah: "Bârâ’", warna: "Mèra", hex: "#DC2626", skor: 35, watak: "Panas, kerras & rawan atokar; jhâuwi ka’angghuy akabin / damai" },
-        { nama: "Nasèhat", arah: "Lao’", warna: "Bhiru Dheun", hex: "#16A34A", skor: 85, watak: "Olle pètodhu & mahabbah; saè musyawarah, bâkalan, silaturahmi & atambhâ" }
+        { nama: "Slamet", arah: "Dâjâ", warna: "Potè", hex: "#FFFFFF", skor: 92, watak: "Slamet dâri bhâbhâjâ; saè safar, ngadhebbi pejabat & akad" },
+        { nama: "Rejhekkè", arah: "Tèmor", warna: "Konèng", hex: "#FACC15", skor: 96, watak: "Pènto rejjhekkè tabukka’; saè adâghâng, mokka’ usaha & naghi otang" },
+        { nama: "Pangkalan", arah: "Neng-neng", warna: "Celleng", hex: "#1E293B", skor: 30, watak: "Alangan & tatèndhâ; saèna neng-neng è bengko, tunda hajat rajâ" },
+        { nama: "Pacak Besse", arah: "Bârâ’", warna: "Mèra", hex: "#DC2626", skor: 42, watak: "Panas, kerras & rawan atokar; jhâuwi ka’angghuy akabin / damai" },
+        { nama: "Nasèhat", arah: "Lao’", warna: "Bhiru Dheun", hex: "#16A34A", skor: 88, watak: "Olle pètodhu & mahabbah; saè musyawarah, bâkalan, silaturahmi & atambhâ" }
     ],
 
+    // Posisi Kepala Nagheh Dinah (7 Hari) sesuai Palintangan Madura
     naghehArah: [
-        { pantangan: 'Tèmor', terbaik: "Bârâ'" },
-        { pantangan: "Tèmor Lao'", terbaik: "Bârâ' Dâjâ" },
-        { pantangan: "Lao'", terbaik: 'Dâjâ' },
-        { pantangan: "Bârâ' Lao'", terbaik: 'Tèmor Dâjâ' },
-        { pantangan: "Bârâ'", terbaik: 'Tèmor' },
-        { pantangan: "Bârâ' Dâjâ", terbaik: "Tèmor Lao'" },
-        { pantangan: 'Dâjâ', terbaik: "Lao'" }
+        { pantangan: 'Tèmor', terbaik: "Bârâ'" },           // 0: Ahad (Kepala di Timur)
+        { pantangan: "Bârâ'", terbaik: 'Tèmor' },           // 1: Sennin (Kepala di Barat)
+        { pantangan: "Lao'", terbaik: 'Dâjâ' },             // 2: Salasa (Kepala di Selatan)
+        { pantangan: 'Dâjâ', terbaik: "Lao'" },             // 3: Rebbhu (Kepala di Utara)
+        { pantangan: "Tèmor Lao'", terbaik: "Bârâ' Dâjâ" }, // 4: Kemmis (Kepala di Tenggara)
+        { pantangan: "Bârâ' Dâjâ", terbaik: "Tèmor Lao'" }, // 5: Juma'at (Kepala di Barat Laut)
+        { pantangan: "Bârâ' Lao'", terbaik: 'Tèmor Dâjâ' }  // 6: Satto (Kepala di Barat Daya)
     ],
+
+    // Peta 30 Tanggal Hijriah Rijalul Ghaib (Kitab Mujarobat Dairabi & Syamsul Ma'arif)
+    rijalulGhaib30: {
+        1: 'Tèmor',      2: "Lao'",       3: "Bârâ' Dâjâ", 4: 'Dâjâ',       5: "Bârâ' Lao'",
+        6: "Bârâ'",      7: 'Tèmor',      8: "Tèmor Lao'", 9: "Lao'",       10: 'Tèmor Dâjâ',
+        11: 'Dâjâ',      12: 'Tèmor Dâjâ',13: "Bârâ'",      14: 'Tèmor',      15: "Lao'",
+        16: "Bârâ' Dâjâ",17: 'Dâjâ',      18: "Bârâ' Lao'",19: "Bârâ'",      20: 'Tèmor Dâjâ',
+        21: "Tèmor Lao'",22: 'Tèmor',     23: "Lao'",       24: "Bârâ' Dâjâ",25: 'Dâjâ',
+        26: "Bârâ' Lao'",27: "Bârâ'",     28: 'Tèmor Dâjâ',29: "Lao'",       30: 'Tèmor'
+    },
+
     arah8: [
         'Tèmor', 'Tèmor Dâjâ', 'Dâjâ', "Bârâ' Dâjâ",
         "Bârâ'", "Bârâ' Lao'", "Lao'", "Tèmor Lao'"
@@ -154,6 +169,14 @@ const DataKitabMadura = {
         12: new Array(6, 25)
     },
     nahasMutlak: new Array(3, 5, 13, 16, 21, 24, 25),
+    taliwangkeData: new Array(
+        new Array(3, 4),
+        new Array(4, 0),
+        new Array(5, 1),
+        new Array(6, 2),
+        new Array(0, 3)
+    ),
+
     kalaDinahData: {
         0: { mulai: 630, selesai: 720, jam: '10:30 - 12:00', arah: 'Dâjâ' },
         1: { mulai: 540, selesai: 630, jam: '09:00 - 10:30', arah: 'Tèmor' },
@@ -235,14 +258,7 @@ class HisabMaduraJS {
         let jam24 = Math.floor(m / 60);
         let menit = m % 60;
         let jam12 = jam24 % 12 || 12;
-        let strJam = `${this.pad2(jam12)}:${this.pad2(menit)}`;
-        if (!denganKeterangan) return strJam;
-
-        let ket = '';
-        if (jam24 >= 6 && jam24 < 12) ket = '';
-        else if (jam24 >= 12 && jam24 < 18) ket = '';
-        else if (jam24 >= 18) ket = '';
-        return `${strJam} ${ket}`;
+        return `${this.pad2(jam12)}:${this.pad2(menit)}`;
     }
 
     masehiToJDN(tahun, bulan, tanggal) {
@@ -288,71 +304,6 @@ class HisabMaduraJS {
             return this.rad2deg(Math.acos(cosH)) / 15.0;
         };
 
-        let sudutAshar = this.rad2deg(Math.atan(1.0 / (1.0 + Math.tan(Math.abs(latRad - deltaRad)))));
-
-        let subuhMnt   = Math.round((kulminasiJam - sudutKeJam(-20.0)) * 60 + 2);
-        let imsakMnt   = subuhMnt - 10;
-        let thulukMnt  = Math.floor((kulminasiJam - sudutKeJam(-0.8333 - dip)) * 60);
-        let dhuhaMnt   = Math.round((kulminasiJam - sudutKeJam(4.5)) * 60 + 2);
-        let dzuhurMnt  = Math.round(kulminasiJam * 60 + 2);
-        let asharMnt   = Math.round((kulminasiJam + sudutKeJam(sudutAshar)) * 60 + 2);
-        let maghribMnt = Math.round((kulminasiJam + sudutKeJam(-0.8333 - dip)) * 60 + 2);
-        let isyaMnt    = Math.round((kulminasiJam + sudutKeJam(-18.0)) * 60 + 2);
-
-        const fmt = mnt => {
-            let mNorm = (mnt + 1440) % 1440;
-            return `${this.pad2(Math.floor(mNorm / 60))}:${this.pad2(mNorm % 60)}`;
-        };
-
-        return [
-            { id: 'imsak',   nama: 'Imsak',     menit: imsakMnt,   jam: fmt(imsakMnt) },
-            { id: 'subuh',   nama: 'Sobbu',     menit: subuhMnt,   jam: fmt(subuhMnt) },
-            { id: 'thuluk',  nama: "Thulu'",    menit: thulukMnt,  jam: fmt(thulukMnt) },
-            { id: 'dhuha',   nama: 'Dhuha',     menit: dhuhaMnt,   jam: fmt(dhuhaMnt) },
-            { id: 'dzuhur',  nama: 'Dhuhur',    menit: dzuhurMnt,  jam: fmt(dzuhurMnt) },
-            { id: 'ashar',   nama: 'Asar',      menit: asharMnt,   jam: fmt(asharMnt) },
-            { id: 'maghrib', nama: 'Maghrib',   menit: maghribMnt, jam: fmt(maghribMnt) },
-            { id: 'isya',    nama: "Isya'",     menit: isyaMnt,    jam: fmt(isyaMnt) }
-        ];
-    }
-
-    hitungWaktuMatahari(tahun, bulan, tanggal, lintang, bujur, zonaWaktu = 7, ketinggian = 10.0) {
-        let jd = this.masehiToJDN(tahun, bulan, tanggal) + 0.5 + ((12.0 - zonaWaktu) / 24.0);
-        let t = (jd - 2451545.0) / 36525.0;
-
-        let l0 = this.norm360(280.46646 + t * (36000.76983 + 0.0003032 * t));
-        let m  = this.norm360(357.52911 + t * (35999.05029 - 0.0001537 * t));
-        let mRad = this.deg2rad(m);
-
-        let c = (1.914602 - t * (0.004817 + 0.000014 * t)) * Math.sin(mRad)
-              + (0.019993 - 0.000101 * t) * Math.sin(2 * mRad)
-              + 0.000289 * Math.sin(3 * mRad);
-
-        let theta = l0 + c;
-        let epsilon = 23.439291 - 0.0130042 * t;
-        let deltaRad = Math.asin(Math.sin(this.deg2rad(epsilon)) * Math.sin(this.deg2rad(theta)));
-
-        let e = 0.016708634 - t * (0.000042037 + 0.0000001267 * t);
-        let y = Math.pow(Math.tan(this.deg2rad(epsilon / 2.0)), 2);
-        let l0Rad = this.deg2rad(l0);
-
-        let eotRad = y * Math.sin(2 * l0Rad) - 2 * e * Math.sin(mRad)
-                   + 4 * e * y * Math.sin(mRad) * Math.cos(2 * l0Rad)
-                   - 0.5 * y * y * Math.sin(4 * l0Rad) - 1.25 * e * e * Math.sin(2 * mRad);
-        let eotMenit = this.rad2deg(eotRad) * 4.0;
-
-        let bujurDaerah = zonaWaktu * 15.0;
-        let kulminasiJam = 12.0 + ((bujurDaerah - bujur) / 15.0) - (eotMenit / 60.0);
-        let latRad = this.deg2rad(lintang);
-        let dip = 0.0347 * Math.sqrt(Math.max(0.0, ketinggian));
-
-        const sudutKeJam = (sudutDerajat) => {
-            let hRad = this.deg2rad(sudutDerajat);
-            let cosH = Math.max(-1.0, Math.min(1.0, (Math.sin(hRad) - Math.sin(latRad) * Math.sin(deltaRad)) / (Math.cos(latRad) * Math.cos(deltaRad))));
-            return this.rad2deg(Math.acos(cosH)) / 15.0;
-        };
-
-        // Sudut Ashar (Mazhab Syafi'i: bayangan = panjang benda + bayangan saat zawal)
         let sudutAshar = this.rad2deg(Math.atan(1.0 / (1.0 + Math.tan(Math.abs(latRad - deltaRad)))));
 
         let subuhMnt   = Math.round((kulminasiJam - sudutKeJam(-20.0)) * 60 + 2);
@@ -474,7 +425,7 @@ class HisabMaduraJS {
         return `${tahunH}-${bulanH}`;
     }
 
-        analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
+    analisisWaktu(tahun, bulan, tanggal, jamLokal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1) {
         let [jam, menit = 0] = jamLokal.split(':').map(Number);
         let menitLokal = (jam * 60) + menit;
 
@@ -553,11 +504,20 @@ class HisabMaduraJS {
         let unsur  = DataKitabMadura.unsurData[((jamKe - 1) + idxHari) % 4];
         let dhejeh = DataKitabMadura.saatLimaData[(Math.min(4, Math.floor(menitSegmen / durasiSegmen5)) + idxPasaran) % 5];
 
-        // 5. Arah Nagheh, Rijalul Ghaib, Manzil Bulan & Windu
+        // 5. Arah Nagheh, Rijalul Ghaib (30 Tanggal Qamariyah), Manzil Bulan & Windu
         let nagheh = DataKitabMadura.naghehArah[idxHari];
-        let idxRijal = (tglH - 1) % 8;
-        let rijalPantangan = DataKitabMadura.arah8[idxRijal];
-        let rijalTerbaik   = DataKitabMadura.arah8[(idxRijal + 4) % 8];
+        let rijalPantangan = DataKitabMadura.rijalulGhaib30[tglH] || 'Tèmor';
+        let idxRijal8      = DataKitabMadura.arah8.indexOf(rijalPantangan);
+        let rijalTerbaik   = DataKitabMadura.arah8[(idxRijal8 + 4) % 8];
+
+        let arahNaghehBulen   = ['Tèmor', "Lao'", "Bârâ'", 'Dâjâ'];
+        let posisiNaghehBulen = arahNaghehBulen[Math.floor((bulanH - 1) / 3)];
+        let infoNaghehBulen   = `Posisi è ${posisiNaghehBulen}`;
+
+        let semuaPantangan  = Array.from(new Set([nagheh.pantangan, rijalPantangan, posisiNaghehBulen]));
+        let kandidatArah    = [dhejeh.arah, rijalTerbaik, nagheh.terbaik, ...DataKitabMadura.arah8];
+        let arahSaeTerpilih = kandidatArah.find(a => a !== 'Neng-neng' && !semuaPantangan.includes(a)) || rijalTerbaik;
+        if (dhejeh.arah === 'Neng-neng') arahSaeTerpilih = 'Neng-neng (Tunda / È Bengko)';
 
         let manzil = this.hitungManazil(tahun, bulan, tanggal, (jam + (menit / 60.0)) - zonaWaktu);
 
@@ -578,9 +538,6 @@ class HisabMaduraJS {
         else if (md >= 1222 || md <= 119) idxBuruj = 9;
         else if (md >= 120 && md <= 218) idxBuruj = 10;
         let infoBuruj = `${DataKitabMadura.burujData[idxBuruj].nama} [Unsur ${DataKitabMadura.burujData[idxBuruj].unsur}] — ${DataKitabMadura.burujData[idxBuruj].watak}`;
-
-        let arahNaghehBulen = ['Tèmor', 'Dâjâ', "Bârâ'", "Lao'"];
-        let infoNaghehBulen = `Posisi è ${arahNaghehBulen[Math.floor((bulanH - 1) / 3)]}`;
 
         let twTarget = DataKitabMadura.taliwangkeData[(bulanH - 1) % 5];
         let isTaliwangke = (idxHari === twTarget[0] && idxPasaran === twTarget[1]);
@@ -685,15 +642,11 @@ class HisabMaduraJS {
         let isWaktuZawal  = (menitLokal >= kulminasiMnt - 10 && menitLokal <= kulminasiMnt + 2);
         let isWaktuGhurub = (menitLokal >= matahari.maghrib_menit - 15 && menitLokal < matahari.maghrib_menit);
 
-        let penaltiSurya = 0;
         if (isWaktuSyuruq) {
-            penaltiSurya = -15;
             peringatan.push("Bâkto Syuruq (Mata'arè bhuru terbi’) — Tunda hajat sakèjja’ (±15 mnt)");
         } else if (isWaktuZawal) {
-            penaltiSurya = -15;
             peringatan.push("Bâkto Zawal / Istiwa’ (Mata'arè teppa’ è attas cèthak) — Panas, tunda hajat");
         } else if (isWaktuGhurub) {
-            penaltiSurya = -15;
             peringatan.push("Bâkto Ghurub (Para’ Maghrib) — Bâkto peralihan, korang saè molaè hajat");
         }
 
@@ -701,26 +654,26 @@ class HisabMaduraJS {
         let bonusQamar = 0;
         let ketFaseQamar = "";
         if (tglH >= 1 && tglH <= 7) {
-            bonusQamar = isSiang ? 6 : 0;
+            bonusQamar = isSiang ? 4 : 0;
             ketFaseQamar = "Hilal (Tombu / Saè Seyang)";
         } else if (tglH >= 8 && tglH <= 14) {
-            bonusQamar = (!isSiang && jam >= 18) ? 6 : 2;
+            bonusQamar = (!isSiang && jam >= 18) ? 4 : 2;
             ketFaseQamar = "Bulân Terrang (Saè Malèm)";
         } else if (tglH >= 15 && tglH <= 21) {
-            bonusQamar = (isSiang && jam < 12) ? 6 : 0;
+            bonusQamar = (isSiang && jam < 12) ? 4 : 0;
             ketFaseQamar = "Badr / Sorot (Saè Lagghu & Atambhâ)";
         } else {
-            bonusQamar = !isSiang ? -5 : 0;
+            bonusQamar = !isSiang ? -4 : 0;
             ketFaseQamar = "Mahaq / Peteng (Ngastètè Malèm)";
         }
 
         let bonusBerkahWaktu = 0;
         let labelBerkahWaktu = "";
         if (menitLokal >= subuhMnt && menitLokal < matahari.terbit_menit) {
-            bonusBerkahWaktu = (hajat === 'dagang' || hajat === 'umum') ? 7 : 3;
+            bonusBerkahWaktu = (hajat === 'dagang' || hajat === 'umum') ? 5 : 2;
             labelBerkahWaktu = "Bâkto Bârâka Bakda Sobbu";
         } else if (menitLokal >= dhuhaMnt && menitLokal < kulminasiMnt - 10) {
-            bonusBerkahWaktu = 7;
+            bonusBerkahWaktu = 5;
             labelBerkahWaktu = "Bâkto Dhuha (Rejjhekkè & Urusan Lancar)";
         }
 
@@ -733,7 +686,7 @@ class HisabMaduraJS {
 
         let sisaMenitBintang = durasiSatuJamBintang - posisiDalamJam;
         let isKhaliAlMasar = (sisaMenitBintang > 0 && sisaMenitBintang <= 12);
-        let penaltiKhali = isKhaliAlMasar ? -6 : 0;
+        let penaltiKhali = isKhaliAlMasar ? -4 : 0;
 
         let jamKeIstiwak = parseInt(jamIstiwakStr.split(':')[0], 10) || 12;
         let isJamGanjil  = (jamKeIstiwak % 2 === 1);
@@ -742,23 +695,22 @@ class HisabMaduraJS {
             : `Jhâm Genap (${jamKeIstiwak}) — Koko (Saè Akad, Nikah & Bengko)`;
 
         let bonusSifatJam = 0;
-        if (isJamGanjil && (hajat === 'dagang' || hajat === 'safar')) bonusSifatJam = 4;
-        if (!isJamGanjil && (hajat === 'nikah' || hajat === 'bangun')) bonusSifatJam = 4;
+        if (isJamGanjil && (hajat === 'dagang' || hajat === 'safar')) bonusSifatJam = 3;
+        if (!isJamGanjil && (hajat === 'nikah' || hajat === 'bangun')) bonusSifatJam = 3;
 
         const daftarIttishal = [
-            { planet: 'Qamar',    skor: 3, ket: 'Lancar safar & umum' },
-            { planet: 'Athorid',  skor: 3, ket: 'Saè èlmo, nolès & akad' },
-            { planet: 'Zuhroh',   skor: 4, ket: 'Lembut, mahabbah & akabin' },
-            { planet: 'Syams',    skor: 4, ket: 'Wibawa & urusan resmi' },
-            { planet: 'Mirrikh',  skor: -4, ket: 'Panas; jhâuwi pasalisiyan' },
-            { planet: 'Musytari', skor: 5, ket: 'Bârâka & hajat rajâ' },
-            { planet: 'Zuhal',    skor: -3, ket: 'Alon; cocok atanè' }
+            { planet: 'Qamar',    skor: 2, ket: 'Lancar safar & umum' },
+            { planet: 'Athorid',  skor: 2, ket: 'Saè èlmo, nolès & akad' },
+            { planet: 'Zuhroh',   skor: 3, ket: 'Lembut, mahabbah & akabin' },
+            { planet: 'Syams',    skor: 3, ket: 'Wibawa & urusan resmi' },
+            { planet: 'Mirrikh',  skor: -3, ket: 'Panas; jhâuwi pasalisiyan' },
+            { planet: 'Musytari', skor: 4, ket: 'Bârâka & hajat rajâ' },
+            { planet: 'Zuhal',    skor: -2, ket: 'Alon; cocok atanè' }
         ];
         let ittishalHari = daftarIttishal[(tglH - 1) % 7];
 
         let isWaktuSahar  = (menitLokal >= 90 && menitLokal < subuhMnt);
         let isAyyamulBidh = [13, 14, 15].includes(tglH);
-        let bonusLathaif  = (isWaktuSahar ? 5 : 0) + (isAyyamulBidh ? 3 : 0);
         let infoLathaif   = isWaktuSahar ? ' • Bâkto Sahar (Mustajab)' : '';
 
         let adabHari = DataKitabMadura.adabLangkahHarian[idxHari];
@@ -768,32 +720,43 @@ class HisabMaduraJS {
             ? "Otama Sanget (Tgl & Arè Sunnah Hijamah/Atambhâ)"
             : (isTglHijamah ? "Saè (Tanggal Sunnah Hijamah)" : (isAyyamulBidh ? "Waspada (Porrama Dârâ Tèngghi)" : "Seddheng / Aman"));
 
-        // 9. Kalkulasi Skor Akhir & Pembentukan Output
-        let skorTanggal = isNahasMtl ? 15 : 75;
-        let skorManzil  = manzil.status === "Sangat Beccè'" ? 92 : (manzil.status === "Beccè'" ? 75 : (manzil.status === 'Seddheng' ? 55 : 20));
-        let skorNabi    = [6, 2, 5].includes(idxNabi) ? 90 : ([0, 4].includes(idxNabi) ? 75 : 40);
+        // 9. Kalkulasi Skor Akhir Proporsional Berbasis Hierarki Rujukan Kitab
+        let skorTanggal   = isNahasMtl ? 30 : (isNahasBln ? 45 : 85);
+        let skorManzil    = manzil.status === "Sangat Beccè'" ? 95 : (manzil.status === "Beccè'" ? 82 : (manzil.status === 'Seddheng' ? 68 : 40));
+        let skorQamariyah = (skorTanggal * 0.5) + (skorManzil * 0.5);
 
-        let poinNeptu  = Math.round(infoNeptu.skor * 0.4) + Math.round(infoNeptu7.skor * 0.5);
-        let poinAnasir = Math.round(bonusAnasir * 0.6);
+        let skorNabi      = [6, 2, 5].includes(idxNabi) ? 92 : ([0, 4].includes(idxNabi) ? 78 : 55);
+        let skorPendukung = (skorNabi * 0.6) + (unsur.skor * 0.4);
 
-        let skorDasar = (skorTanggal * 0.22)
-                + (planet.skor * 0.23)
-                + (skorNabi * 0.15)
-                + (unsur.skor * 0.15)
-                + (dhejeh.skor * 0.10)
-                + (skorManzil * 0.15)
-                + Math.round(bonusHajat * 0.7)
-                + poinNeptu
-                + poinAnasir
-                + penaltiSurya
-                + bonusQamar
-                + bonusBerkahWaktu
-                + penaltiKhali
-                + bonusSifatJam
-                + ittishalHari.skor
-                + bonusLathaif;
+        let penyesuaianHalus = Math.max(-10, Math.min(12,
+            Math.round(bonusHajat * 0.4) +
+            Math.round(infoNeptu.skor * 0.25) +
+            Math.round(bonusAnasir * 0.3) +
+            bonusQamar +
+            bonusBerkahWaktu +
+            penaltiKhali +
+            bonusSifatJam +
+            ittishalHari.skor
+        ));
 
-        let skorAkhir = Math.max(5, Math.min(98, Math.round(skorDasar - (peringatan.length > 0 ? 32 : 0))));
+        let skorDasar = (planet.skor * 0.40)
+                      + (dhejeh.skor * 0.30)
+                      + (skorQamariyah * 0.15)
+                      + (skorPendukung * 0.15)
+                      + penyesuaianHalus;
+
+        let isNahasBerat = isNahasMtl || isNahasBln || isRebbhuWekasan ||
+                           (isTaliwangke && (hajat === 'nikah' || hajat === 'bangun')) ||
+                           (isSamparwangke && hajat === 'safar');
+
+        let potonganPeringatan = 0;
+        if (isNahasBerat) {
+            potonganPeringatan = 25;
+        } else if (peringatan.length > 0) {
+            potonganPeringatan = 10;
+        }
+
+        let skorAkhir = Math.max(10, Math.min(98, Math.round(skorDasar - potonganPeringatan)));
 
         let statusLabel = "Korang Beccè' / Nahas", warnaKartu = 'rose';
         let ringkasan   = "Bâkto ka'dinto korang saè (nahas). Mon ta' parlo ongghu, langkong saè ètunda ka bâkto laèn.";
@@ -826,8 +789,8 @@ class HisabMaduraJS {
                 koreksi_detik: Math.round((matahari.koreksi_bujur + matahari.eot_menit) * 60)
             },
             panduan: {
-                arah_sae: (dhejeh.arah === nagheh.pantangan) ? rijalTerbaik : dhejeh.arah,
-                arah_pantangan: Array.from(new Set([nagheh.pantangan, rijalPantangan])),
+                arah_sae: arahSaeTerpilih,
+                arah_pantangan: semuaPantangan,
                 warna_klambhi: dhejeh.warna, hex_warna: dhejeh.hex, peringatan: peringatan,
                 ikhtiar: DataKitabMadura.ikhtiarTolakBala[idxHari]
             },
@@ -856,7 +819,6 @@ class HisabMaduraJS {
             }
         };
     }
-
 
     daftarPerJamIstiwak(tahun, bulan, tanggal, lintang = -7.01, bujur = 113.86, zonaWaktu = 7, hajat = 'umum', koreksiHijriah = 1, jamInput = '12:00') {
         let [jIn, mIn = 0] = jamInput.split(':').map(Number);
@@ -887,7 +849,6 @@ class HisabMaduraJS {
         let offsetSyuruq = (1440 - matMulai.maghrib_menit) + matSelesai.terbit_menit;
         titikBatas.add(offsetSyuruq);
 
-        // 1. Batas 12 Jam Bintang/Nabi & 5 Segmen Jhèjèh Malam
         let durasiMalam = offsetSyuruq;
         let jamBintangMalam = durasiMalam / 12.0;
         for (let i = 1; i <= 12; i++) {
@@ -898,7 +859,6 @@ class HisabMaduraJS {
         }
         for (let i = 1; i < 5; i++) titikBatas.add(Math.ceil(i * (durasiMalam / 5.0)));
 
-        // 2. Batas 12 Jam Bintang/Nabi & 5 Segmen Jhèjèh Siang
         let durasiSiang = totalMenitSiklus - offsetSyuruq;
         let jamBintangSiang = durasiSiang / 12.0;
         for (let i = 1; i <= 12; i++) {
@@ -909,9 +869,8 @@ class HisabMaduraJS {
         }
         for (let i = 1; i < 5; i++) titikBatas.add(offsetSyuruq + Math.ceil(i * (durasiSiang / 5.0)));
 
-        // 3. Batas Kala Dinah, Subuh, Dhuha, & Jendela Karahah Surya (Mandiri tanpa +1)
         let jdnSiklus = this.masehiToJDN(tglSelesai.getFullYear(), tglSelesai.getMonth() + 1, tglSelesai.getDate());
-        let kalaHari  = DataKitabMadura.kalaDinahData[(jdnSiklus + 2) % 7]; // <-- Ubah dari + 1 menjadi + 2
+        let kalaHari  = DataKitabMadura.kalaDinahData[(jdnSiklus + 2) % 7];
         let kulminasiSelesai = Math.round((12.0 + ((zonaWaktu * 15.0 - bujur) / 15.0) - (matSelesai.eot_menit / 60.0)) * 60);
 
         let sholatSiklus = this.hitungJadwalSholat(tglSelesai.getFullYear(), tglSelesai.getMonth() + 1, tglSelesai.getDate(), lintang, bujur, zonaWaktu);
@@ -936,7 +895,6 @@ class HisabMaduraJS {
             if (off > 0 && off < totalMenitSiklus) titikBatas.add(off);
         }
 
-        // 4. Batas Pergantian Manzil Bulan
         let getManzilAtOffset = (off) => {
             let mAbs = matMulai.maghrib_menit + off;
             let isH2 = mAbs >= 1440;
@@ -1083,13 +1041,11 @@ class HisabMaduraJS {
             let bln = tglCek.getMonth() + 1;
             let tgl = tglCek.getDate();
 
-            // Jika hari pertama, mulai cek dari jam input; jika hari berikutnya, cek siklus penuh mulai pukul 18:05
             let jamMulaiCek = (hariKe === 0) ? jamLokal : '18:05';
             let daftarBlok = this.daftarPerJamIstiwak(thn, bln, tgl, lintang, bujur, zonaWaktu, hajat, koreksiHijriah, jamMulaiCek);
 
             for (let blok of daftarBlok) {
                 if (blok.skor >= 75) {
-                    // Pada hari ke-0, pastikan blok berada setelah jam yang sedang dipilih
                     if (hariKe === 0) {
                         let [bThn, bBln, bTgl] = blok.tgl_masehi.split('-').map(Number);
                         let isHariSebelum = (bThn < tahun) || (bThn === tahun && bBln < bulan) || (bThn === tahun && bBln === bulan && bTgl < tanggal);
