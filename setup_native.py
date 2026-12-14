@@ -200,7 +200,7 @@ public class RealtimeNotifService extends Service {
     public static int koreksiIstiwakDetik = 0;
     public static String daftarJadwal = "Imsak:240,Sobbu:250,Dhuhur:700,Ashar:890,Maghrib:1055,Isya:1125";
     public static String daftarBlok = "";
-    public static String templateJudul = "🕋 {{SHOLAT}} {{JAM_SHOLAT}} WIB | -{{COUNTDOWN}}";
+    public static String templateJudul = "{{SHOLAT}} {{JAM_SHOLAT}} WIB | -{{COUNTDOWN}}";
     public static String templateIsi = "Nyiapaghi petongan bakto Istiwak...";
     public static int menitSholawat = 21;
     public static int persenVolAdzan = 41;
@@ -254,6 +254,10 @@ public class RealtimeNotifService extends Service {
         } catch (Exception ignored) {}
         sedangBunyi = false;
         PengumumanBandaraHelper.stopSemua();
+
+        if (AlarmAlertActivity.instance != null) {
+            AlarmAlertActivity.instance.finish();
+        }
     }
 
     public void putarAudioRaw(String namaRes) {
@@ -313,7 +317,7 @@ public class RealtimeNotifService extends Service {
         return map;
     }
 
-    private String mapNamaSholatKeId(String nm) {
+        private String mapNamaSholatKeId(String nm) {
         String s = nm.toLowerCase(Locale.US).trim();
         if (s.contains("imsak")) return "imsak";
         if (s.contains("sobbu") || s.contains("subuh")) return "subuh";
@@ -324,6 +328,33 @@ public class RealtimeNotifService extends Service {
         if (s.contains("maghrib")) return "maghrib";
         if (s.contains("isya")) return "isya";
         return "";
+    }
+
+    // ---> LETAKKAN DI SINI (TEPAT DI ATAS bangunTeksRealtime) <---
+    private String ambilDaftarSholatAktif(String namaSholatTarget) {
+        String w = namaSholatTarget.toLowerCase(Locale.US);
+        boolean isJumat = (Calendar.getInstance().get(Calendar.DAY_OF_WEEK) == Calendar.FRIDAY);
+
+        if (w.contains("subuh") || w.contains("sobbu") || w.contains("imsak")) {
+            return "Qabliyah Isya' • Isya' • Ba'diyah Isya' • Tahajud • Tasbih • Taubat • Hajat • Istikharah • Birrul Walidain • Lidaf'il Bala • Mutlak • Witir • Qabliyah Sobbu • Sobbu";
+        } else if (w.contains("thulu") || w.contains("terbit") || w.contains("syuruq") || w.contains("dhuha")) {
+            return "Qabliyah Sobbu • Sobbu • Dhuha • Mutlak";
+        } else if (w.contains("dhuhur") || w.contains("dzuhur") || w.contains("juma")) {
+            if (isJumat || w.contains("juma")) {
+                return "Dhuha • Mutlak • Qabliyah Juma'at • Juma'at • Ba'diyah Juma'at • Qabliyah Dhuhur • Dhuhur • Ba'diyah Dhuhur";
+            }
+            return "Dhuha • Mutlak • Qabliyah Dhuhur • Dhuhur • Ba'diyah Dhuhur";
+        } else if (w.contains("asar") || w.contains("ashar")) {
+            if (isJumat) {
+                return "Qabliyah Juma'at • Juma'at • Ba'diyah Juma'at • Qabliyah Dhuhur • Dhuhur • Ba'diyah Dhuhur • Qabliyah Asar • Asar";
+            }
+            return "Qabliyah Dhuhur • Dhuhur • Ba'diyah Dhuhur • Mutlak • Qabliyah Asar • Asar";
+        } else if (w.contains("maghrib")) {
+            return "Qabliyah Asar • Asar • Qabliyah Maghrib • Maghrib • Ba'diyah Maghrib • Awwabin";
+        } else if (w.contains("isya")) {
+            return "Qabliyah Maghrib • Maghrib • Ba'diyah Maghrib • Awwabin • Qabliyah Isya' • Isya' • Ba'diyah Isya' • Tahajud • Tasbih • Taubat • Hajat • Istikharah • Birrul Walidain • Lidaf'il Bala • Mutlak • Witir";
+        }
+        return "Mutlak";
     }
 
     private String[] bangunTeksRealtime() {
@@ -503,15 +534,16 @@ public class RealtimeNotifService extends Service {
                             String barisAkhirBln = (p.length >= 12 && !p[11].trim().isEmpty()) ? (p[11].trim() + "\\n") : "";
                             String barisUnsur    = (p.length >= 13 && !p[12].trim().isEmpty()) ? ("🌿 Unsur Alam: " + p[12].trim() + "\\n") : "";
                             String ikonSkor      = (skor >= 85) ? "🟢" : (skor >= 75 ? "🔵" : (skor >= 50 ? "🟡" : "🔴"));
+                            String barisSholatNative = "" + ambilDaftarSholatAktif(namaTarget) + "\\n";
 
-                            isiFinal = ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\\n" +
-                                       "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
-                                       barisAkhirBln +
-                                       "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
-                                       "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
-                                       barisUnsur +
-                                       p[10];
-
+                            isiFinal = barisSholatNative +
+                                    ikonSkor + " " + skor + "% " + p[3] + " ⏱️" + sisaBlokStr + "\\n" +
+                                    "📅" + p[4] + ", " + p[5] + " 🕑" + teksIstiwak + " WIS\\n" +
+                                    barisAkhirBln +
+                                    "🧭 Saè: " + p[6] + " • Jhâuwi: " + p[7] + "\\n" +
+                                    "👕 Bhârna: " + p[8] + " (" + p[9] + ")\\n" +
+                                    barisUnsur +
+                                    p[10];
                             break;
                         }
                     } catch (Exception ignored) {}
@@ -732,6 +764,62 @@ public class MainActivity extends BridgeActivity {
 
 with open(os.path.join(pkg, "MainActivity.java"), "w", encoding="utf-8") as f:
     f.write(main_java)
+
+
+# 4b. Tulis AlarmAlertActivity.java (Dialog Pertanyaan Native Android - Stop Suara Saja)
+alert_java = """package net.barokaallah.sembilannaga;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.content.Intent;
+import android.os.Build;
+import android.os.Bundle;
+import android.view.WindowManager;
+
+public class AlarmAlertActivity extends Activity {
+    public static AlarmAlertActivity instance = null;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        instance = this;
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) {
+            setShowWhenLocked(true);
+            setTurnScreenOn(true);
+        } else {
+            getWindow().addFlags(
+                WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED |
+                WindowManager.LayoutParams.FLAG_TURN_SCREEN_ON |
+                WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON
+            );
+        }
+
+        new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Light_Dialog_Alert)
+            .setMessage("Ambuwâghi Notif Panikâ?")
+            .setCancelable(false)
+            .setPositiveButton("Engghi", (dialog, which) -> {
+                RealtimeNotifService.stopAudio();
+                Intent stopIntent = new Intent(this, RealtimeNotifService.class);
+                stopIntent.setAction("STOP_AUDIO");
+                startService(stopIntent);
+                finish();
+            })
+            .setNegativeButton("Bunten", (dialog, which) -> finish())
+            .show();
+    }
+
+    @Override
+    protected void onDestroy() {
+        instance = null;
+        super.onDestroy();
+    }
+}
+"""
+
+with open(os.path.join(pkg, "AlarmAlertActivity.java"), "w", encoding="utf-8") as f:
+    f.write(alert_java)
+
 
 # 5. Perbarui AndroidManifest.xml (termasuk <queries> agar TTS terbaca di Android 11+)
 m_path = "android/app/src/main/AndroidManifest.xml"
