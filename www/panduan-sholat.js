@@ -1746,15 +1746,15 @@ function perbaruiBannerNotifSholat() {
         : `📋 Tampilkan Semua Sholat (${DAFTAR_SHOLAT.length})`;
 
     wadahBanner.innerHTML =
-        `<div class="rounded-3 border border-white border-opacity-25 overflow-hidden" style="background: transparent;">` +
+        `<div class="rounded-3 border border-white border-opacity-25 overflow-hidden" style="background-color:rgba(0,0,0,.41); ">` +
             `<div class="table-responsive">` +
-                `<table class="table table-sm table-borderless align-middle mb-0 text-white" style="font-size: 10px; --bs-table-bg: transparent;">` +
+                `<table class="table table-sm table-borderless align-middle mb-0 text-white" style="font-size: 11px; --bs-table-bg: transparent;">` +
                     `<thead class="border-bottom border-white border-opacity-25 text-white text-uppercase">` +
                         `<tr>` +
                             `<th class="text-center text-white" style="width: 24px;">NO</th>` +
                             `<th class="text-start text-white">NAMA</th>` +
                             `<th class="text-start text-white">ROKAAT</th>` +
-                            `<th class="text-start text-white">SURAT</th>` +
+                            `<th class="text-start text-white">BACAAN SURAT TIAP ROKAAT</th>` +
                         `</tr>` +
                     `</thead>` +
                     `<tbody>` +

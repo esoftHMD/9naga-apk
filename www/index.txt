@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="mad">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>9Naghâh — BarokaAllah</title>
+    
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00595c">
+    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="apple-touch-icon" href="logo.png">
+    
+    <!-- Bootstrap 5 Lokal & Mesin Hisab JS -->
+    <link rel="stylesheet" href="bootstrap.min.css">
+    <script src="bootstrap.bundle.min.js" defer></script>
+    <script src="hisab-madura.js"></script>
+    <script src="referensi-kitab.js"></script>
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-grad-tosca"> 
+
+<div class="app-shell">
+
+    <!-- HEADER + LIVE CLOCK -->
+    <div class="pt-3 px-3 pb-4">
+        <div class="d-flex justify-content-between align-items-center gap-2">
+            <a href="index.html" title="Bâli ka Halaman Otama (Samangkèn)" class="d-inline-flex align-items-center gap-2 text-decoration-none text-white shrink-0">
+                <img src="logo.png" alt="Logo 9Naga" width="38" height="38" class="rounded-3 bg-white p-1 shadow-sm border">
+                <div class="lh-1">
+                    <h1 class="h6 fw-bold mb-1">9Naghâh</h1>
+                    <small class="text-white-50" style="font-size: 11px;">BarokaAllah</small>
+                </div>
+            </a>
+
+            <!-- MENU IKON POJOK KANAN ATAS (Area Sentuh Lega untuk HP) -->
+            <div class="header-nav-pill d-flex align-items-center gap-1 p-1">
+                <!-- 1. Tombol Stop Audio (Muncul hanya saat audio berbunyi) -->
+                <button type="button" id="btn-stop-sholawat" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-danger btn-sm d-none rounded-pill d-inline-flex align-items-center justify-content-center" style="min-width: 40px; min-height: 40px;">
+                    ⏹
+                </button>
+
+                <!-- 2. Tombol Notifikasi Live -->
+                <button type="button" id="btn-notif-waktu" onclick="aktifkanNotifWaktu()" title="Notifikasi Obâna Bâkto" class="btn btn-link text-warning position-relative text-decoration-none d-inline-flex align-items-center justify-content-center rounded-circle fs-5" style="min-width: 42px; min-height: 42px;">
+                    🔔
+                    <span id="status-notif-titik" class="position-absolute p-1 bg-success border border-light rounded-circle" style="top: 8px; right: 8px;"></span>
+                </button>
+
+                <!-- 3. Tombol Buka/Tutup Form Pengaturan -->
+                <button type="button" id="btn-toggle-form" onclick="toggleFormHisab()" title="Ator Tanggal, Hajat & GPS" class="btn btn-link text-white text-decoration-none d-inline-flex align-items-center justify-content-center rounded-circle fs-5" style="min-width: 42px; min-height: 42px;">
+                    ⚙️
+                </button>
+
+                <!-- 4. Menu Titik Tiga (Menampung Fitur Tambahan) -->
+                <div class="dropdown">
+                    <button class="btn btn-link text-white text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center rounded-circle fs-5" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Lainnya" style="min-width: 42px; min-height: 42px;">
+                        ⋮
+                    </button>
+                    <ul class="dropdown-menu dropdown-menu-end shadow border-0">
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="setWaktuSekarang()">
+                                🕒 Bâkto Samangkèn (Reset)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="lompatKeWaktuTerbaik()">
+                                ⚡ Bâkto Saè Saterrossa
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="bukaDaftarWaktuSae()">
+                                ✨ Daftar Bâkto Saè (30 Arè)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="bukaModalRujukan('ref-1')">
+                                📜 Tabel Rujukan Kitab
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li>
+                            <button type="button" id="btn-install-pwa" class="dropdown-item py-2 px-3 d-none text-success fw-bold">
+                                📲 Install Aplikasi
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" id="btn-update-pwa" class="dropdown-item py-2 px-3 d-none text-primary fw-bold">
+                                🔄 Anyarraghi Versi (Update)
+                            </button>
+                        </li>
+                        <li>
+                            <button type="button" class="dropdown-item py-2 px-3" onclick="togglePreviewNotif()">
+                                🔔 Cek Tampilan Notif
+                            </button>
+                        </li>
+                        <li><hr class="dropdown-divider my-1"></li>
+                        <li class="px-3 py-1">
+                            <span class="d-block text-muted mb-1" style="font-size: 11px;">🔠 Okoran Tolèsan</span>
+                            <div class="btn-group btn-group-sm w-100" role="group">
+                                <button type="button" onclick="ubahUkuranFont(-1); event.stopPropagation();" class="btn btn-outline-secondary fw-bold">A-</button>
+                                <button type="button" onclick="ubahUkuranFont(0); event.stopPropagation();" class="btn btn-outline-secondary" id="label-ukuran-font">100%</button>
+                                <button type="button" onclick="ubahUkuranFont(1); event.stopPropagation();" class="btn btn-outline-secondary fw-bold">A+</button>
+                            </div>
+                        </li>
+
+                    </ul>
+                </div>
+            </div>
+
+
+            
+        </div>
+
+        
+
+                <!-- LIVE CLOCK BERJALAN + KOMPAS FALAK, KA'BAH & PANDUAN SHOLAT -->
+        <div class="m-0 p-2">
+            
+            <!-- BARIS ATAS: KOMPAS MINI (KIRI) — KA'BAH BESAR (TENGAH) — PANDUAN SHOLAT ASWAJA (KANAN) -->
+            <div class="d-flex align-items-center justify-content-between">
+                
+                <!-- Kiri: Kompas Mini Digital Falak -->
+                <button type="button" id="btn-kompas-mini" onclick="bukaModalKompasKiblat()" title="Kompas Digital Falak — Arah Kiblat" class="btn p-0 m-0 btn-sm text-white no-border rounded-3 d-flex flex-column align-items-center justify-content-center position-relative" style="background: rgba(255,255,255,0.0); min-width: 41px; margin-bottom: -11px !important;">
+                    <div class="position-relative d-flex align-items-center justify-content-center" style="width: 41px; height: 41px;">
+                        <svg id="svg-kompas-mini-piringan" width="41" height="41" viewBox="0 0 32 32" fill="none" style="transition: transform 0.15s ease-out; will-change: transform;">
+                            <circle cx="16" cy="16" r="14" stroke="#5eead4" stroke-width="1.5" stroke-dasharray="2 2"/>
+                            <circle cx="16" cy="16" r="11" stroke="rgba(94, 234, 212, 0.4)" stroke-width="0.8"/>
+                            <!-- Penanda Utara (Merah) -->
+                            <polygon points="16,2 14.2,6 17.8,6" fill="#ef4444"/>
+                            <!-- Penanda Arah Kiblat (Emas) -->
+                            <g id="grup-penanda-kiblat-mini" style="transform-origin: 16px 16px; transform: rotate(294deg);">
+                                <line x1="16" y1="16" x2="16" y2="4.5" stroke="#facc15" stroke-width="1.6" stroke-linecap="round"/>
+                                <circle cx="16" cy="4.5" r="2.2" fill="#facc15"/>
+                            </g>
+                            <circle cx="16" cy="16" r="2" fill="#ffffff"/>
+                        </svg>
+                    </div>
+                    <span id="label-kompas-mini" class="mt-1 fw-bold font-mono text-warning" style="font-size: 9.5px; line-height: 1;">Kiblat</span>
+                </button>
+
+                <!-- Tengah: Ikon Ka'bah Agak Besar -->
+                <div class="d-flex flex-column align-items-center justify-content-center px-2" style="filter: drop-shadow(0 3px 6px rgba(0,0,0,0.45));">
+                    <svg width="66" height="66" viewBox="0 0 64 64" fill="none" xmlns="http://w3.org">
+                        <ellipse cx="32" cy="57" rx="22" ry="4" fill="rgba(0,0,0,0.35)"/>
+                        <polygon points="12,18 32,26 32,54 12,46" fill="#18181b" stroke="#52525b" stroke-width="1"/>
+                        <polygon points="52,18 32,26 32,54 52,46" fill="#09090b" stroke="#3f3f46" stroke-width="1"/>
+                        <polygon points="32,11 52,18 32,26 12,18" fill="#27272a" stroke="#71717a" stroke-width="1"/>
+                        <!-- Sabuk Emas Kiswah -->
+                        <polygon points="12,24 32,32 32,36 12,28" fill="#facc15"/>
+                        <polygon points="52,24 32,32 32,36 52,28" fill="#eab308"/>
+                        <!-- Kaligrafi Emas -->
+                        <line x1="16" y1="27.5" x2="28" y2="32.3" stroke="#fef9c3" stroke-width="1.1" stroke-dasharray="2 2"/>
+                        <line x1="48" y1="27.5" x2="36" y2="32.3" stroke="#fef9c3" stroke-width="1.1" stroke-dasharray="2 2"/>
+                        <!-- Pintu Ka'bah -->
+                        <polygon points="38,37 44,34.5 44,47 38,49.5" fill="#facc15" stroke="#fef9c3" stroke-width="0.6"/>
+                    </svg>
+                </div>
+
+                <!-- Kanan: Tombol Panduan Sholat Ahlus Sunnah wal Jama'ah -->
+                <button type="button" onclick="bukaModalPanduanSholat()" title="Panduan Sholat Ahlus Sunnah wal Jama'ah" class="btn btn-sm text-white no-border rounded-3 px-2 py-1 d-flex flex-column align-items-center justify-content-center" style="background: rgba(255,255,255,0.); min-width: 41px; min-height: 41px;  margin-bottom: -11px !important;">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#5eead4" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/>
+                        <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/>
+                        <path d="M12 7l1.2 2.4 2.6.4-1.9 1.8.5 2.6-2.4-1.2-2.4 1.2.5-2.6-1.9-1.8 2.6-.4z" fill="#facc15" stroke="none"/>
+                    </svg>
+                    <span class="mt-1 fw-bold font-mono text-warning" style="font-size: 9.5px; line-height: 1;">Panduan</span>
+                </button>
+
+            </div>
+            <!-- INFO TANGGAL HARI INI -->
+            <div class="mb-2 pb-2 border-bottom border-white border-opacity-10 text-center">
+                <div id="live-tgl-masehi" class="fw-semibold text-white">...</div>
+                <div id="live-tgl-hijriah" class="fw-semibold text-warning">...</div>
+            </div>
+            <!-- BARIS TENGAH: JAM WIB | COUNTDOWN SHOLAT | JAM ISTIWAK -->
+            <div class="row g-1 align-items-center font-mono">
+                <div class="col-4 text-start">
+                    <span class="d-block text-uppercase text-white-50 font-sans" style="font-size: 10px;">Jhâm WIB</span>
+                    <span id="live-lokal" class="fs-6 fw-bold text-white">--:--:--</span>
+                </div>
+                <div class="col-4 text-center border-start border-end border-white border-opacity-25 px-1">
+                    <span id="sholat-berikut-nama" class="d-block text-info fw-bold font-sans text-truncate" style="font-size: 10px;">--</span>
+                    <span id="sholat-berikut-sisa" class="fw-bold text-white" style="font-size: 13px;">--:--:--</span>
+                </div>
+                <div class="col-4 text-end">
+                    <span class="d-block text-uppercase text-warning font-sans" style="font-size: 10px;">Jhâm Istiwak</span>
+                    <span id="live-istiwak" class="fs-6 fw-bold text-warning">--:--:--</span>
+                </div>
+            </div>
+
+            <!-- GRID 8 WAKTU SHOLAT HARI INI (SESUAI GPS) -->
+            <div id="live-grid-sholat" class="row g-1 mt-2 pt-2 border-top border-white border-opacity-10 text-center"></div>
+        </div>
+
+
+
+    </div>
+
+
+    <!-- FORM INPUT PENCARIAN (Tersembunyi secara default) -->
+    <div id="wadah-form-hisab" class="d-none bg-toska px-0 pb-4">
+        <form id="form-hisab" onsubmit="prosesHitung(event)" class="p-3 bg-light rounded-4 shadow-sm">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <span class="fw-bold text-toska" style="font-size: 11px;">⚙️ Ator Tanggal, Hajat & Lokasi</span>
+                <button type="button" onclick="toggleFormHisab()" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
+            </div>
+            <div class="row g-2 mb-2">
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Tanggal Masehi</label>
+                    <input type="date" id="input-tanggal" class="form-control form-control-sm">
+                </div>
+                <div class="col-6">
+                    <label class="form-label small fw-semibold text-secondary mb-1">Jhâm (WIB)</label>
+                    <input type="time" id="input-jam" class="form-control form-control-sm">
+                </div>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small fw-semibold text-secondary mb-1">Tojjhuwân / Hajat</label>
+                <select id="input-hajat" class="form-select form-select-sm">
+                    <option value="umum">Kabhutoan Umum / Kalowar Bengko</option>
+                    <option value="nikah">Akad Nikah / Bâkalan</option>
+                    <option value="dagang">Adâghâng / Mokka' Usaha Anyar</option>
+                    <option value="safar">Ajhâlân Jhâu (Safar)</option>
+                    <option value="bangun">Maddek Bengko / Ngallè</option>
+                    <option value="melaut">Alajâr / Nyarè Jhuko' (Tasè')</option>
+                </select>
+            </div>
+
+            <details open class="small text-secondary bg-white p-2 rounded border mb-3">
+                <summary class="cursor-pointer fw-semibold text-toska">Ator Lokasi GPS & Koreksi Hijriah</summary>
+                <div class="mt-2 pt-2 border-top">
+                    <div class="row g-2 align-items-end mb-2">
+                        <div class="col-4">
+                            <label class="form-label mb-1" style="font-size: 11px;">Lat</label>
+                            <input type="number" step="any" id="input-lat" value="-7.01" class="form-control form-control-sm text-center">
+                        </div>
+                        <div class="col-4">
+                            <label class="form-label mb-1" style="font-size: 11px;">Lon</label>
+                            <input type="number" step="any" id="input-lon" value="113.86" class="form-control form-control-sm text-center">
+                        </div>
+                        <div class="col-4">
+                            <button type="button" onclick="ambilGPS()" title="Ghuna'aghi Lokasi GPS Samangkèn" class="btn btn-outline-secondary btn-sm w-100 fw-semibold">
+                                📍 GPS
+                            </button>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label mb-1">Koreksi Kalender Hijriah</label>
+                        <select id="input-koreksi" onchange="simpanKoreksiBulanIni()" class="form-select form-select-sm">
+                            <option value="3">+3 Arè (Maju 3 Arè)</option>
+                            <option value="2">+2 Arè (Maju 2 Arè)</option>
+                            <option value="1" selected>+1 Arè (Rukyat / NU Madura)</option>
+                            <option value="0">0 Arè (Hisab Standar)</option>
+                            <option value="-1">-1 Arè (Mundur 1 Arè)</option>
+                            <option value="-2">-2 Arè (Mundur 2 Arè)</option>
+                            <option value="-3">-3 Arè (Mundur 3 Arè)</option>
+                        </select>
+                        <small id="info-simpan-koreksi" class="text-muted d-block mt-1" style="font-size: 11px;"></small>
+                    </div>
+                </div>
+                <div class="mb-2 pt-2 border-top">
+                        <label class="form-label fw-bold text-toska mb-1">🔊 Ator Sowara Sholawat & Adzan</label>
+                        
+                        <div class="row g-2 align-items-center mb-2">
+                            <div class="col-7">
+                                <label class="form-label mb-0" style="font-size: 11px;">Sholawat Sabellunna Adzan</label>
+                            </div>
+                            <div class="col-5">
+                                <div class="input-group input-group-sm">
+                                    <input type="number" id="input-menit-sholawat" min="0" max="60" value="21" onchange="simpanSetelanAudio()" class="form-control text-center">
+                                    <span class="input-group-text px-1" style="font-size: 10px;">mnt</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-2">
+                            <div class="d-flex justify-content-between" style="font-size: 11px;">
+                                <span>Volume Sholawat & Adzan</span>
+                                <strong id="label-vol-adzan" class="text-toska">41%</strong>
+                            </div>
+                            <input type="range" id="input-vol-adzan" min="0" max="100" value="41" oninput="updateLabelVolume()" onchange="simpanSetelanAudio()" class="form-range">
+                        </div>
+
+
+                        <div class="d-flex gap-1">
+                            <button type="button" onclick="tesSuaraNative('sholawat')" title="Tes Sowara Sholawat" class="btn btn-outline-success btn-sm px-2 flex-fill">
+                                🔊 Sholawat
+                            </button>
+                            <button type="button" onclick="tesSuaraNative('adzan')" title="Tes Sowara Adzan" class="btn btn-outline-primary btn-sm px-2 flex-fill">
+                                🕌 Adzan
+                            </button>
+                            <button type="button" onclick="stopAudioSholawat()" title="Ambuwâghi Sowara" class="btn btn-outline-danger btn-sm px-2">
+                                ⏹
+                            </button>
+                        </div>
+                    </div>
+                    <!-- PANEL PENGATURAN PENGINGAT SUARA BANDARA (BAHASA MADURA) -->
+                    <div class="mt-3 pt-3 border-top">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <strong class="text-toska small">🔔 Ator Pèngèt Oca’an (Sabellunna Sholawat & Skor Jhâm)</strong>
+                            <button type="button" onclick="stopPengumuman9Naga()" class="btn btn-outline-danger btn-sm py-0 px-2" title="Ambuwâghi Oca’an">
+                                ⏹️ Ambu
+                            </button>
+                            <button type="button" onclick="resetTeksPengingatMadura()" class="btn btn-outline-secondary btn-sm py-0 px-2">🔄 Reset</button>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mb-2 small">
+                            <label for="input-menit-pengingat" class="text-secondary mb-0">Pèngèt Sabellunna Sholawat</label>
+                            <div class="input-group input-group-sm" style="width: 120px;">
+                                <input type="number" id="input-menit-pengingat" class="form-control text-center fw-bold" min="1" max="60" value="5" onchange="simpanSetelanPengingat()">
+                                <span class="input-group-text">mnt</span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3 small">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <label for="input-vol-pengingat" class="text-secondary mb-0">Volume Bel & Oca’an Pèngèt</label>
+                                <span id="label-vol-pengingat" class="fw-bold text-toska">21%</span>
+                            </div>
+                            <input type="range" id="input-vol-pengingat" class="form-range" min="0" max="100" value="21" oninput="updateLabelPengingat()" onchange="simpanSetelanPengingat()">
+                        </div>
+
+                        <div id="wadah-list-pengingat" class="d-flex flex-column gap-2"></div>
+                    </div>
+
+
+
+            </details>
+
+            <button type="submit" class="btn btn-toska btn-sm fw-bold w-100 d-inline-flex align-items-center justify-content-center gap-1 py-2">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="10" y2="10"/><line x1="12" y1="10" x2="14" y2="10"/><line x1="16" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="10" y2="14"/><line x1="12" y1="14" x2="14" y2="14"/><line x1="16" y1="14" x2="16" y2="18"/><line x1="8" y1="18" x2="14" y2="18"/></svg>
+                <span>Ètong Bâkto</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- PRATINJAU TAMPILAN NOTIFIKASI (REAL-TIME, TERSEMBUNYI SECARA DEFAULT) -->
+    <div id="preview-notif-box" class="d-none bg-toska px-0 pb-4">
+        <div class="p-3 bg-light rounded-3 shadow-sm border border-secondary border-opacity-25" style="font-size: 12px;">
+            <div class="d-flex justify-content-between align-items-center border-bottom pb-2 mb-2">
+                <span class="fw-bold text-toska" style="font-size: 11px;">🔔 Pratinjau Tampilan Notifikasi</span>
+                <button type="button" onclick="togglePreviewNotif()" class="btn-close" style="font-size: 9px;" aria-label="Totop"></button>
+            </div>
+            <div id="preview-notif-judul" class="fw-bold text-dark mb-1">...</div>
+            <div id="preview-notif-isi" class="text-secondary lh-sm" style="white-space: pre-line; font-size: 11px;">...</div>
+        </div>
+    </div>
+
+
+
+
+    <!-- WADAH UTAMA HASIL RENDER -->
+    <div id="hasil-container" class="p-1 bg-white rounded-top-3 position-relative" style="margin-top: -12px;"></div>
+
+
+        
+
+
+    <!-- WADAH MODAL RUJUKAN (Diisi oleh referensi-kitab.js) -->
+    <div id="wadah-modal-rujukan"></div>
+
+    <!-- MODAL DAFTAR WAKTU TERBAIK 30 HARI -->
+    <div class="modal fade" id="modalWaktuSae" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0">✨ Pèlèyan Bâkto Palèng Saè</h5>
+                        <small class="text-white-50" style="font-size:11px;" id="subjudul-waktu-sae">30 Arè Ka Adâ’</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="p-2 bg-light border-bottom d-flex gap-1">
+                    <button type="button" id="btn-filter-sae-75" onclick="saringModalSae(75, this)" class="btn btn-toska btn-sm fw-bold flex-fill btn-filter-sae" style="font-size: 11px;">
+                        Sakabbhina (≥ 75%)
+                    </button>
+                    <button type="button" id="btn-filter-sae-85" onclick="saringModalSae(85, this)" class="btn btn-outline-success btn-sm fw-bold flex-fill btn-filter-sae" style="font-size: 11px;">
+                        🟢 Sangat Beccè’ (≥ 85%)
+                    </button>
+                </div>
+                <div class="modal-body p-0 small">
+                    <table class="table table-sm mb-0 small">
+                        <tbody id="isi-modal-waktu-sae"></tbody>
+                    </table>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <span class="me-auto text-muted" style="font-size: 11px;" id="info-jumlah-sae"></span>
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL KOMPAS KIBLAT -->
+    <div class="modal fade" id="modalKompasKiblat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <h5 class="modal-title fs-6 fw-bold mb-0">🧭 Kompas Digital Falak (Kiblat)</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="modal-body text-center py-4">
+                    <div class="position-relative mx-auto mb-3 d-flex align-items-center justify-content-center rounded-circle border border-4 border-secondary shadow" style="width: 170px; height: 170px; background: radial-gradient(circle, #f8fafc 60%, #e2e8f0 100%);">
+                        <div id="piringan-kompas-dinamis" class="position-relative w-100 h-100 d-flex align-items-center justify-content-center" style="transition: transform 0.15s ease-out;">
+                            <span class="position-absolute fw-bold text-danger" style="top: 6px; font-size: 12px;">U</span>
+                            <span class="position-absolute fw-bold text-secondary" style="bottom: 6px; font-size: 12px;">S</span>
+                            <span class="position-absolute fw-bold text-secondary" style="right: 8px; font-size: 12px;">T</span>
+                            <span class="position-absolute fw-bold text-secondary" style="left: 8px; font-size: 12px;">B</span>
+                            <div id="jarum-kiblat-statis" class="position-absolute w-100 h-100 d-flex flex-column align-items-center" style="transform: rotate(294deg);">
+                                <span style="margin-top: 14px; font-size: 41px;">🕋</span>
+                                <div style="width: 3px; height: 48px; background: #00595c; border-radius: 2px;"></div>
+                            </div>
+                        </div>
+                        <div class="position-absolute rounded-circle bg-dark border border-2 border-white" style="width: 12px; height: 12px;"></div>
+                    </div>
+
+                    <div id="info-derajat-kiblat" class="fw-bold text-toska fs-5 mb-1">294.0° (Bârâ' Dâjâ)</div>
+                    <small id="info-koordinat-kiblat" class="text-muted d-block mb-2">GPS: -7.0100, 113.8600</small>
+                    <div id="status-sensor-kompas" class="small">
+                        <span class="badge bg-light text-dark border">Posisi HP rata (horizontal) ka'angghuy sensor falak</span>
+                    </div>
+                </div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PANDUAN SHOLAT AHLUS SUNNAH WAL JAMA'AH -->
+    <div class="modal fade" id="modalPanduanSholat" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska py-2">
+                    <div>
+                        <h5 class="modal-title fs-6 fw-bold mb-0">📖 Panduan Sholat Aswaja</h5>
+                        <small class="text-white-50" style="font-size:11px;">Ahlus Sunnah wal Jama'ah (Madzhab Syafi'i)</small>
+                    </div>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="modal-body small" id="isi-panduan-sholat"></div>
+                <div class="modal-footer bg-light py-2">
+                    <button type="button" class="btn btn-dark btn-sm px-3" data-bs-dismiss="modal">Totop</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="config-state.js"></script>
+<script src="audio-manager.js"></script>
+<script src="notif-audio.js"></script>
+<script src="pengingat-manager.js"></script>
+<script src="kompas.js"></script>
+<script src="panduan-sholat.js"></script>
+<script src="hisab-render.js"></script>
+<script src="notifikasi-live.js"></script>
+<script src="pwa-init.js"></script>
+<script src="kalender-hijriah.js"></script>
+</body>
+</html>

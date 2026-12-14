@@ -111,9 +111,23 @@ function updateLiveClock() {
 
 function formatNotifTerpadu(opt) {
     let judul = `🕋 ${opt.namaSholat} ${opt.jamSholat} WIB | -${opt.sisaSholat}`;
+
+    // Ambil daftar sholat aktif sesuai waktu sholat berikutnya (dari panduan-sholat.js)
+    let barisSholatAktif = "";
+    if (typeof ambilDaftarSholatSesuaiWaktu === "function") {
+        const daftarAktif = ambilDaftarSholatSesuaiWaktu(opt.namaSholat);
+        if (daftarAktif && daftarAktif.length > 0) {
+            const namaRingkas = daftarAktif.map(s =>
+                typeof ringkasNamaSholat === "function" ? ringkasNamaSholat(s.label) : s.label
+            );
+            barisSholatAktif = `${namaRingkas.join(" • ")}\n`;
+        }
+    }
+
     let barisPeringatan = opt.barisAkhirBulan ? `${opt.barisAkhirBulan}\n` : "";
-    let isi   = `${opt.ikonStatus} ${opt.skor}% ${opt.status} ⏱️Karè ${opt.infoDurasi}\n` +
+    let isi   = barisSholatAktif +
                 `📅${opt.infoWaktu}, ${opt.tglHijriah} 🕑${opt.jamIstiwak} WIS\n` +
+                `${opt.ikonStatus} ${opt.skor}% ${opt.status} ⏱️Karè ${opt.infoDurasi}\n` +
                 barisPeringatan +
                 `🧭Saè: ${opt.arahSae} • Jhâuwi: ${opt.arahJauwi}\n` +
                 `👕Bhârna: ${opt.warnaUtama} (${opt.warnaHariPasaran})\n` +
@@ -121,6 +135,7 @@ function formatNotifTerpadu(opt) {
                 `${opt.ringkasanKaya}`;
     return { judul, isi };
 }
+
 
 function cekPerubahanWaktuNotif(kirimLangsung = false) {
     const isNativeAndroid  = (typeof window.Android9Naga !== "undefined" && typeof layananNativeAktif !== "undefined" && layananNativeAktif);

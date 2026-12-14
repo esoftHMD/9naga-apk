@@ -1,16 +1,24 @@
-function toggleFormHisab() {
-    const wadahForm = document.getElementById('wadah-form-hisab');
-    const btnEl     = document.getElementById('btn-toggle-form');
-    if (!wadahForm || !btnEl) return;
+let modalFormHisabBS = null;
 
-    const sedangTutup = wadahForm.classList.contains('d-none');
-    if (sedangTutup) {
-        wadahForm.classList.remove('d-none');
-        btnEl.classList.add('aktif');
-        wadahForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } else {
-        wadahForm.classList.add('d-none');
-        btnEl.classList.remove('aktif');
+function toggleFormHisab() {
+    const modalEl = document.getElementById('modalFormHisab');
+    if (!modalEl) return;
+
+    if (!modalFormHisabBS && window.bootstrap) {
+        modalFormHisabBS = new bootstrap.Modal(modalEl);
+        // Hentikan audio pratinjau sholawat/adzan/pengingat saat popup ditutup
+        modalEl.addEventListener('hidden.bs.modal', () => {
+            if (typeof stopAudioSholawat === 'function') stopAudioSholawat();
+            if (typeof stopPengumuman9Naga === 'function') stopPengumuman9Naga();
+        });
+    }
+
+    if (modalFormHisabBS) {
+        if (modalEl.classList.contains('show')) {
+            modalFormHisabBS.hide();
+        } else {
+            modalFormHisabBS.show();
+        }
     }
 }
 
@@ -476,16 +484,31 @@ function prosesHitung(event) {
             <div class="p-2 rounded-3 border border-white border-opacity-25 text-center small" style="background: rgba(0,0,0,0.18);">
                 <strong class="d-block">${formatTanggalMasehi(tglInput)}</strong>
                 <div class="border-top border-white border-opacity-10 pt-1 mt-1 fw-bold">${v.info_waktu} — ${v.tgl_hijriah}</div>
-                <div class="d-flex justify-content-between align-items-center border-top border-white border-opacity-10 pt-2 mt-2 font-mono text-start">
+                                <div class="d-flex justify-content-between align-items-center border-top border-white border-opacity-10 pt-2 mt-2 font-mono text-start gap-1">
                     <div>
-                        <span class="d-block text-uppercase opacity-75 font-sans">Jhâm Lokal</span>
+                        <span class="d-block text-uppercase opacity-75 font-sans" style="font-size: 10px;">Jhâm Lokal</span>
                         <strong>${jamInput} WIB</strong>
                     </div>
+
+                    <!-- 3 IKON AKSI CEPAT DI TENGAH JAM -->
+                    <div class="d-flex align-items-center justify-content-center gap-2 font-sans">
+                        <button type="button" onclick="setWaktuSekarang()" title="Bâkto Samangkèn (Reset)" class="btn btn-sm text-white no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
+                            🕒
+                        </button>
+                        <button type="button" onclick="lompatKeWaktuTerbaik()" title="Bâkto Saè Saterrossa" class="btn btn-sm text-warning no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
+                            ⚡
+                        </button>
+                        <button type="button" onclick="bukaDaftarWaktuSae()" title="Daftar Bâkto Saè (30 Arè)" class="btn btn-sm text-white no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
+                            ✨
+                        </button>
+                    </div>
+
                     <div class="text-end">
-                        <span class="d-block text-uppercase font-sans">Jhâm Istiwak</span>
+                        <span class="d-block text-uppercase opacity-75 font-sans" style="font-size: 10px;">Jhâm Istiwak</span>
                         <strong>${v.jam_istiwak}</strong>
                     </div>
                 </div>
+
             </div>
 
             <div class="mt-3 d-flex justify-content-between align-items-center gap-2">
@@ -594,13 +617,17 @@ function prosesHitung(event) {
             ${htmlPeringatan}
 
             <details class="p-2 my-2 rounded-3 border-top small border-white bg-light text-dark">
-                <summary class="fw-bold text-toska cursor-pointer py-1">
-                    📜 Rincian 22 Pètongan Kitab
+                <summary class="fw-bold text-toska cursor-pointer py-0 d-flex justify-content-between align-items-center">
+                    <span>📜 Rincian Bhètongan </span>
+                    <button type="button" onclick="event.preventDefault(); event.stopPropagation(); bukaModalRujukan(); tampilkanSemuaRef();" class="btn btn-sm btn-outline-secondary py-1 px-2 fw-semibold border-opacity-50" style="font-size: 11px;" title="Ngoladi Tabel Rujukan Kitab">
+                        📖 Rujukan
+                    </button>
                 </summary>
                 <div class="mt-2 pt-1 border-top">
                     ${htmlRincian}
                 </div>
             </details>
+
 
             ${htmlIkhtiar}
 
