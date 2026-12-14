@@ -60,12 +60,11 @@ jobs:
           with open(path, "r") as f:
               txt = f.read()
 
-          run_num = os.environ.get("RUN_NUM", "121")
+          run_num = os.environ.get("RUN_NUM", "122")
           txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", txt)
           txt = re.sub(r"versionName\s+\"[^\"]+\"", f"versionName \"1.0.{run_num}\"", txt)
 
-          signing_block = """
-              signingConfigs {
+          signing_block = """    signingConfigs {
                   release {
                       storeFile file("9naga.keystore")
                       storePassword "barokaallah99"
@@ -75,8 +74,8 @@ jobs:
               }
           """
           if "signingConfigs" not in txt:
-              txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
-              txt = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", txt, count=1)
+              txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", txt, count=1)
+              txt = re.sub(r"(buildTypes\s*\{\s*release\s*\{)", r"\1\n            signingConfig = signingConfigs.release", txt, count=1)
 
           with open(path, "w") as f:
               f.write(txt)
@@ -87,9 +86,10 @@ jobs:
           cd android
           chmod +x gradlew
           ./gradlew assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/9Naga-BarokaAllah-v1.0.${{ github.run_number }}.apk
 
       - name: Unggah Hasil APK
         uses: actions/upload-artifact@v4
         with:
           name: 9Naga-BarokaAllah-APK
-          path: android/app/build/outputs/apk/release/9Naghah-BarokaAllah-v9.${{ github.run_number }}.apk
+          path: android/app/build/outputs/apk/release/9Naghah-BarokaAllah-v1.0.${{ github.run_number }}.apk
