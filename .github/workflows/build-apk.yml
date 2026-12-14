@@ -92,4 +92,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: 9Naga-BarokaAllah-APK
-          path: android/app/build/outputs/apk/release/9Naghah-BarokaAllah.apk
+          path: android/app/build/outputs/apk/release/9Naghah-BarokaAllah-v9.${{ github.run_number }}.apk
