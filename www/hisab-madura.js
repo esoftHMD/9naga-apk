@@ -517,7 +517,7 @@ class HisabMaduraJS {
         let semuaPantangan  = Array.from(new Set([nagheh.pantangan, rijalPantangan, posisiNaghehBulen]));
         let kandidatArah    = [dhejeh.arah, rijalTerbaik, nagheh.terbaik, ...DataKitabMadura.arah8];
         let arahSaeTerpilih = kandidatArah.find(a => a !== 'Neng-neng' && !semuaPantangan.includes(a)) || rijalTerbaik;
-        if (dhejeh.arah === 'Neng-neng') arahSaeTerpilih = 'Neng-neng (Tunda / È Bengko)';
+        if (dhejeh.arah === 'Neng-neng') arahSaeTerpilih = 'Neng-neng';
 
         let manzil = this.hitungManazil(tahun, bulan, tanggal, (jam + (menit / 60.0)) - zonaWaktu);
 

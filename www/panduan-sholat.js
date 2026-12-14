@@ -364,7 +364,9 @@ const DAFTAR_RUKUN_SHOLAT = [
 
 
 const DAFTAR_SHOLAT = [
+    // ==========================================
     // KELOMPOK 1: SHOLAT WAJIB (FARDHU)
+    // ==========================================
     {
         no: 1,
         kategori: "wajib",
@@ -373,8 +375,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي فَرْضَ الصُّبْحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhash-shubhi rak'ataini mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Sobbu duwâ’ raka’at ngadhep kiblat",
-        surat: "Disunnahkan Thiwalul Mufashshal (Qaf / Al-Waqi'ah), oṭabâ Raka'at 1: Al-Kafirun, Raka'at 2: Al-Ikhlas. (Arè Juma'at: As-Sajdah & Al-Insan).",
-        rujukan: "HR. Muslim & Kitab Al-Majmu' (Imam An-Nawawi)",
+        surat: "Disunnahkan Thiwalul Mufashshal (Qaf, Al-Waqi'ah, Al-Mulk). Arè Juma'at: Raka'at 1 As-Sajdah, Raka'at 2 Al-Insan. (Al-Kafirun & Al-Ikhlas khusus Qabliyah Sobbu otabâ bâkto safar).",
+        rujukan: "HR. Bukhari, Muslim & Kitab Al-Majmu' (Imam An-Nawawi)",
         qunut: {
             arabMunfarid: "اَللّهُمَّ اهْدِنِيْ فِيْمَنْ هَدَيْتَ، وَعَافِنِيْ فِيْمَنْ عَافَيْتَ، وَتَوَلَّنِيْ فِيْمَنْ تَوَلَّيْتَ، وَبَارِكْ لِيْ فِيْمَا أَعْطَيْتَ، وَقِنِيْ شَرَّ مَا قَضَيْتَ، فَإِنَّكَ تَقْضِيْ وَلَا يُقْضَى عَلَيْكَ، وَإِنَّهُ لَا يَذِلُّ مَنْ وَالَيْتَ، وَلَا يَعِزُّ مَنْ عَادَيْتَ، تَبَارَكْتَ رَبَّنَا وَتَعَالَيْتَ، فَلَكَ الْحَمْدُ عَلَى مَا قَضَيْتَ، أَسْتَغْفِرُكَ وَأَتُوْبُ إِلَيْكَ، وَصَلَّى اللهُ عَلَى سَيِّدِنَا مُحَمَّدٍ النَّبِيِّ الْأُمِّيِّ وَعَلَى آلِهِ وَصَحْبِهِ وَسَلَّمَ",
             latinMunfarid: "Allaahummahdinii fiiman hadait, wa 'aafinii fiiman 'aafait, wa tawallanii fiiman tawallait, wa baarik lii fiimaa a'thait, wa qinii syarra maa qadhait, fa innaka taqdhii wa laa yuqdhaa 'alaik, wa innahuu laa yadzillu man waalait, wa laa ya'izzu man 'aadait, tabaarakta rabbanaa wa ta'aalait, falakal-hamdu 'alaa maa qadhait, astaghfiruka wa atuubu ilaik, wa shallallaahu 'alaa sayyidinaa Muhammadinin-nabiyyil ummiyyi wa 'alaa aalihii wa shahbihii wa sallam.",
@@ -392,8 +394,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي فَرْضَ الظُّهْرِ أَرْبَعَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhazh-zhuhri arba'a raka'aatin mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Dhuhur empa’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1–2: Ausathul Mufashshal (Asy-Syams, Al-Lail, Ad-Dhuha, Al-Insyirah). Raka'at 3–4: Al-Fatihah saos.",
-        rujukan: "HR. Abu Dawud & Minhajut Thalibin",
+        surat: "Raka'at 1–2: Thiwalul Mufashshal / Asy-Syams, Al-Lail, Ad-Dhuha, Al-Insyirah. Raka'at 3–4: Al-Fatihah saos.",
+        rujukan: "HR. Bukhari, Muslim & Kitab Minhajut Thalibin (Imam An-Nawawi)",
         opsiJamaah: true
     },
     {
@@ -405,7 +407,7 @@ const DAFTAR_SHOLAT = [
         latinBase: "Ushallii fardhal-'ashri arba'a raka'aatin mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Asar empa’ raka’at ngadhep kiblat",
         surat: "Raka'at 1–2: Ausathul Mufashshal (Ad-Dhuha, Al-Insyirah, At-Tin). Raka'at 3–4: Al-Fatihah saos.",
-        rujukan: "HR. Muslim & Al-Majmu'",
+        rujukan: "HR. Muslim & Kitab Al-Majmu' (Imam An-Nawawi)",
         opsiJamaah: true
     },
     {
@@ -416,8 +418,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي فَرْضَ الْمَغْرِبِ ثَلَاثَ رَكَعَاتٍ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-maghribi tsalaatsa raka'aatin mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Maghrib tello’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1–2: Qisharul Mufashshal (Raka'at 1: Al-Kafirun, Raka'at 2: Al-Ikhlas, oṭabâ At-Tin & Al-Qadr). Raka'at 3: Al-Fatihah saos.",
-        rujukan: "HR. An-Nasa'i & Nihayatuz Zain",
+        surat: "Raka'at 1–2: Qisharul Mufashshal (At-Tin s/d An-Nas, akadhi Al-Kafirun & Al-Ikhlas). Raka'at 3: Al-Fatihah saos.",
+        rujukan: "HR. Bukhari, An-Nasa'i & Kitab Nihayatuz Zain",
         opsiJamaah: true
     },
     {
@@ -429,7 +431,7 @@ const DAFTAR_SHOLAT = [
         latinBase: "Ushallii fardhal-'isyaa'i arba'a raka'aatin mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Isya’ empa’ raka’at ngadhep kiblat",
         surat: "Raka'at 1–2: Ausathul Mufashshal (At-Tin, Al-'Alaq, Al-Qadr, Al-Bayyinah). Raka'at 3–4: Al-Fatihah saos.",
-        rujukan: "HR. Bukhari-Muslim & Fathul Mu'in",
+        rujukan: "HR. Bukhari, Muslim & Kitab Fathul Mu'in",
         opsiJamaah: true
     },
     {
@@ -440,13 +442,15 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي فَرْضَ الْجُمُعَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ أَدَاءً",
         latinBase: "Ushallii fardhal-jumu'ati rak'ataini mustaqbilal qiblati adaa'an",
         artiBase: "Kaulâ neyat sholat fardhu Juma’at duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-A'la (oṭabâ Al-Jumu'ah). Raka'at 2: Surah Al-Ghasyiyah (oṭabâ Al-Munafiqun).",
-        rujukan: "HR. Muslim & I'anatuth Thalibin",
+        surat: "Raka'at 1: Al-Jumu'ah (oṭabâ Al-A'la). Raka'at 2: Al-Munafiqun (oṭabâ Al-Ghasyiyah).",
+        rujukan: "HR. Muslim & Kitab I'anatuth Thalibin",
         opsiJamaah: true,
         wajibJamaah: true
     },
 
+    // ==========================================
     // KELOMPOK 2: SHOLAT SUNNAH (URUT KEUTAMAAN)
+    // ==========================================
     {
         no: 7,
         kategori: "sunnah",
@@ -456,7 +460,7 @@ const DAFTAR_SHOLAT = [
         latinBase: "Ushallii sunnatan li 'iidil-fithri rak'ataini",
         artiBase: "Kaulâ neyat sholat sunnah Idul Fitri duwâ’ raka’at",
         surat: "Raka'at 1 (7x takbir): Surah Qaf oṭabâ Al-A'la. Raka'at 2 (5x takbir): Surah Al-Qamar oṭabâ Al-Ghasyiyah.",
-        rujukan: "HR. Muslim & Kifayatul Akhyar",
+        rujukan: "HR. Muslim & Kitab Kifayatul Akhyar",
         opsiJamaah: true
     },
     {
@@ -468,7 +472,7 @@ const DAFTAR_SHOLAT = [
         latinBase: "Ushallii sunnatan li 'iidil-adhhaa rak'ataini",
         artiBase: "Kaulâ neyat sholat sunnah Idul Adha duwâ’ raka’at",
         surat: "Raka'at 1 (7x takbir): Surah Qaf oṭabâ Al-A'la. Raka'at 2 (5x takbir): Surah Al-Qamar oṭabâ Al-Ghasyiyah.",
-        rujukan: "HR. Muslim & Al-Majmu'",
+        rujukan: "HR. Muslim & Kitab Al-Majmu' (Imam An-Nawawi)",
         opsiJamaah: true
     },
     {
@@ -479,8 +483,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةً لِكُسُوفِ الشَّمْسِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan likusuufisy-syamsi rak'ataini",
         artiBase: "Kaulâ neyat sholat sunnah gerhana mata'arè duwâ’ raka’at",
-        surat: "2 Raka'at (sabbhân raka'at 2x Al-Fatihah & 2x ruku'). Bacaan lirih (sirr); surat lanjhâng oṭabâ seddheng.",
-        rujukan: "HR. Bukhari-Muslim & Fathul Qarib",
+        surat: "2 Raka'at (sabbhân raka'at 2x Al-Fatihah & 2x ruku'). Bacaan lirih (sirr); disunnahkan sorat lanjhâng (Al-Baqarah, Ali 'Imran, An-Nisa', Al-Ma'idah) oṭabâ seddheng.",
+        rujukan: "HR. Bukhari-Muslim & Kitab Fathul Qarib",
         opsiJamaah: true
     },
     {
@@ -491,8 +495,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةً لِخُسُوفِ الْقَمَرِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatan likhusuufil-qamari rak'ataini",
         artiBase: "Kaulâ neyat sholat sunnah gerhana bulân duwâ’ raka’at",
-        surat: "2 Raka'at (sabbhân raka'at 2x Al-Fatihah & 2x ruku'). Bacaan nyaring (jahr); surat lanjhâng oṭabâ seddheng.",
-        rujukan: "HR. Bukhari-Muslim & Minhajut Thalibin",
+        surat: "2 Raka'at (sabbhân raka'at 2x Al-Fatihah & 2x ruku'). Bacaan nyaring (jahr); disunnahkan sorat lanjhâng (Al-Baqarah, Ali 'Imran, An-Nisa', Al-Ma'idah) oṭabâ seddheng.",
+        rujukan: "HR. Bukhari-Muslim & Kitab Minhajut Thalibin",
         opsiJamaah: true
     },
     {
@@ -503,8 +507,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْاِسْتِسْقَاءِ رَكْعَتَيْنِ",
         latinBase: "Ushallii sunnatal-istisqaa'i rak'ataini",
         artiBase: "Kaulâ neyat sholat sunnah Istisqa’ (nyo’on ojhân) duwâ’ raka’at",
-        surat: "7x takbir è raka'at 1 (maos Qaf / Al-A'la) & 5x takbir è raka'at 2 (maos Al-Qamar / Al-Ghasyiyah), lajhu 2 khutbah.",
-        rujukan: "HR. Abu Dawud & Al-Muhadzdzab",
+        surat: "Raka'at 1 (7x takbir): Qaf oṭabâ Al-A'la. Raka'at 2 (5x takbir): Al-Qamar oṭabâ Al-Ghasyiyah, lajhu 2 khutbah.",
+        rujukan: "HR. Abu Dawud & Kitab Al-Muhadzdzab",
         opsiJamaah: true
     },
     {
@@ -515,11 +519,11 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةً مِنَ الْوِتْرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan minal-witri rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Witir duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-A'la. Raka'at 2: Surah Al-Kafirun. (Èterrossaghi 1 raka'at salam).",
-        rujukan: "HR. Abu Dawud & Al-Adzkar",
+        surat: "Raka'at 1: Al-A'la. Raka'at 2: Al-Kafirun. (Èterrossaghi 1 raka'at salam).",
+        rujukan: "HR. Abu Dawud & Kitab Al-Adzkar (Imam An-Nawawi)",
         opsiJamaah: true
     },
-    {
+        {
         no: 13,
         kategori: "sunnah",
         nama: "Witir (1 Raka'at)",
@@ -527,8 +531,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْوِتْرِ رَكْعَةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-witri rak'atan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Witir sèttong raka’at ngadhep kiblat",
-        surat: "Maos Surah Al-Ikhlas, Al-Falaq, sareng An-Nas. (È separo akhir Ramadhan disunnahkan Qunut).",
-        rujukan: "HR. Tirmidzi & Nihayatuz Zain",
+        surat: "Raka'at 1: Al-Ikhlas, Al-Falaq, sareng An-Nas. (È separo akhir Ramadhan disunnahkan Qunut).",
+        rujukan: "HR. Tirmidzi & Kitab Nihayatuz Zain",
         doa: {
             judul: "🤲 Doa Sa'amponna Sholat Witir (HR. Abu Dawud & An-Nasa'i)",
             arab: "سُبْحَانَ الْمَلِكِ الْقُدُّوسِ (٣×) اَللَّهُمَّ إِنِّي أَعُوذُ بِرِضَاكَ مِنْ سَخَطِكَ، وَبِمُعَافَاتِكَ مِنْ عُقُوبَتِكَ، وَأَعُوذُ بِكَ مِنْكَ لَا أُحْصِي ثَنَاءً عَلَيْكَ أَنْتَ كَمَا أَثْنَيْتَ عَلَى نَفْسِكَ",
@@ -540,13 +544,13 @@ const DAFTAR_SHOLAT = [
     {
         no: 14,
         kategori: "sunnah",
-        nama: "Sunnah Fajar (Qabliyah Sobbu)",
+        nama: "Fajar (Qabliyah Sobbu)",
         rakaat: "2 Raka'at • Rawatib Mu'akkad",
         arabBase: "أُصَلِّي سُنَّةَ الصُّبْحِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatash-shubhi rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Sobbu duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun (oṭabâ Al-Insyirah). Raka'at 2: Surah Al-Ikhlas (oṭabâ Al-Fil).",
-        rujukan: "HR. Muslim & I'anatuth Thalibin",
+        surat: "Raka'at 1: Al-Kafirun (oṭabâ Al-Insyirah). Raka'at 2: Al-Ikhlas (oṭabâ Al-Fil).",
+        rujukan: "HR. Muslim & Kitab I'anatuth Thalibin",
         opsiJamaah: false
     },
     {
@@ -557,8 +561,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الظُّهْرِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatazh-zhuhri rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Dhuhur duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
-        rujukan: "HR. Bukhari-Muslim & Al-Majmu'",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
+        rujukan: "HR. Bukhari-Muslim & Kitab Al-Majmu'",
         opsiJamaah: false
     },
     {
@@ -569,8 +573,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الظُّهْرِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatazh-zhuhri rak'ataini ba'diyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sa’amponna Dhuhur duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
-        rujukan: "HR. Bukhari-Muslim & Fathul Mu'in",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
+        rujukan: "HR. Bukhari-Muslim & Kitab Fathul Mu'in",
         opsiJamaah: false
     },
     {
@@ -581,7 +585,7 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْعَصْرِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'ashri rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Asar duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
         rujukan: "HR. Abu Dawud & Tirmidzi",
         opsiJamaah: false
     },
@@ -593,8 +597,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْمَغْرِبِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-maghribi rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Maghrib duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
-        rujukan: "HR. Bukhari & Minhajut Thalibin",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
+        rujukan: "HR. Bukhari & Kitab Minhajut Thalibin",
         opsiJamaah: false
     },
     {
@@ -605,7 +609,7 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْمَغْرِبِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-maghribi rak'ataini ba'diyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sa’amponna Maghrib duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
         rujukan: "HR. Tirmidzi & Ibnu Majah",
         opsiJamaah: false
     },
@@ -617,7 +621,7 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْعِشَاءِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'isyaa'i rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Isya’ duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
         rujukan: "HR. Bukhari-Muslim",
         opsiJamaah: false
     },
@@ -629,7 +633,7 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْعِشَاءِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-'isyaa'i rak'ataini ba'diyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sa’amponna Isya’ duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
         rujukan: "HR. Bukhari-Muslim",
         opsiJamaah: false
     },
@@ -642,7 +646,7 @@ const DAFTAR_SHOLAT = [
         latinBase: "Ushallii sunnatat-tahajjudi rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Tahajud duwâ’ raka’at ngadhep kiblat",
         surat: "Raka'at 1: Al-Kafirun (oṭabâ Ayat Kursi). Raka'at 2: Al-Ikhlas (oṭabâ akhir Al-Baqarah).",
-        rujukan: "QS. Al-Isra': 79 & Ihya' Ulumiddin",
+        rujukan: "QS. Al-Isra': 79 & Kitab Ihya' Ulumiddin",
         doa: {
             judul: "🤲 Doa Sholat Tahajud (HR. Bukhari & Muslim)",
             arab: "اَللَّهُمَّ لَكَ الْحَمْدُ أَنْتَ قَيِّمُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ نُورُ السَّمَاوَاتِ وَالْأَرْضِ وَمَنْ فِيهِنَّ، وَلَكَ الْحَمْدُ أَنْتَ الْحَقُّ وَوَعْدُكَ الْحَقُّ وَلِقَاؤُكَ حَقٌّ، اَللَّهُمَّ لَكَ أَسْلَمْتُ وَبِكَ آمَنْتُ وَعَلَيْكَ تَوَكَّلْتُ، فَاغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ",
@@ -659,8 +663,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ التَّرَاوِيحِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-taraawiihi rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Tarawih duwâ’ raka’at ngadhep kiblat",
-        surat: "Disunnahkan khatam Al-Qur'an dâlem sabulân, oṭabâ maos At-Takatsur s/d Al-Lahab è raka'at 1 & Al-Ikhlas è raka'at 2.",
-        rujukan: "Nihayatuz Zain & Kifayatul Akhyar",
+        surat: "Disunnahkan khatam Al-Qur'an dâlem sabulân, oṭabâ Raka'at 1: At-Takatsur s/d Al-Lahab (orot sabbhân 2 raka'at), Raka'at 2: Al-Ikhlas.",
+        rujukan: "Kitab Nihayatuz Zain & Kifayatul Akhyar",
         opsiJamaah: true
     },
     {
@@ -671,8 +675,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الضُّحَى رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatadh-dhuhaa rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Dhuha duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Asy-Syams (oṭabâ Al-Kafirun). Raka'at 2: Surah Ad-Dhuha (oṭabâ Al-Ikhlas).",
-        rujukan: "Nihayatuz Zain & I'anatuth Thalibin",
+        surat: "Raka'at 1: Asy-Syams (oṭabâ Al-Kafirun). Raka'at 2: Ad-Dhuha (oṭabâ Al-Ikhlas).",
+        rujukan: "Kitab Nihayatuz Zain & I'anatuth Thalibin",
         doa: {
             judul: "🤲 Doa Sholat Dhuha (Kitab I'anatuth Thalibin)",
             arab: "اَللَّهُمَّ إِنَّ الضُّحَاءَ ضُحَاؤُكَ، وَالْبَهَاءَ بَهَاؤُكَ، وَالْجَمَالَ جَمَالُكَ، وَالْقُوَّةَ قُوَّتُكَ، وَالْقُدْرَةَ قُدْرَتُكَ، وَالْعِصْمَةَ عِصْمَتُكَ. اَللَّهُمَّ إِنْ كَانَ رِزْقِي فِي السَّمَاءِ فَأَنْزِلْهُ، وَإِنْ كَانَ فِي الْأَرْضِ فَأَخْرِجْهُ، وَإِنْ كَانَ مُعَسَّرًا فَيَسِّرْهُ، وَإِنْ كَانَ حَرَامًا فَطَهِّرْهُ، وَإِنْ كَانَ بَعِيدًا فَقَرِّبْهُ بِحَقِّ ضُحَائِكَ وَبَهَائِكَ وَجَمَالِكَ وَقُوَّتِكَ وَقُدْرَتِكَ، آتِنِي مَا آتَيْتَ عِبَادَكَ الصَّالِحِينَ",
@@ -681,7 +685,7 @@ const DAFTAR_SHOLAT = [
         },
         opsiJamaah: false
     },
-    {
+        {
         no: 25,
         kategori: "sunnah",
         nama: "Tahiyyatul Masjid",
@@ -689,20 +693,20 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ تَحِيَّةِ الْمَسْجِدِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnata tahiyyatil-masjidi rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Tahiyyatul Masjid duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
-        rujukan: "HR. Bukhari-Muslim & Fathul Mu'in",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
+        rujukan: "HR. Bukhari-Muslim & Kitab Fathul Mu'in",
         opsiJamaah: false
     },
     {
         no: 26,
         kategori: "sunnah",
-        nama: "Sunnah Wudhu",
+        nama: "Wudhu",
         rakaat: "2 Raka'at • Setelah Berwudhu",
         arabBase: "أُصَلِّي سُنَّةَ الْوُضُوءِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-wudhuu'i rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah wudhu duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas.",
-        rujukan: "HR. Muslim & Al-Adzkar",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas.",
+        rujukan: "HR. Muslim & Kitab Al-Adzkar",
         opsiJamaah: false
     },
     {
@@ -713,8 +717,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْأَوَّابِينَ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-awwaabiina rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Awwabin duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Al-Fatihah, Al-Ikhlas 6x, Al-Falaq 1x, An-Nas 1x (oṭabâ Al-Kafirun & Al-Ikhlas).",
-        rujukan: "Ihya' Ulumiddin & I'anatuth Thalibin",
+        surat: "Raka'at 1: Al-Kafirun (oṭabâ Al-Ikhlas 6x). Raka'at 2: Al-Ikhlas (oṭabâ Al-Falaq & An-Nas).",
+        rujukan: "Kitab Ihya' Ulumiddin & I'anatuth Thalibin",
         opsiJamaah: false
     },
     {
@@ -743,8 +747,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْاِسْتِخَارَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-istikhaarati rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Istikharah duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas. Sa’amponna salam maos Doa Istikharah.",
-        rujukan: "HR. Bukhari & Al-Adzkar",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas. Sa’amponna salam maos Doa Istikharah.",
+        rujukan: "HR. Bukhari & Kitab Al-Adzkar",
         doa: {
             judul: "🤲 Doa Sholat Istikharah (HR. Bukhari)",
             arab: "اَللَّهُمَّ إِنِّي أَسْتَخِيرُكَ بِعِلْمِكَ، وَأَسْتَقْدِرُكَ بِقُدْرَتِكَ، وَأَسْأَلُكَ مِنْ فَضْلِكَ الْعَظِيمِ، فَإِنَّكَ تَقْدِرُ وَلَا أَقْدِرُ، وَتَعْلَمُ وَلَا أَعْلَمُ، وَأَنْتَ عَلَّامُ الْغُيُوبِ. اَللَّهُمَّ إِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ خَيْرٌ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاقْدُرْهُ لِي وَيَسِّرْهُ لِي ثُمَّ بَارِكْ لِي فِيهِ، وَإِنْ كُنْتَ تَعْلَمُ أَنَّ هَذَا الْأَمْرَ شَرٌّ لِي فِي دِينِي وَمَعَاشِي وَعَاقِبَةِ أَمْرِي فَاصْرِفْهُ عَنِّي وَاصْرِفْنِي عَنْهُ وَاقْدُرْ لِيَ الْخَيْرَ حَيْثُ كَانَ ثُمَّ أَرْضِنِي بِهِ",
@@ -761,8 +765,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ الْحَاجَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-haajati rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Hajat duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun (oṭabâ Ayat Kursi 3x). Raka'at 2: Surah Al-Ikhlas (oṭabâ Al-Ikhlas, Al-Falaq, An-Nas).",
-        rujukan: "Ihya' Ulumiddin & Nihayatuz Zain",
+        surat: "Raka'at 1: Al-Kafirun (oṭabâ Ayat Kursi 3x). Raka'at 2: Al-Ikhlas (oṭabâ Al-Ikhlas, Al-Falaq, An-Nas).",
+        rujukan: "Kitab Ihya' Ulumiddin & Nihayatuz Zain",
         doa: {
             judul: "🤲 Doa Sholat Hajat (HR. Tirmidzi & Ibnu Majah)",
             arab: "لَا إِلَهَ إِلَّا اللهُ الْحَلِيمُ الْكَرِيمُ، سُبْحَانَ اللهِ رَبِّ الْعَرْشِ الْعَظِيمِ، الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، أَسْأَلُكَ مُوجِبَاتِ رَحْمَتِكَ وَعَزَائِمَ مَغْفِرَتِكَ وَالْغَنِيمَةَ مِنْ كُلِّ بِرٍّ وَالسَّلَامَةَ مِنْ كُلِّ إِثْمٍ، لَا تَدَعْ لِي ذَنْبًا إِلَّا غَفَرْتَهُ وَلَا هَمًّا إِلَّا فَرَّجْتَهُ وَلَا حَاجَةً هِيَ لَكَ رِضًا إِلَّا قَضَيْتَهَا يَا أَرْحَمَ الرَّاحِمِينَ",
@@ -779,8 +783,8 @@ const DAFTAR_SHOLAT = [
         arabBase: "أُصَلِّي سُنَّةَ التَّوْبَةِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatat-taubati rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Taubat duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas. Lajhu maos Sayyidul Istighfar.",
-        rujukan: "HR. Abu Dawud, Tirmidzi & I'anatuth Thalibin",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas. Lajhu maos Sayyidul Istighfar.",
+        rujukan: "HR. Abu Dawud, Tirmidzi & Kitab I'anatuth Thalibin",
         doa: {
             judul: "🤲 Sayyidul Istighfar Ba'da Sholat Taubat (HR. Bukhari)",
             arab: "اَللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ خَلَقْتَنِي وَأَنَا عَبْدُكَ وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ",
@@ -792,31 +796,31 @@ const DAFTAR_SHOLAT = [
     {
         no: 32,
         kategori: "sunnah",
-        nama: "Sunnah Safar",
+        nama: "Safar",
         rakaat: "2 Raka'at • Sebelum / Sesudah Bepergian",
         arabBase: "أُصَلِّي سُنَّةَ السَّفَرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatas-safari rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Safar duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun (oṭabâ Al-Falaq). Raka'at 2: Surah Al-Ikhlas (oṭabâ An-Nas).",
-        rujukan: "Al-Adzkar (Imam An-Nawawi)",
+        surat: "Raka'at 1: Al-Kafirun (oṭabâ Al-Falaq). Raka'at 2: Al-Ikhlas (oṭabâ An-Nas).",
+        rujukan: "Kitab Al-Adzkar (Imam An-Nawawi)",
         opsiJamaah: false
     },
     {
         no: 33,
         kategori: "sunnah",
-        nama: "Sunnah Ihram & Thawaf",
+        nama: "Ihram & Thawaf",
         rakaat: "2 Raka'at • Ibadah Haji / Umrah",
         arabBase: "أُصَلِّي سُنَّةَ الطَّوَافِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnath-thawaafi rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah Thawaf duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas (è pengkèr Maqam Ibrahim).",
-        rujukan: "HR. Muslim & Al-Idhah fi Manasikil Hajj",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas (è pengkèr Maqam Ibrahim).",
+        rujukan: "HR. Muslim & Kitab Al-Idhah fi Manasikil Hajj",
         opsiJamaah: false
     },
-    {
+        {
         no: 34,
         kategori: "sunnah",
-        nama: "Sunnah Mutlak (Lidaf'il Bala)",
+        nama: "Mutlak (Lidaf'il Bala)",
         rakaat: "4 Raka'at (2x Salam) • Tolak Bala / Rebbhu Wekasan",
         arabBase: "أُصَلِّي سُنَّةً رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan rak'ataini mustaqbilal qiblati",
@@ -834,7 +838,7 @@ const DAFTAR_SHOLAT = [
     {
         no: 35,
         kategori: "wajib",
-        nama: "Sholat Jenazah (Fardhu Kifayah)",
+        nama: "Jenazah (Fardhu Kifayah)",
         rakaat: "4 Takbir (Tanpa Ruku' & Sujud) • Fardhu Kifayah",
         arabBase: "أُصَلِّي عَلَى هَذَا الْمَيِّتِ (هَذِهِ الْمَيِّتَةِ) أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ",
         latinBase: "Ushallii 'alaa haadzal-mayyiti (haadzihil-mayyitati) arba'a takbiiraatin fardha kifaayatin",
@@ -852,24 +856,24 @@ const DAFTAR_SHOLAT = [
     {
         no: 36,
         kategori: "wajib",
-        nama: "Sholat Ghaib (Jenazah Jauh)",
+        nama: "Ghaib (Jenazah Jauh)",
         rakaat: "4 Takbir (Tanpa Ruku' & Sujud) • Fardhu Kifayah",
         arabBase: "أُصَلِّي عَلَى الْمَيِّتِ الْغَائِبِ (الْمَيِّتَةِ الْغَائِبَةِ) أَرْبَعَ تَكْبِيرَاتٍ فَرْضَ كِفَايَةٍ",
         latinBase: "Ushallii 'alal-mayyitil-ghaa'ibi (al-mayyitatil-ghaa'ibati) arba'a takbiiraatin fardha kifaayatin",
         artiBase: "Kaulâ neyat nyolati mayyit lakè’ (binè’) sè ghaib/jhâu empa’ takbir fardhu kifayah",
         surat: "Tata carana sami sareng Sholat Jenazah (4 Takbir: Al-Fatihah, Shalawat Ibrahimiyah, Doa Mayyit, Doa Penutup, lajhu Salam).",
-        rujukan: "HR. Bukhari-Muslim (Kisah Raja Najasyi) & Fathul Qarib",
+        rujukan: "HR. Bukhari-Muslim (Kisah Raja Najasyi) & Kitab Fathul Qarib",
         opsiJamaah: true
     },
     {
         no: 37,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Mutlak (Li Birril Walidain)",
+        nama: "Mutlak (Birrul Walidain)",
         rakaat: "2 Raka'at • Bakti Ka Orèng Seppo (Malam Kemmis / Juma'at)",
         arabBase: "أُصَلِّي سُنَّةً رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah (mutlak) duwâ’ raka’at ngadhep kiblat (kalabân neyat è até ngahadia’aghi ganjaranna ka’angghuy duwâ’ orèng seppo)",
-        surat: "Raka'at 1 & 2: Al-Fatihah, lajhu maos Ayat Kursi 5x, Al-Ikhlas 5x, Al-Falaq 5x, An-Nas 5x. Sa’amponna salam maos Istighfar 15x & Sholawat 15x.",
+        surat: "Sabbhân raka'at (Raka'at 1 & 2) maos Al-Fatihah, Ayat Kursi 5x, Al-Ikhlas 5x, Al-Falaq 5x, An-Nas 5x. Sa’amponna salam maos Istighfar 15x & Sholawat 15x.",
         rujukan: "Amaliyah Ulama Nusantara & Kitab Kanzun Najah was Surur",
         doa: {
             judul: "🤲 Doa Ka'angghuy Duwâ' Orèng Seppo Ba'da Salam",
@@ -879,39 +883,39 @@ const DAFTAR_SHOLAT = [
         },
         opsiJamaah: false
     },
-        {
+    {
         no: 38,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Qabliyah Juma'at",
+        nama: "Qabliyah Juma'at",
         rakaat: "2 Raka'at • Sabellunna Khutbah Juma'at",
         arabBase: "أُصَلِّي سُنَّةَ الْجُمُعَةِ رَكْعَتَيْنِ قَبْلِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-jumu'ati rak'ataini qabliyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sabellunna Juma’at duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas (èlakonè sabellunna khatib ongghâ mimbar).",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas (èlakonè sabellunna khatib ongghâ mimbar).",
         rujukan: "Kitab Al-Majmu' (Imam An-Nawawi) & Fathul Mu'in",
         opsiJamaah: false
     },
     {
         no: 39,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Ba'diyah Juma'at",
+        nama: "Ba'diyah Juma'at",
         rakaat: "2 Raka'at (Compok) / 4 Raka'at (Masjid)",
         arabBase: "أُصَلِّي سُنَّةَ الْجُمُعَةِ رَكْعَتَيْنِ بَعْدِيَّةً مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatal-jumu'ati rak'ataini ba'diyyatan mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah sa’amponna Juma’at duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas (2 raka'at è compok oṭabâ 4 raka'at è masjid).",
-        rujukan: "HR. Muslim & Minhajut Thalibin",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas (2 raka'at è compok oṭabâ 4 raka'at è masjid).",
+        rujukan: "HR. Muslim & Kitab Minhajut Thalibin",
         opsiJamaah: false
     },
     {
         no: 40,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Nikah (Pengantèn Anyar)",
+        nama: "Nikah (Pengantèn Anyar)",
         rakaat: "2 Raka'at • Berjamaah Lakè' (Imam) & Binè' (Ma'mum)",
         arabBase: "أُصَلِّي سُنَّةً لِلزِّفَافِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan lizzifaafi rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah nikah duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas. Sa’amponna salam raka'at 1 nyèddhing ubun-ubun raji sambi maos doa.",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas. Sa’amponna salam nyèddhing ubun-ubun raji sambi maos doa.",
         rujukan: "Atsar Ibnu Mas'ud RA & Kitab I'anatuth Thalibin",
         doa: {
             judul: "🤲 Doa Ngastètè Ka'angghuy Raji (HR. Abu Dawud)",
@@ -924,31 +928,42 @@ const DAFTAR_SHOLAT = [
     {
         no: 41,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Qudum (Molè dâri Safar)",
+        nama: "Qudum (Molè dâri Safar)",
         rakaat: "2 Raka'at • È Masjid Sabellunna Maso' Compok",
         arabBase: "أُصَلِّي سُنَّةً لِلْقُدُومِ مِنَ السَّفَرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatan lil-quduumi minas-safari rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah molè dâri parjhâlânan duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas (èlakonè è masjid sabellunna molè ka compok).",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas (èlakonè è masjid sabellunna molè ka compok).",
         rujukan: "HR. Bukhari-Muslim & Kitab Al-Adzkar",
         opsiJamaah: false
     },
     {
         no: 42,
         kategori: "sunnah",
-        nama: "Sholat Sunnah Syukur (Syukrun Ni'mah)",
+        nama: "Syukur (Syukrun Ni'mah)",
         rakaat: "2 Raka'at • Nyo'on Kasokkoran Nikmat Rajâ",
         arabBase: "أُصَلِّي سُنَّةَ الشُّكْرِ رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
         latinBase: "Ushallii sunnatasy-syukri rak'ataini mustaqbilal qiblati",
         artiBase: "Kaulâ neyat sholat sunnah syokkor duwâ’ raka’at ngadhep kiblat",
-        surat: "Raka'at 1: Surah Al-Kafirun. Raka'at 2: Surah Al-Ikhlas (kajhâbhâ Sujud Syukur).",
+        surat: "Raka'at 1: Al-Kafirun. Raka'at 2: Al-Ikhlas (kajhâbhâ Sujud Syukur).",
         rujukan: "Kitab Nihayatuz Zain (Syekh Nawawi Al-Bantani)",
         opsiJamaah: false
+    },
+    {
+        no: 43,
+        kategori: "sunnah",
+        nama: "Mutlak",
+        rakaat: "2 Raka'at • Ta'pa Bâtes Bâkto & Jumlah",
+        arabBase: "أُصَلِّي سُنَّةً رَكْعَتَيْنِ مُسْتَقْبِلَ الْقِبْلَةِ",
+        latinBase: "Ushallii sunnatan rak'ataini mustaqbilal qiblati",
+        artiBase: "Kaulâ neyat sholat sunnah mutlak duwâ’ raka’at ngadhep kiblat",
+        surat: "Raka'at 1: Al-Kafirun (oṭabâ sorat ponapa saos). Raka'at 2: Al-Ikhlas (èlakonè 2 raka'at-2 raka'at è lowar bâkto karahah).",
+        rujukan: "HR. Bukhari-Muslim & Kitab Minhajut Thalibin (Imam An-Nawawi)",
+        opsiJamaah: false
     }
-
-
-
 ];
+
+
 
 // ==========================================
 // FUNGSI PEMUTAR AUDIO (MP3 LOKAL -> FALLBACK TTS)
@@ -1016,7 +1031,13 @@ function putarAudioNiat(noUrut, modePosisi, teksArab, teksLatin, btnEl) {
         '24-munfarid': '24-dhuha.mp3', '25-munfarid': '25-tahiyyatul-masjid.mp3', '26-munfarid': '26-sunnah-wudhu.mp3',
         '27-munfarid': '27-awwabin.mp3', '28-munfarid': '28-tasbih.mp3', '29-munfarid': '29-istikharah.mp3',
         '30-munfarid': '30-hajat.mp3', '31-munfarid': '31-taubat.mp3', '32-munfarid': '32-safar.mp3',
-        '33-munfarid': '33-thawaf.mp3', '34-munfarid': '34-mutlak.mp3'
+        '33-munfarid': '33-thawaf.mp3', '34-munfarid': '34-mutlak.mp3',
+        '35-munfarid': '35-jenazah-munfarid.mp3', '35-makmum': '35-jenazah-makmum.mp3', '35-imam': '35-jenazah-imam.mp3',
+        '36-munfarid': '36-ghaib-munfarid.mp3',   '36-makmum': '36-ghaib-makmum.mp3',   '36-imam': '36-ghaib-imam.mp3',
+        '37-munfarid': '37-birrul-walidain.mp3',  '38-munfarid': '38-qabliyah-jumat.mp3', '39-munfarid': '39-badiyah-jumat.mp3',
+        '40-munfarid': '40-nikah-munfarid.mp3',   '40-makmum': '40-nikah-makmum.mp3',     '40-imam': '40-nikah-imam.mp3',
+        '41-munfarid': '41-qudum.mp3',            '42-munfarid': '42-syukur.mp3'
+
     };
 
     const namaFile = petaFileMp3[`${noUrut}-${modePosisi}`];
@@ -1192,7 +1213,7 @@ function renderModalPanduanUtama(filterTeks) {
     }
 
 
-    // TAB 4: BACAAN SHOLAT LENGKAP & 13 RUKUN SHOLAT
+    // TAB 4: BACAAN SHOLAT LENGKAP, 13 RUKUN SHOLAT & WIRID BA'DA SHOLAT
     if (tabPanduanAktif === 'bacaan') {
         const kontenBacaan = DATA_BACAAN_SHOLAT.map(item =>
             `<div class="p-2 mb-2 rounded-3 bg-light border">` +
@@ -1212,7 +1233,20 @@ function renderModalPanduanUtama(filterTeks) {
                 `</div>` +
             `</div>`;
 
-        wadah.innerHTML = htmlTabNav + kontenBacaan + blokRukun;
+        const blokWiridBawah =
+            `<div class="mt-3 pt-3 border-top">` +
+                `<div class="p-2 mb-2 rounded-3 bg-toska text-white fw-bold small">📿 Wirid &amp; Doa Ba'da Sholat (Amaliyah Aswaja)</div>` +
+                DATA_WIRID_SHOLAT.map(w =>
+                    `<div class="p-2 mb-2 rounded-3 bg-light border">` +
+                        `<strong class="d-block text-toska mb-1">${w.judul}</strong>` +
+                        `<div class="p-2 mb-1 rounded bg-white border text-end teks-arab-kalender" dir="rtl" style="font-size: 17.5px; line-height: 1.9;">${w.arab}</div>` +
+                        `<div class="fst-italic text-dark mb-1" style="font-size: 11px;">${w.latin}</div>` +
+                        `<div class="text-secondary" style="font-size: 10.5px;">${w.arti}</div>` +
+                    `</div>`
+                ).join('') +
+            `</div>`;
+
+        wadah.innerHTML = htmlTabNav + kontenBacaan + blokRukun + blokWiridBawah;
         return;
     }
 
@@ -1317,18 +1351,6 @@ function renderModalPanduanUtama(filterTeks) {
         `<option value="${item.nama}">${item.rakaat}</option>`
     ).join('');
 
-    const blokWiridBawah =
-        `<div class="mt-3 pt-3 border-top">` +
-            `<div class="p-2 mb-2 rounded-3 bg-toska text-white fw-bold small">📿 Wirid &amp; Doa Ba'da Sholat (Amaliyah Aswaja)</div>` +
-            DATA_WIRID_SHOLAT.map(w =>
-                `<div class="p-2 mb-2 rounded-3 bg-light border">` +
-                    `<strong class="d-block text-toska mb-1">${w.judul}</strong>` +
-                    `<div class="p-2 mb-1 rounded bg-white border text-end teks-arab-kalender" dir="rtl" style="font-size: 17.5px; line-height: 1.9;">${w.arab}</div>` +
-                    `<div class="fst-italic text-dark mb-1" style="font-size: 11px;">${w.latin}</div>` +
-                    `<div class="text-secondary" style="font-size: 10.5px;">${w.arti}</div>` +
-                `</div>`
-            ).join('') +
-        `</div>`;
 
         const navTabPolos =
         `<div class="btn-group btn-group-sm w-100 mb-2" role="group">` +
@@ -1371,10 +1393,10 @@ function renderModalPanduanUtama(filterTeks) {
                     `${barisTabel || '<tr><td colspan="2" class="text-center text-muted py-4">Sholat sè èsarè ta’ ètemmo.</td></tr>'}` +
                 `</tbody>` +
             `</table>` +
-        `</div>` +
-        blokWiridBawah;
+        `</div>`;
 
 }
+
 
 
 function cekApakahRebbhuWekasan() {
@@ -1397,133 +1419,132 @@ function cekApakahRebbhuWekasan() {
     return false;
 }
 
-function ambilDaftarSholatSesuaiWaktu(teksWaktu) {
-    const s = String(teksWaktu || '').toLowerCase();
-    const hariIni = new Date().getDay();
-    const isRebbhuWekasan = cekApakahRebbhuWekasan();
-    const labelLidafil = isRebbhuWekasan ? "Lidaf'il Bala' (Rebbhu Wekasan)" : "Lidaf'il Bala'";
+function ambilDaftarSholatPerSesi(namaWaktu) {
+    const w = String(namaWaktu || '').toLowerCase();
+    const isHariJumat = new Date().getDay() === 5; // 5 = Jumat
 
-    // 1. Menuju Imsak (Waktu Isya' berjalan + Semua Sholat Malam + Lidaf'il Bala')
-    if (s.includes('imsak')) {
-        return new Array(
-            { label: "Qabliyah Isya'", cari: "Qabliyah Isya'" },
-            { label: "Isya'", cari: "Sholat Isya'" },
-            { label: "Ba'diyah Isya'", cari: "Ba'diyah Isya'" },
-            { label: 'Tahajud', cari: 'Tahajud' },
-            { label: 'Taubat', cari: 'Taubat' },
-            { label: 'Hajat', cari: 'Hajat' },
-            { label: 'Istikharah', cari: 'Istikharah' },
-            { label: 'Tasbih', cari: 'Tasbih' },
-            { label: 'Birrul Walidain', cari: 'Birrul Walidain' },
-            { label: labelLidafil, cari: "Lidaf'il Bala" },
-            { label: 'Witir', cari: 'Witir' },
-            { label: 'Qabliyah Sobbu', cari: 'Qabliyah Sobbu' },
-            { label: 'Sobbu', cari: 'Sobbu' }
-        );
+    // 1. Waktu Subuh / Imsak
+    if (w.includes('subuh') || w.includes('sobbu') || w.includes('imsak')) {
+        return [
+            { label: "Qabliyah Sobbu", cari: "Fajar (Qabliyah Sobbu)" },
+            { label: "Sobbu",          cari: "Sobbu" }
+        ];
     }
 
-    // 2. Menuju Sobbu (Waktu Sahur / Akhir Malam + Lidaf'il Bala')
-    if (s.includes('sobbu') || s.includes('subuh')) {
-        return new Array(
-            { label: 'Tahajud', cari: 'Tahajud' },
-            { label: 'Taubat', cari: 'Taubat' },
-            { label: 'Hajat', cari: 'Hajat' },
-            { label: 'Istikharah', cari: 'Istikharah' },
-            { label: 'Tasbih', cari: 'Tasbih' },
-            { label: 'Birrul Walidain', cari: 'Birrul Walidain' },
-            { label: labelLidafil, cari: "Lidaf'il Bala" },
-            { label: 'Witir', cari: 'Witir' },
-            { label: 'Qabliyah Sobbu', cari: 'Qabliyah Sobbu' },
-            { label: 'Sobbu', cari: 'Sobbu' }
-        );
+    // 2. Waktu Terbit / Syuruq (Waktu Karahah)
+    if (w.includes('terbit') || w.includes('syuruq')) {
+        return [];
     }
 
-    // 3. Menuju Thulu' (Waktu Sholat Sobbu Aktif)
-    if (s.includes('thulu')) {
-        return new Array(
-            { label: 'Qabliyah Sobbu', cari: 'Qabliyah Sobbu' },
-            { label: 'Sobbu', cari: 'Sobbu' },
-            { label: 'Sunnah Wudhu', cari: 'Wudhu' }
-        );
+    // 3. Waktu Dhuha (Otomatis tambah Lidaf'il Bala jika Rebbhu Wekasan)
+    if (w.includes('dhuha')) {
+        const daftarDhuha = [
+            { label: "Dhuha", cari: "Dhuha" }
+        ];
+        if (cekApakahRebbhuWekasan()) {
+            daftarDhuha.push({ label: "Lidaf'il Bala", cari: "Mutlak (Lidaf'il Bala)" });
+        }
+        daftarDhuha.push({ label: "Mutlak", cari: "Mutlak" });
+        return daftarDhuha;
     }
 
-    // 4. Menuju Dhuha (Persiapan Sholat Dhuha — Rebbhu Wekasan pagi)
-    if (s.includes('dhuha')) {
-        const listDhuha = new Array(
-            { label: 'Dhuha', cari: 'Dhuha' },
-            { label: 'Sunnah Wudhu', cari: 'Wudhu' }
-        );
-        if (isRebbhuWekasan) listDhuha.unshift({ label: labelLidafil, cari: "Lidaf'il Bala" });
-        return listDhuha;
-    }
-
-    // 5. Menuju Dhuhur / Juma'at
-    if (s.includes('dhuhur') || s.includes('dzuhur') || s.includes('juma')) {
-        if (hariIni === 5) {
-            return new Array(
-                { label: 'Dhuha', cari: 'Dhuha' },
-                { label: 'Tahiyyatul Masjid', cari: 'Tahiyyatul' },
+    // 4. Waktu Dhuhur / Jumat
+    if (w.includes('dhuhur') || w.includes('dzuhur') || w.includes('juma')) {
+        if (isHariJumat || w.includes('juma')) {
+            return [
                 { label: "Qabliyah Juma'at", cari: "Qabliyah Juma'at" },
-                { label: "Juma'at", cari: "Juma'at" },
-                { label: "Ba'diyah Juma'at", cari: "Ba'diyah Juma'at" }
-            );
-        }
-        const listDhuhur = new Array(
-            { label: 'Dhuha', cari: 'Dhuha' },
-            { label: 'Qabliyah Dhuhur', cari: 'Qabliyah Dhuhur' },
-            { label: 'Dhuhur', cari: 'Dhuhur' },
-            { label: "Ba'diyah Dhuhur", cari: "Ba'diyah Dhuhur" }
-        );
-        if (isRebbhuWekasan) listDhuhur.unshift({ label: labelLidafil, cari: "Lidaf'il Bala" });
-        return listDhuhur;
-    }
-
-    // 6. Menuju Asar
-    if (s.includes('asar') || s.includes('ashar')) {
-        if (hariIni === 5) {
-            return new Array(
-                { label: "Juma'at", cari: "Juma'at" },
+                { label: "Juma'at",          cari: "Juma'at" },
                 { label: "Ba'diyah Juma'at", cari: "Ba'diyah Juma'at" },
-                { label: 'Qabliyah Asar', cari: 'Qabliyah Asar' },
-                { label: 'Asar', cari: 'Asar' }
-            );
+                { label: "Qabliyah Dhuhur",  cari: "Rawatib Qabliyah Dhuhur" },
+                { label: "Dhuhur",           cari: "Dhuhur" },
+                { label: "Ba'diyah Dhuhur",  cari: "Rawatib Ba'diyah Dhuhur" }
+            ];
         }
-        return new Array(
-            { label: 'Dhuhur', cari: 'Dhuhur' },
-            { label: "Ba'diyah Dhuhur", cari: "Ba'diyah Dhuhur" },
-            { label: 'Qabliyah Asar', cari: 'Qabliyah Asar' },
-            { label: 'Asar', cari: 'Asar' }
-        );
+        return [
+            { label: "Qabliyah Dhuhur", cari: "Rawatib Qabliyah Dhuhur" },
+            { label: "Dhuhur",          cari: "Dhuhur" },
+            { label: "Ba'diyah Dhuhur", cari: "Rawatib Ba'diyah Dhuhur" },
+            { label: "Mutlak",          cari: "Mutlak" }
+        ];
     }
 
-    // 7. Menuju Maghrib
-    if (s.includes('maghrib')) {
-        return new Array(
-            { label: 'Qabliyah Asar', cari: 'Qabliyah Asar' },
-            { label: 'Asar', cari: 'Asar' },
-            { label: 'Qabliyah Maghrib', cari: 'Qabliyah Maghrib' },
-            { label: 'Maghrib', cari: 'Maghrib' },
-            { label: "Ba'diyah Maghrib", cari: "Ba'diyah Maghrib" }
-        );
+    // 5. Waktu Asar (Tanpa Ba'diyah karena masuk waktu karahah)
+    if (w.includes('asar') || w.includes('ashar')) {
+        return [
+            { label: "Qabliyah Asar", cari: "Rawatib Qabliyah Asar" },
+            { label: "Asar",          cari: "Asar" }
+        ];
     }
 
-    // 8. Menuju Isya' (Waktu Maghrib Berjalan + Awwabin + Malam Awal + Lidaf'il Bala')
-    if (s.includes('isya')) {
-        return new Array(
-            { label: 'Maghrib', cari: 'Maghrib' },
-            { label: "Ba'diyah Maghrib", cari: "Ba'diyah Maghrib" },
-            { label: 'Awwabin', cari: 'Awwabin' },
-            { label: "Qabliyah Isya'", cari: "Qabliyah Isya'" },
-            { label: "Isya'", cari: "Sholat Isya'" },
-            { label: "Ba'diyah Isya'", cari: "Ba'diyah Isya'" },
-            { label: 'Birrul Walidain', cari: 'Birrul Walidain' },
-            { label: labelLidafil, cari: "Lidaf'il Bala" },
-            { label: 'Witir', cari: 'Witir' }
-        );
+    // 6. Waktu Maghrib
+    if (w.includes('maghrib')) {
+        return [
+            { label: "Qabliyah Maghrib", cari: "Rawatib Qabliyah Maghrib" },
+            { label: "Maghrib",          cari: "Maghrib" },
+            { label: "Ba'diyah Maghrib", cari: "Rawatib Ba'diyah Maghrib" },
+            { label: "Awwabin",          cari: "Awwabin" }
+        ];
     }
 
-    return new Array();
+    // 7. Waktu Isya' / Tengah Malam (Witir di akhir sebagai penutup)
+    if (w.includes('isya')) {
+        return [
+            { label: "Qabliyah Isya'",    cari: "Rawatib Qabliyah Isya'" },
+            { label: "Isya'",             cari: "Isya'" },
+            { label: "Ba'diyah Isya'",    cari: "Rawatib Ba'diyah Isya'" },
+            { label: "Tahajud",           cari: "Tahajud" },
+            { label: "Tasbih",            cari: "Tasbih" },
+            { label: "Taubat",            cari: "Taubat" },
+            { label: "Hajat",             cari: "Hajat" },
+            { label: "Istikharah",        cari: "Istikharah" },
+            { label: "Birrul Walidain",   cari: "Mutlak (Birrul Walidain)" },
+            { label: "Lidaf'il Bala",     cari: "Mutlak (Lidaf'il Bala)" },
+            { label: "Mutlak",            cari: "Mutlak" },
+            { label: "Witir (2 Raka'at)", cari: "Witir (2 Raka'at)" },
+            { label: "Witir (1 Raka'at)", cari: "Witir (1 Raka'at)" }
+        ];
+    }
+
+    return [{ label: "Mutlak", cari: "Mutlak" }];
 }
+
+function ambilDaftarSholatSesuaiWaktu(namaWaktuBerikut) {
+    const w = String(namaWaktuBerikut || '').toLowerCase();
+    let waktuSebelumnya = '';
+
+    if (w.includes('subuh') || w.includes('sobbu') || w.includes('imsak')) {
+        waktuSebelumnya = 'isya';
+    } else if (w.includes('terbit') || w.includes('syuruq') || w.includes('dhuha')) {
+        waktuSebelumnya = 'sobbu';
+    } else if (w.includes('dhuhur') || w.includes('dzuhur') || w.includes('juma')) {
+        waktuSebelumnya = 'dhuha';
+    } else if (w.includes('asar') || w.includes('ashar')) {
+        waktuSebelumnya = 'dhuhur';
+    } else if (w.includes('maghrib')) {
+        waktuSebelumnya = 'asar';
+    } else if (w.includes('isya')) {
+        waktuSebelumnya = 'maghrib';
+    }
+
+    const daftarLalu = waktuSebelumnya ? ambilDaftarSholatPerSesi(waktuSebelumnya) : [];
+    const daftarNanti = ambilDaftarSholatPerSesi(namaWaktuBerikut);
+
+    // Gabungkan waktu sebelumnya + waktu berikutnya tanpa duplikat
+    const gabungan = [...daftarLalu, ...daftarNanti];
+    const unik = [];
+    const sudahAda = new Set();
+
+    gabungan.forEach(item => {
+        if (!sudahAda.has(item.cari)) {
+            sudahAda.add(item.cari);
+            unik.push(item);
+        }
+    });
+
+    return unik.length > 0 ? unik : [{ label: "Mutlak", cari: "Mutlak" }];
+}
+
+
 
 
 
@@ -1540,28 +1561,217 @@ function bukaNiatSholatSpesifik(kataCari) {
     if (modalPanduanSholatBS) modalPanduanSholatBS.show();
 }
 
+function bersihkanNamaSurat(teks) {
+    if (!teks || teks === '-') return '-';
+    let hasil = String(teks)
+        // Ganti 'oṭabâ' (baik di dalam kurung maupun di luar) tanpa \b
+        .replace(/\(\s*oṭabâ\s+([^)]+)\)/gi, ' / $1')
+        .replace(/oṭabâ/gi, '/')
+        // Hapus keterangan lain di dalam tanda kurung (...) agar ringkas di kolom tabel
+        .replace(/\s*\([^)]*\)/g, '')
+        // Hapus keterangan "Al-Fatihah" beserta kata penghubungnya
+        .replace(/Al-Fatihah\s*(\+|,|&|lajhu\s+maos|sareng)?\s*/gi, '')
+        // Hapus kata awalan "Surah" atau "Sorat"
+        .replace(/\b(Surah|Sorat)\s+/gi, '')
+        // Ganti koma atau "sareng" menjadi pemisah '+' (dalam satu rakaat)
+        .replace(/\s*(?:,|sareng)\s*/gi, ' + ')
+        // Rapikan spasi di sekitar tanda '/'
+        .replace(/\s*\/\s*/g, ' / ')
+        // Hapus kata "saos" jika berdiri sendiri
+        .replace(/^saos$/i, '-')
+        .replace(/\s+/g, ' ')
+        .trim();
+
+    return hasil || '-';
+}
+
+
+function ekstrakSuratRakaatRingkas(itemSholat) {
+    if (!itemSholat || !itemSholat.surat) {
+        return { jmlRakaat: '-', suratRingkas: '-' };
+    }
+
+    const jmlRakaat = (itemSholat.rakaat || '')
+        .split('•')[0]
+        .replace(/\s*\([^)]*\)/g, '')
+        .replace(/2 Raka'at\s*\/\s*4 Raka'at/i, "2 / 4 Raka'at")
+        .trim() || '-';
+
+    const s = itemSholat.surat;
+
+    // 1. Peta khusus untuk sholat dengan format bacaan unik & ringkas
+        const petaSuratKhusus = {
+        1:  "Thiwalul Mufashshal / As-Sajdah • Al-Insan",
+        2:  "Asy-Syams • Al-Lail",
+        3:  "Ad-Dhuha • Al-Insyirah",
+        4:  "Al-Kafirun • Al-Ikhlas",
+        5:  "At-Tin • Al-'Alaq",
+        6:  "Al-Jumu'ah • Al-Munafiqun",
+        9:  "Al-Baqarah • Ali 'Imran",
+        10: "Al-Baqarah • Ali 'Imran",
+        13: "Al-Ikhlas + Al-Falaq + An-Nas",
+        23: "At-Takatsur s/d Al-Lahab • Al-Ikhlas",
+        28: "At-Takatsur • Al-'Ashr • Al-Kafirun • Al-Ikhlas",
+        34: "Al-Kautsar 17x + Al-Ikhlas 5x + Al-Falaq + An-Nas (Tiap Raka'at)",
+        35: "Shalawat • Doa Mayyit",
+        36: "Shalawat • Doa Mayyit",
+        37: "Ayat Kursi 5x + Al-Ikhlas 5x + Al-Falaq 5x + An-Nas 5x (Tiap Raka'at)"
+    };
+
+
+    if (petaSuratKhusus[itemSholat.no]) {
+        return {
+            jmlRakaat,
+            suratRingkas: petaSuratKhusus[itemSholat.no]
+        };
+    }
+
+    // 2. Pola bacaan sama tiap raka'at (Lidaf'il Bala' No. 34 & Birrul Walidain No. 37)
+    if (s.includes("Sabbhân raka'at")) {
+        const isi = bersihkanNamaSurat(s.split('maos')[1]?.split('.')[0]);
+        return { jmlRakaat, suratRingkas: isi };
+    }
+
+    // 3. Pola Raka'at 1–2 dan Raka'at 3–4
+    const m12 = s.match(/Raka'at\s*1[–-]2\s*:\s*([^.]+)/i);
+    const m34 = s.match(/Raka'at\s*3(?:[–-]4)?\s*:\s*([^.]+)/i);
+    if (m12) {
+        const b12 = bersihkanNamaSurat(m12[1]);
+        const b34 = m34 ? bersihkanNamaSurat(m34[1]) : '-';
+        return {
+            jmlRakaat,
+            suratRingkas: b34 !== '-' ? `${b12} • ${b34}` : b12
+        };
+    }
+
+    // 4. Pola Raka'at 1: ... Raka'at 2: ... (Id, Witir 2, Rawatib, Dhuha, dll.)
+    const m1 = s.match(/Raka'at\s*1(?:\s*\([^)]+\))?\s*:\s*([^.]+)/i);
+    const m2 = s.match(/Raka'at\s*2(?:\s*\([^)]+\))?\s*:\s*([^.]+)/i);
+    if (m1 && m2) {
+        const b1 = bersihkanNamaSurat(m1[1]);
+        const b2 = bersihkanNamaSurat(m2[1].split(',')[0]);
+        return {
+            jmlRakaat,
+            suratRingkas: b1 === b2 ? b1 : `${b1} • ${b2}`
+        };
+    }
+
+    // 5. Pola 1 Raka'at (Witir 1 Raka'at - No. 13)
+    if (jmlRakaat.startsWith("1 Raka'at")) {
+        const isi = bersihkanNamaSurat(s.replace(/^Raka'at\s*1\s*:\s*/i, '').split('.')[0]);
+        return { jmlRakaat, suratRingkas: isi };
+    }
+
+    // 6. Fallback umum
+    const bagianTitik = s.split(/\.\s+/)
+        .map(b => b.replace(/\.$/, '').trim())
+        .filter(b => b && !b.startsWith('(') && !/^(Sa’amponna|Èterrossaghi|Disunnahkan)/i.test(b));
+
+    if (bagianTitik.length >= 2) {
+        const s1 = bersihkanNamaSurat(bagianTitik[0]);
+        const s2 = bersihkanNamaSurat(bagianTitik[1]);
+        return {
+            jmlRakaat,
+            suratRingkas: s1 === s2 ? s1 : `${s1} • ${s2}`
+        };
+    }
+
+    return { jmlRakaat, suratRingkas: bersihkanNamaSurat(bagianTitik[0] || s) };
+}
+
+
+
+let tampilkanSemuaBannerSholat = false;
+
+function ubahModeSemuaBannerSholat() {
+    tampilkanSemuaBannerSholat = !tampilkanSemuaBannerSholat;
+    perbaruiBannerNotifSholat();
+}
+
+function ringkasNamaSholat(nama) {
+    return String(nama || '')
+        .replace(/^Rawatib\s+/i, '')
+        .replace(/^Mutlak\s*\(([^)]+)\)/i, '$1')
+        .replace(/\s*\([^)]*\)/g, '')
+        .trim();
+}
+
 function perbaruiBannerNotifSholat() {
     const wadahBanner  = document.getElementById('notif-sholat-aktif');
     const elNamaTarget = document.getElementById('sholat-berikut-nama');
     if (!wadahBanner || !elNamaTarget) return;
 
-    const daftarRujukan = ambilDaftarSholatSesuaiWaktu(elNamaTarget.textContent.trim());
-    if (daftarRujukan.length === 0) {
+    let daftarTampil = [];
+
+        if (tampilkanSemuaBannerSholat) {
+        daftarTampil = DAFTAR_SHOLAT.map(item => ({
+            label: ringkasNamaSholat(item.nama),
+            cari: item.nama,
+            itemAsli: item
+        }));
+    } else {
+        const daftarRujukan = ambilDaftarSholatSesuaiWaktu(elNamaTarget.textContent.trim());
+        daftarTampil = daftarRujukan.map(rujukan => {
+            const targetCari = rujukan.cari.toLowerCase();
+            const itemAsli = DAFTAR_SHOLAT.find(d => d.nama.toLowerCase() === targetCari)
+                || DAFTAR_SHOLAT.find(d => d.nama.toLowerCase().includes(targetCari));
+            return {
+                label: ringkasNamaSholat(rujukan.label),
+                cari: rujukan.cari,
+                itemAsli
+            };
+        });
+    }
+
+
+    if (daftarTampil.length === 0) {
         wadahBanner.innerHTML = '';
         return;
     }
 
-    const daftarTeks = daftarRujukan.map(item => {
-        const kataAman = item.cari.replace(/'/g, "\\'");
-        return `<span onclick="bukaNiatSholatSpesifik('${kataAman}')" role="button" class="text-warning p-1 fw-semibold" style="cursor: pointer;">${item.label}</span>`;
-    }).join(' <span class="text-white-50 "> • </span> ');
+    const barisTabel = daftarTampil.map((data, idx) => {
+        const kataAman = data.cari.replace(/'/g, "\\'");
+        const rkt = ekstrakSuratRakaatRingkas(data.itemAsli);
+
+        return `<tr onclick="bukaNiatSholatSpesifik('${kataAman}')" role="button" class="border-bottom border-white border-opacity-10" style="cursor: pointer;">` +
+            `<td class="text-center text-white-50 align-top" style="width: 24px;">${idx + 1}</td>` +
+            `<td class="fw-bold text-warning align-top text-nowrap">${data.label}</td>` +
+            `<td class="text-info align-top text-nowrap">${rkt.jmlRakaat}</td>` +
+            `<td class="text-white align-top">${rkt.suratRingkas}</td>` +
+        `</tr>`;
+    }).join('');
+
+    const teksTombol = tampilkanSemuaBannerSholat
+        ? `🔼 Ringkes (Sesuai Bâkto)`
+        : `📋 Tampilkan Semua Sholat (${DAFTAR_SHOLAT.length})`;
 
     wadahBanner.innerHTML =
-        `<div class="text-start text-white-50" style="font-size: 11px; line-height: 1.9;">` +
-            `<span class="text-white">🕋 Sholat:</span> ${daftarTeks}` +
+        `<div class="rounded-3 border border-white border-opacity-25 overflow-hidden" style="background: transparent;">` +
+            `<div class="table-responsive">` +
+                `<table class="table table-sm table-borderless align-middle mb-0 text-white" style="font-size: 10px; --bs-table-bg: transparent;">` +
+                    `<thead class="border-bottom border-white border-opacity-25 text-white text-uppercase">` +
+                        `<tr>` +
+                            `<th class="text-center text-white" style="width: 24px;">NO</th>` +
+                            `<th class="text-start text-white">NAMA</th>` +
+                            `<th class="text-start text-white">ROKAAT</th>` +
+                            `<th class="text-start text-white">SURAT</th>` +
+                        `</tr>` +
+                    `</thead>` +
+                    `<tbody>` +
+                        barisTabel +
+                    `</tbody>` +
+                `</table>` +
+            `</div>` +
+            `<div class="border-top border-white border-opacity-25 text-center py-1">` +
+                `<button type="button" onclick="ubahModeSemuaBannerSholat()" class="btn btn-sm text-white fw-semibold py-0 px-2" style="font-size: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);">` +
+                    `${teksTombol}` +
+                `</button>` +
+            `</div>` +
         `</div>`;
 }
 
+
 setInterval(perbaruiBannerNotifSholat, 1000);
+
 
 
