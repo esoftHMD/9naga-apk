@@ -44,14 +44,52 @@ jobs:
       - name: Suntikkan Kode Native Notifikasi Detik
         run: python3 setup_native.py
 
+      - name: Pasang Keystore Tetap & Naikkan VersionCode
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          RUN_NUM: ${{ github.run_number }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: Secret KEYSTORE_BASE64 belum diatur di GitHub Secrets!"
+            exit 1
+          fi
+          echo "$KEYSTORE_BASE64" | base64 -d > android/app/9naga.keystore
+          python3 -c '
+          import os, re
+          path = "android/app/build.gradle"
+          with open(path, "r") as f:
+              txt = f.read()
+
+          run_num = os.environ.get("RUN_NUM", "121")
+          txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", txt)
+          txt = re.sub(r"versionName\s+\"[^\"]+\"", f"versionName \"1.0.{run_num}\"", txt)
+
+          signing_block = """
+              signingConfigs {
+                  release {
+                      storeFile file("9naga.keystore")
+                      storePassword "barokaallah99"
+                      keyAlias "9naga_key"
+                      keyPassword "barokaallah99"
+                  }
+              }
+          """
+          if "signingConfigs" not in txt:
+              txt = txt.replace("buildTypes {", signing_block + "\n    buildTypes {", 1)
+              txt = re.sub(r"(release\s*\{)", r"\1\n            signingConfig signingConfigs.release", txt, count=1)
+
+          with open(path, "w") as f:
+              f.write(txt)
+          '
+
       - name: Kompilasi File APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleRelease
 
       - name: Unggah Hasil APK
         uses: actions/upload-artifact@v4
         with:
           name: 9Naga-BarokaAllah-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/release/9Naghah-BarokaAllah.apk
