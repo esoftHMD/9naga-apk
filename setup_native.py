@@ -911,11 +911,17 @@ public class AlarmAlertActivity extends Activity {
 with open(os.path.join(pkg, "AlarmAlertActivity.java"), "w", encoding="utf-8") as f:
     f.write(alert_java)
 
-# 7. Perbarui AndroidManifest.xml menggunakan ElementTree (dijamin rapi & valid)
+# 7. Perbarui AndroidManifest.xml menggunakan ElementTree (ambil namespace asli & bersihkan tag rusak)
+import re
 import xml.etree.ElementTree as ET
 
 m_path = "android/app/src/main/AndroidManifest.xml"
-ANDROID_NS = "http://android.com"
+with open(m_path, "r", encoding="utf-8") as f:
+    raw_xml = f.read()
+
+# Ekstrak URI namespace xmlns:android asli dari file AndroidManifest.xml
+ns_match = re.search(r'xmlns:android="([^"]+)"', raw_xml)
+ANDROID_NS = ns_match.group(1) if ns_match else "http://android.com"
 ET.register_namespace("android", ANDROID_NS)
 
 tree = ET.parse(m_path)
@@ -923,6 +929,24 @@ root = tree.getroot()
 
 def a(attr_name):
     return f"{{{ANDROID_NS}}}{attr_name}"
+
+# Hapus elemen rusak akibat build sebelumnya (yang tidak punya atribut android:name)
+for tag_rusak in ["uses-permission", "queries"]:
+    for el in list(root.findall(tag_rusak)):
+        if tag_rusak == "uses-permission" and el.get(a("name")) is None:
+            root.remove(el)
+        elif tag_rusak == "queries":
+            for act in el.findall("./intent/action"):
+                if act.get(a("name")) is None:
+                    root.remove(el)
+                    break
+
+app_el = root.find("application")
+for tag_app in ["service", "receiver"]:
+    for el in list(app_el.findall(tag_app)):
+        nm = el.get(a("name"))
+        if nm is None or nm in (".RealtimeNotifService", ".BootReceiver"):
+            app_el.remove(el)
 
 # Tambahkan semua izin yang dibutuhkan (tanpa duplikasi)
 daftar_izin = [
@@ -938,10 +962,7 @@ daftar_izin = [
     "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
 ]
 
-izin_ada = {
-    el.get(a("name"))
-    for el in root.findall("uses-permission")
-}
+izin_ada = {el.get(a("name")) for el in root.findall("uses-permission")}
 for izin in daftar_izin:
     if izin not in izin_ada:
         el_perm = ET.Element("uses-permission", {a("name"): izin})
@@ -958,17 +979,6 @@ if not tts_ada:
         q_el = ET.SubElement(root, "queries")
     int_el = ET.SubElement(q_el, "intent")
     ET.SubElement(int_el, "action", {a("name"): "android.intent.action.TTS_SERVICE"})
-
-app_el = root.find("application")
-
-# Hapus deklarasi lama RealtimeNotifService & BootReceiver agar tidak bentrok
-for srv in list(app_el.findall("service")):
-    if srv.get(a("name")) == ".RealtimeNotifService":
-        app_el.remove(srv)
-
-for rcv in list(app_el.findall("receiver")):
-    if rcv.get(a("name")) == ".BootReceiver":
-        app_el.remove(rcv)
 
 # Tambahkan Service dengan foregroundServiceType untuk Android 14+
 srv_el = ET.SubElement(app_el, "service", {
