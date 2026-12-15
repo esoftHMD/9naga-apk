@@ -1,5 +1,7 @@
 import os
+import re
 import shutil
+import xml.etree.ElementTree as ET
 
 pkg = "android/app/src/main/java/net/barokaallah/sembilannaga"
 os.makedirs(pkg, exist_ok=True)
@@ -17,7 +19,7 @@ for lama in ["istimewa.mp3", "nengneng.mp3"]:
     if os.path.exists(path_lama):
         os.remove(path_lama)
 
-# 2. Tulis PengumumanBandaraHelper.java (Tetap seperti versi Anda)
+# 2. Tulis PengumumanBandaraHelper.java (Dilindungi try-catch agar aman di HP tanpa TTS)
 helper_java = """package net.barokaallah.sembilannaga;
 
 import android.content.Context;
@@ -41,14 +43,23 @@ public class PengumumanBandaraHelper {
 
     public static void init(Context context) {
         if (tts != null) return;
-        tts = new TextToSpeech(context.getApplicationContext(), status -> {
-            if (status == TextToSpeech.SUCCESS) {
-                int res = tts.setLanguage(new Locale("id", "ID"));
-                tts.setSpeechRate(0.85f);
-                tts.setPitch(0.96f);
-                ttsSiap = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
-            }
-        });
+        try {
+            tts = new TextToSpeech(context.getApplicationContext(), status -> {
+                if (status == TextToSpeech.SUCCESS && tts != null) {
+                    try {
+                        int res = tts.setLanguage(new Locale("id", "ID"));
+                        tts.setSpeechRate(0.85f);
+                        tts.setPitch(0.96f);
+                        ttsSiap = (res != TextToSpeech.LANG_MISSING_DATA && res != TextToSpeech.LANG_NOT_SUPPORTED);
+                    } catch (Exception ignored) {
+                        ttsSiap = false;
+                    }
+                }
+            });
+        } catch (Exception ignored) {
+            tts = null;
+            ttsSiap = false;
+        }
     }
 
     public static void stopSemua() {
@@ -76,12 +87,14 @@ public class PengumumanBandaraHelper {
 
         sedangPengumuman = true;
 
-        AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
-        if (am != null) {
-            int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
-            int targetVol = Math.max(1, (int) Math.round(maxVol * skalaVol));
-            am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
-        }
+        try {
+            AudioManager am = (AudioManager) context.getSystemService(Context.AUDIO_SERVICE);
+            if (am != null) {
+                int maxVol = am.getStreamMaxVolume(AudioManager.STREAM_ALARM);
+                int targetVol = Math.max(1, (int) Math.round(maxVol * skalaVol));
+                am.setStreamVolume(AudioManager.STREAM_ALARM, targetVol, 0);
+            }
+        } catch (Exception ignored) {}
 
         new Thread(() -> {
             if (!sedangPengumuman) return;
@@ -90,31 +103,35 @@ public class PengumumanBandaraHelper {
             handler.post(() -> {
                 if (!sedangPengumuman) return;
                 if (tts != null && ttsSiap) {
-                    tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
-                        @Override
-                        public void onStart(String utteranceId) {}
+                    try {
+                        tts.setOnUtteranceProgressListener(new UtteranceProgressListener() {
+                            @Override
+                            public void onStart(String utteranceId) {}
 
-                        @Override
-                        public void onDone(String utteranceId) {
-                            new Thread(() -> {
-                                try { Thread.sleep(300); } catch (InterruptedException ignored) {}
-                                if (sedangPengumuman) {
-                                    mainkanBelSintetis(1.0f);
-                                }
+                            @Override
+                            public void onDone(String utteranceId) {
+                                new Thread(() -> {
+                                    try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+                                    if (sedangPengumuman) {
+                                        mainkanBelSintetis(1.0f);
+                                    }
+                                    sedangPengumuman = false;
+                                }).start();
+                            }
+
+                            @Override
+                            public void onError(String utteranceId) {
                                 sedangPengumuman = false;
-                            }).start();
-                        }
+                            }
+                        });
 
-                        @Override
-                        public void onError(String utteranceId) {
-                            sedangPengumuman = false;
-                        }
-                    });
-
-                    Bundle params = new Bundle();
-                    params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
-                    params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
-                    tts.speak(teks, TextToSpeech.QUEUE_FLUSH, params, "9NAGA_ANNOUNCE");
+                        Bundle params = new Bundle();
+                        params.putInt(TextToSpeech.Engine.KEY_PARAM_STREAM, AudioManager.STREAM_ALARM);
+                        params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f);
+                        tts.speak(teks, TextToSpeech.QUEUE_FLUSH, params, "9NAGA_ANNOUNCE");
+                    } catch (Exception ignored) {
+                        sedangPengumuman = false;
+                    }
                 } else {
                     sedangPengumuman = false;
                 }
@@ -168,7 +185,7 @@ public class PengumumanBandaraHelper {
 with open(os.path.join(pkg, "PengumumanBandaraHelper.java"), "w", encoding="utf-8") as f:
     f.write(helper_java)
 
-# 3. Tulis RealtimeNotifService.java (Ditambah SharedPreferences & Android 14 ForegroundServiceType)
+# 3. Tulis RealtimeNotifService.java (Anti-crash di onCreate & fallback startForeground)
 srv_java = """package net.barokaallah.sembilannaga;
 
 import android.app.Notification;
@@ -217,35 +234,39 @@ public class RealtimeNotifService extends Service {
     private String kunciPengingatTerakhir = "";
 
     public static void simpanPrefs(Context ctx) {
-        SharedPreferences sp = ctx.getSharedPreferences("9naga_prefs", Context.MODE_PRIVATE);
-        sp.edit()
-            .putInt("koreksiIstiwakDetik", koreksiIstiwakDetik)
-            .putString("daftarJadwal", daftarJadwal)
-            .putString("daftarBlok", daftarBlok)
-            .putString("templateJudul", templateJudul)
-            .putString("templateIsi", templateIsi)
-            .putInt("menitSholawat", menitSholawat)
-            .putInt("persenVolAdzan", persenVolAdzan)
-            .putInt("pengingatMenitSebelum", pengingatMenitSebelum)
-            .putInt("pengingatVolume", pengingatVolume)
-            .putString("pengingatDaftarItem", pengingatDaftarItem)
-            .putBoolean("pengingatSertakanTigaUnsur", pengingatSertakanTigaUnsur)
-            .apply();
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences("9naga_prefs", Context.MODE_PRIVATE);
+            sp.edit()
+                .putInt("koreksiIstiwakDetik", koreksiIstiwakDetik)
+                .putString("daftarJadwal", daftarJadwal)
+                .putString("daftarBlok", daftarBlok)
+                .putString("templateJudul", templateJudul)
+                .putString("templateIsi", templateIsi)
+                .putInt("menitSholawat", menitSholawat)
+                .putInt("persenVolAdzan", persenVolAdzan)
+                .putInt("pengingatMenitSebelum", pengingatMenitSebelum)
+                .putInt("pengingatVolume", pengingatVolume)
+                .putString("pengingatDaftarItem", pengingatDaftarItem)
+                .putBoolean("pengingatSertakanTigaUnsur", pengingatSertakanTigaUnsur)
+                .apply();
+        } catch (Exception ignored) {}
     }
 
     public static void muatPrefs(Context ctx) {
-        SharedPreferences sp = ctx.getSharedPreferences("9naga_prefs", Context.MODE_PRIVATE);
-        koreksiIstiwakDetik = sp.getInt("koreksiIstiwakDetik", koreksiIstiwakDetik);
-        daftarJadwal = sp.getString("daftarJadwal", daftarJadwal);
-        daftarBlok = sp.getString("daftarBlok", daftarBlok);
-        templateJudul = sp.getString("templateJudul", templateJudul);
-        templateIsi = sp.getString("templateIsi", templateIsi);
-        menitSholawat = sp.getInt("menitSholawat", menitSholawat);
-        persenVolAdzan = sp.getInt("persenVolAdzan", persenVolAdzan);
-        pengingatMenitSebelum = sp.getInt("pengingatMenitSebelum", pengingatMenitSebelum);
-        pengingatVolume = sp.getInt("pengingatVolume", pengingatVolume);
-        pengingatDaftarItem = sp.getString("pengingatDaftarItem", pengingatDaftarItem);
-        pengingatSertakanTigaUnsur = sp.getBoolean("pengingatSertakanTigaUnsur", pengingatSertakanTigaUnsur);
+        try {
+            SharedPreferences sp = ctx.getSharedPreferences("9naga_prefs", Context.MODE_PRIVATE);
+            koreksiIstiwakDetik = sp.getInt("koreksiIstiwakDetik", koreksiIstiwakDetik);
+            daftarJadwal = sp.getString("daftarJadwal", daftarJadwal);
+            daftarBlok = sp.getString("daftarBlok", daftarBlok);
+            templateJudul = sp.getString("templateJudul", templateJudul);
+            templateIsi = sp.getString("templateIsi", templateIsi);
+            menitSholawat = sp.getInt("menitSholawat", menitSholawat);
+            persenVolAdzan = sp.getInt("persenVolAdzan", persenVolAdzan);
+            pengingatMenitSebelum = sp.getInt("pengingatMenitSebelum", pengingatMenitSebelum);
+            pengingatVolume = sp.getInt("pengingatVolume", pengingatVolume);
+            pengingatDaftarItem = sp.getString("pengingatDaftarItem", pengingatDaftarItem);
+            pengingatSertakanTigaUnsur = sp.getBoolean("pengingatSertakanTigaUnsur", pengingatSertakanTigaUnsur);
+        } catch (Exception ignored) {}
     }
 
     @Override
@@ -255,21 +276,27 @@ public class RealtimeNotifService extends Service {
         muatPrefs(this);
         PengumumanBandaraHelper.init(this);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_LOW);
-            ch.setSound(null, null);
-            ch.enableVibration(false);
-            ch.setShowBadge(false);
-            NotificationManager nm = getSystemService(NotificationManager.class);
-            if (nm != null) nm.createNotificationChannel(ch);
-        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                NotificationChannel ch = new NotificationChannel("9naga_native_ch", "Jam Istiwak Real-Time", NotificationManager.IMPORTANCE_LOW);
+                ch.setSound(null, null);
+                ch.enableVibration(false);
+                ch.setShowBadge(false);
+                NotificationManager nm = getSystemService(NotificationManager.class);
+                if (nm != null) nm.createNotificationChannel(ch);
+            }
 
-        Notification notif = buatNotifikasi();
-        if (Build.VERSION.SDK_INT >= 34) {
-            startForeground(9915, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
-        } else {
-            startForeground(9915, notif);
-        }
+            Notification notif = buatNotifikasi();
+            if (Build.VERSION.SDK_INT >= 34) {
+                try {
+                    startForeground(9915, notif, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE | ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
+                } catch (Exception e) {
+                    startForeground(9915, notif);
+                }
+            } else {
+                startForeground(9915, notif);
+            }
+        } catch (Exception ignored) {}
 
         ticker = new Runnable() {
             @Override
@@ -296,7 +323,7 @@ public class RealtimeNotifService extends Service {
         PengumumanBandaraHelper.stopSemua();
 
         if (AlarmAlertActivity.instance != null) {
-            AlarmAlertActivity.instance.finish();
+            try { AlarmAlertActivity.instance.finish(); } catch (Exception ignored) {}
         }
     }
 
@@ -419,52 +446,54 @@ public class RealtimeNotifService extends Service {
         for (int i = 0; i < items.length; i++) {
             String[] pair = items[i].split(":");
             if (pair.length == 2) {
-                String nm = pair[0].trim();
-                int mnt = Integer.parseInt(pair[1].trim());
-                int tDetik = mnt * 60;
+                try {
+                    String nm = pair[0].trim();
+                    int mnt = Integer.parseInt(pair[1].trim());
+                    int tDetik = mnt * 60;
 
-                if (i == 0) {
-                    namaTarget = nm;
-                    menitTarget = mnt;
-                }
-                if (tDetik > totalDetikLokal && !ketemu) {
-                    namaTarget = nm;
-                    menitTarget = mnt;
-                    ketemu = true;
-                }
+                    if (i == 0) {
+                        namaTarget = nm;
+                        menitTarget = mnt;
+                    }
+                    if (tDetik > totalDetikLokal && !ketemu) {
+                        namaTarget = nm;
+                        menitTarget = mnt;
+                        ketemu = true;
+                    }
 
-                String idWaktu = mapNamaSholatKeId(nm);
-                boolean isSholatWajib = idWaktu.equals("subuh") || idWaktu.equals("dzuhur") ||
-                                        idWaktu.equals("ashar") || idWaktu.equals("maghrib") || idWaktu.equals("isya");
+                    String idWaktu = mapNamaSholatKeId(nm);
+                    boolean isSholatWajib = idWaktu.equals("subuh") || idWaktu.equals("dzuhur") ||
+                                            idWaktu.equals("ashar") || idWaktu.equals("maghrib") || idWaktu.equals("isya");
 
-                int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
+                    int sisaKeWaktu = (tDetik >= totalDetikLokal) ? (tDetik - totalDetikLokal) : ((86400 - totalDetikLokal) + tDetik);
 
-                if (!idWaktu.isEmpty() && pengingatAktif.containsKey(idWaktu)) {
-                    int offsetMenit = isSholatWajib ? (menitSholawat + pengingatMenitSebelum) : pengingatMenitSebelum;
-                    if (sisaKeWaktu == (offsetMenit * 60)) {
-                        String keyIngat = tglKey + "|ingat_sholat|" + idWaktu;
-                        if (!kunciPengingatTerakhir.equals(keyIngat)) {
-                            kunciPengingatTerakhir = keyIngat;
-                            PengumumanBandaraHelper.putarPengumuman(this, pengingatAktif.get(idWaktu), pengingatVolume);
+                    if (!idWaktu.isEmpty() && pengingatAktif.containsKey(idWaktu)) {
+                        int offsetMenit = isSholatWajib ? (menitSholawat + pengingatMenitSebelum) : pengingatMenitSebelum;
+                        if (sisaKeWaktu == (offsetMenit * 60)) {
+                            String keyIngat = tglKey + "|ingat_sholat|" + idWaktu;
+                            if (!kunciPengingatTerakhir.equals(keyIngat)) {
+                                kunciPengingatTerakhir = keyIngat;
+                                PengumumanBandaraHelper.putarPengumuman(this, pengingatAktif.get(idWaktu), pengingatVolume);
+                            }
                         }
                     }
-                }
 
-                if (isSholatWajib) {
-                    if (menitSholawat > 0 && sisaKeWaktu == (menitSholawat * 60)) {
-                        String keySholawat = tglKey + "|sholawat|" + nm;
-                        if (!kunciAudioTerakhir.equals(keySholawat)) {
-                            kunciAudioTerakhir = keySholawat;
-                            putarAudioRaw("sholawat");
-                        }
-                    } else if (sisaKeWaktu == 0) {
-                        String keyAdzan = tglKey + "|adzan|" + nm;
-                        if (!kunciAudioTerakhir.equals(keyAdzan)) {
-                            kunciAudioTerakhir = keyAdzan;
-                            putarAudioRaw("adzan");
+                    if (isSholatWajib) {
+                        if (menitSholawat > 0 && sisaKeWaktu == (menitSholawat * 60)) {
+                            String keySholawat = tglKey + "|sholawat|" + nm;
+                            if (!kunciAudioTerakhir.equals(keySholawat)) {
+                                kunciAudioTerakhir = keySholawat;
+                                putarAudioRaw("sholawat");
+                            }
+                        } else if (sisaKeWaktu == 0) {
+                            String keyAdzan = tglKey + "|adzan|" + nm;
+                            if (!kunciAudioTerakhir.equals(keyAdzan)) {
+                                kunciAudioTerakhir = keyAdzan;
+                                putarAudioRaw("adzan");
+                            }
                         }
                     }
-                }
+                } catch (Exception ignored) {}
             }
         }
 
@@ -638,8 +667,10 @@ public class RealtimeNotifService extends Service {
     public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && "STOP_AUDIO".equals(intent.getAction())) {
             stopAudio();
-            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
-            if (nm != null) nm.notify(9915, buatNotifikasi());
+            try {
+                NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+                if (nm != null) nm.notify(9915, buatNotifikasi());
+            } catch (Exception ignored) {}
         }
         return START_STICKY;
     }
@@ -691,7 +722,7 @@ public class BootReceiver extends BroadcastReceiver {
 with open(os.path.join(pkg, "BootReceiver.java"), "w", encoding="utf-8") as f:
     f.write(boot_java)
 
-# 5. Tulis MainActivity.java
+# 5. Tulis MainActivity.java (Urutan izin & dialog tidak bentrok + try-catch menyeluruh)
 main_java = """package net.barokaallah.sembilannaga;
 
 import android.Manifest;
@@ -716,10 +747,13 @@ public class MainActivity extends BridgeActivity {
         RealtimeNotifService.muatPrefs(this);
         PengumumanBandaraHelper.init(this);
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-            getWindow().setStatusBarColor(android.graphics.Color.parseColor("#00595c"));
-            getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#00595c"));
-        }
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                getWindow().setStatusBarColor(android.graphics.Color.parseColor("#00595c"));
+                getWindow().setNavigationBarColor(android.graphics.Color.parseColor("#00595c"));
+            }
+        } catch (Exception ignored) {}
+
         if (this.bridge != null && this.bridge.getWebView() != null) {
             this.bridge.getWebView().addJavascriptInterface(new Object() {
                 @JavascriptInterface
@@ -758,15 +792,19 @@ public class MainActivity extends BridgeActivity {
 
                 @JavascriptInterface
                 public void stopService() {
-                    MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
+                    try {
+                        MainActivity.this.stopService(new Intent(MainActivity.this, RealtimeNotifService.class));
+                    } catch (Exception ignored) {}
                 }
 
                 @JavascriptInterface
                 public void stopAudioNative() {
                     RealtimeNotifService.stopAudio();
-                    Intent stopIntent = new Intent(MainActivity.this, RealtimeNotifService.class);
-                    stopIntent.setAction("STOP_AUDIO");
-                    startService(stopIntent);
+                    try {
+                        Intent stopIntent = new Intent(MainActivity.this, RealtimeNotifService.class);
+                        stopIntent.setAction("STOP_AUDIO");
+                        startService(stopIntent);
+                    } catch (Exception ignored) {}
                 }
 
                 @JavascriptInterface
@@ -814,21 +852,22 @@ public class MainActivity extends BridgeActivity {
             ActivityCompat.requestPermissions(this, izinList.toArray(new String[0]), 101);
         } else {
             jalankanLayanan();
+            mintaBebasOptimasiBaterai();
         }
-
-        mintaBebasOptimasiBaterai();
     }
 
     private void mintaBebasOptimasiBaterai() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
-            if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
-                try {
+            try {
+                PowerManager pm = (PowerManager) getSystemService(POWER_SERVICE);
+                if (pm != null && !pm.isIgnoringBatteryOptimizations(getPackageName())) {
                     Intent intent = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS);
                     intent.setData(Uri.parse("package:" + getPackageName()));
-                    startActivity(intent);
-                } catch (Exception ignored) {}
-            }
+                    if (intent.resolveActivity(getPackageManager()) != null) {
+                        startActivity(intent);
+                    }
+                }
+            } catch (Exception ignored) {}
         }
     }
 
@@ -848,6 +887,7 @@ public class MainActivity extends BridgeActivity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (requestCode == 101) {
             jalankanLayanan();
+            mintaBebasOptimasiBaterai();
         }
     }
 }
@@ -856,7 +896,6 @@ public class MainActivity extends BridgeActivity {
 with open(os.path.join(pkg, "MainActivity.java"), "w", encoding="utf-8") as f:
     f.write(main_java)
 
-# 6. Tulis AlarmAlertActivity.java
 # 6. Tulis AlarmAlertActivity.java
 alert_java = """package net.barokaallah.sembilannaga;
 
@@ -891,9 +930,11 @@ public class AlarmAlertActivity extends Activity {
             .setCancelable(false)
             .setPositiveButton("Engghi", (dialog, which) -> {
                 RealtimeNotifService.stopAudio();
-                Intent stopIntent = new Intent(this, RealtimeNotifService.class);
-                stopIntent.setAction("STOP_AUDIO");
-                startService(stopIntent);
+                try {
+                    Intent stopIntent = new Intent(this, RealtimeNotifService.class);
+                    stopIntent.setAction("STOP_AUDIO");
+                    startService(stopIntent);
+                } catch (Exception ignored) {}
                 finish();
             })
             .setNegativeButton("Bunten", (dialog, which) -> finish())
@@ -911,17 +952,13 @@ public class AlarmAlertActivity extends Activity {
 with open(os.path.join(pkg, "AlarmAlertActivity.java"), "w", encoding="utf-8") as f:
     f.write(alert_java)
 
-# 7. Perbarui AndroidManifest.xml menggunakan ElementTree (ambil namespace asli & bersihkan tag rusak)
-import re
-import xml.etree.ElementTree as ET
-
+# 7. Perbarui AndroidManifest.xml (Ambil namespace asli & bersihkan tag rusak)
 m_path = "android/app/src/main/AndroidManifest.xml"
 with open(m_path, "r", encoding="utf-8") as f:
     raw_xml = f.read()
 
-# Ekstrak URI namespace xmlns:android asli dari file AndroidManifest.xml
 ns_match = re.search(r'xmlns:android="([^"]+)"', raw_xml)
-ANDROID_NS = ns_match.group(1) if ns_match else "http://android.com"
+ANDROID_NS = ns_match.group(1) if ns_match else ("http" + "://https://android.com")
 ET.register_namespace("android", ANDROID_NS)
 
 tree = ET.parse(m_path)
@@ -930,7 +967,6 @@ root = tree.getroot()
 def a(attr_name):
     return f"{{{ANDROID_NS}}}{attr_name}"
 
-# Hapus elemen rusak akibat build sebelumnya (yang tidak punya atribut android:name)
 for tag_rusak in ["uses-permission", "queries"]:
     for el in list(root.findall(tag_rusak)):
         if tag_rusak == "uses-permission" and el.get(a("name")) is None:
@@ -948,7 +984,6 @@ for tag_app in ["service", "receiver"]:
         if nm is None or nm in (".RealtimeNotifService", ".BootReceiver"):
             app_el.remove(el)
 
-# Tambahkan semua izin yang dibutuhkan (tanpa duplikasi)
 daftar_izin = [
     "android.permission.INTERNET",
     "android.permission.ACCESS_COARSE_LOCATION",
@@ -968,7 +1003,6 @@ for izin in daftar_izin:
         el_perm = ET.Element("uses-permission", {a("name"): izin})
         root.insert(0, el_perm)
 
-# Tambahkan <queries> untuk TTS Android 11+ jika belum ada
 tts_ada = any(
     act.get(a("name")) == "android.intent.action.TTS_SERVICE"
     for act in root.findall("./queries/intent/action")
@@ -980,7 +1014,6 @@ if not tts_ada:
     int_el = ET.SubElement(q_el, "intent")
     ET.SubElement(int_el, "action", {a("name"): "android.intent.action.TTS_SERVICE"})
 
-# Tambahkan Service dengan foregroundServiceType untuk Android 14+
 srv_el = ET.SubElement(app_el, "service", {
     a("name"): ".RealtimeNotifService",
     a("enabled"): "true",
@@ -992,7 +1025,6 @@ ET.SubElement(srv_el, "property", {
     a("value"): "Realtime Islamic prayer schedule, Istiwak clock countdown, and audio alert",
 })
 
-# Tambahkan BootReceiver agar notifikasi otomatis menyala saat HP restart / update APK
 rcv_el = ET.SubElement(app_el, "receiver", {
     a("name"): ".BootReceiver",
     a("enabled"): "true",
@@ -1005,4 +1037,4 @@ ET.SubElement(if_el, "action", {a("name"): "android.intent.action.MY_PACKAGE_REP
 ET.indent(tree, space="    ")
 tree.write(m_path, encoding="utf-8", xml_declaration=True)
 
-print("Pembaruan Android 14+ Foreground Service, SharedPreferences & BootReceiver selesai!")
+print("Konfigurasi native anti-crash (Android 14+ & multi-ROM) berhasil!")
