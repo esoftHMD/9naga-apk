@@ -1152,6 +1152,7 @@ function renderModalPanduanUtama(filterTeks) {
     const wadah = document.getElementById('isi-panduan-sholat');
     if (!wadah) return;
 
+    
     const htmlTabNav =
         `<div class="sticky-top bg-white p-2 mb-2 border-bottom" style="z-index: 10; margin-top: -8px; padding-top: 8px;">` +
             `<div class="btn-group btn-group-sm w-100" role="group">` +
@@ -1159,6 +1160,7 @@ function renderModalPanduanUtama(filterTeks) {
                 `<button type="button" onclick="gantiTabPanduan('wudhu')" class="btn ${tabPanduanAktif === 'wudhu' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">💧 Wudhu</button>` +
                 `<button type="button" onclick="gantiTabPanduan('niat')" class="btn ${tabPanduanAktif === 'niat' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">🤲 Niat &amp; Wirid</button>` +
                 `<button type="button" onclick="gantiTabPanduan('bacaan')" class="btn ${tabPanduanAktif === 'bacaan' ? 'btn-toska fw-bold' : 'btn-outline-secondary'} px-1" style="font-size: 10.5px;">📖 Bacaan</button>` +
+                `<button type="button" onclick="bukaModalSuratPendek('')" class="btn btn-outline-success px-1 fw-bold" style="font-size: 10.5px;">📜 Surat</button>` +
             `</div>` +
         `</div>`;
 
@@ -1290,10 +1292,12 @@ function renderModalPanduanUtama(filterTeks) {
             ? `<span class="badge bg-warning text-dark mt-1" style="font-size: 9px;">${mode === 'makmum' ? "Ma'mum" : (mode === 'imam' ? "Imam" : "Dhibi'")}</span>`
             : '';
 
+        const teksSuratHtml = typeof tautkanNamaSurat === 'function' ? tautkanNamaSurat(item.surat, false) : item.surat;
+        // lalu ganti ${item.surat} di dalam blokSurat menjadi ${teksSuratHtml}
         const blokSurat = item.surat
             ? `<div class="mt-2 p-2 rounded bg-white border-start border-3 border-info" style="font-size: 10.5px;">` +
                 `<strong class="text-toska d-block">📖 Sorat Tiap Raka'at:</strong>` +
-                `<span class="text-dark d-block">${item.surat}</span>` +
+                `<span class="text-dark d-block">${teksSuratHtml}</span>` +
                 `${item.rujukan ? `<small class="text-muted fst-italic d-block mt-1">📚 Rujukan: ${item.rujukan}</small>` : ''}` +
               `</div>`
             : '';
@@ -1358,6 +1362,7 @@ function renderModalPanduanUtama(filterTeks) {
             `<button type="button" onclick="gantiTabPanduan('wudhu')" class="btn btn-outline-secondary px-1" style="font-size: 10.5px;">💧 Wudhu</button>` +
             `<button type="button" onclick="gantiTabPanduan('niat')" class="btn btn-toska fw-bold px-1" style="font-size: 10.5px;">🤲 Niat &amp; Wirid</button>` +
             `<button type="button" onclick="gantiTabPanduan('bacaan')" class="btn btn-outline-secondary px-1" style="font-size: 10.5px;">📖 Bacaan</button>` +
+            `<button type="button" onclick="bukaModalSuratPendek('')" class="btn btn-outline-success px-1 fw-bold" style="font-size: 10.5px;">📜 Surat</button>`+
         `</div>`;
 
     wadah.innerHTML =
@@ -1728,18 +1733,19 @@ function perbaruiBannerNotifSholat() {
         wadahBanner.innerHTML = '';
         return;
     }
-
-    const barisTabel = daftarTampil.map((data, idx) => {
+        const barisTabel = daftarTampil.map((data, idx) => {
         const kataAman = data.cari.replace(/'/g, "\\'");
         const rkt = ekstrakSuratRakaatRingkas(data.itemAsli);
+        const suratBannerHtml = typeof tautkanNamaSurat === 'function' ? tautkanNamaSurat(rkt.suratRingkas, true) : rkt.suratRingkas;
 
         return `<tr onclick="bukaNiatSholatSpesifik('${kataAman}')" role="button" class="border-bottom border-white border-opacity-10" style="cursor: pointer;">` +
             `<td class="text-center text-white-50 align-top" style="width: 24px;">${idx + 1}</td>` +
             `<td class="fw-bold text-warning align-top text-nowrap">${data.label}</td>` +
-            `<td class="text-info align-top text-nowrap">${rkt.jmlRakaat}</td>` +
-            `<td class="text-white align-top">${rkt.suratRingkas}</td>` +
+            `<td class="text-white align-top text-nowrap">${rkt.jmlRakaat}</td>` +
+            `<td class="text-white align-top">${suratBannerHtml}</td>` +
         `</tr>`;
     }).join('');
+
 
     const teksTombol = tampilkanSemuaBannerSholat
         ? `🔼 Ringkes (Sesuai Bâkto)`
@@ -1754,6 +1760,83 @@ function perbaruiBannerNotifSholat() {
                             `<th class="text-center text-white" style="width: 24px;">NO</th>` +
                             `<th class="text-start text-white">NAMA</th>` +
                             `<th class="text-start text-white">ROKAAT</th>` +
+                            `<th class="text-start text-white">BACAAN SURAT TIAP ROKAAT</th>` +
+                        `</tr>` +
+                    `</thead>` +
+                    `<tbody>` +
+                        barisTabel +
+                    `</tbody>` +
+                `</table>` +
+            `</div>` +
+            `<div class="border-top border-white border-opacity-25 text-center py-1">` +
+                `<button type="button" onclick="ubahModeSemuaBannerSholat()" class="btn btn-sm text-white fw-semibold py-0 px-2" style="font-size: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);">` +
+                    `${teksTombol}` +
+                `</button>` +
+            `</div>` +
+        `</div>`;
+}
+function perbaruiBannerNotifSholat() {
+    const wadahBanner  = document.getElementById('notif-sholat-aktif');
+    const elNamaTarget = document.getElementById('sholat-berikut-nama');
+    if (!wadahBanner || !elNamaTarget) return;
+
+    let daftarTampil = [];
+
+    if (tampilkanSemuaBannerSholat) {
+        daftarTampil = DAFTAR_SHOLAT.map(item => ({
+            label: ringkasNamaSholat(item.nama),
+            cari: item.nama,
+            itemAsli: item
+        }));
+    } else {
+        const daftarRujukan = ambilDaftarSholatSesuaiWaktu(elNamaTarget.textContent.trim());
+        daftarTampil = daftarRujukan.map(rujukan => {
+            const targetCari = rujukan.cari.toLowerCase();
+            const itemAsli = DAFTAR_SHOLAT.find(d => d.nama.toLowerCase() === targetCari)
+                || DAFTAR_SHOLAT.find(d => d.nama.toLowerCase().includes(targetCari));
+            return {
+                label: ringkasNamaSholat(rujukan.label),
+                cari: rujukan.cari,
+                itemAsli
+            };
+        });
+    }
+
+    if (daftarTampil.length === 0) {
+        wadahBanner.innerHTML = '';
+        return;
+    }
+
+    const barisTabel = daftarTampil.map((data, idx) => {
+        const kataAman = data.cari.replace(/'/g, "\\'");
+        const rkt = ekstrakSuratRakaatRingkas(data.itemAsli);
+        const angkaRakaat = (rkt.jmlRakaat || '').replace(/\s*(Raka'at|Takbir)/gi, '').trim();
+        const labelDenganAngka = angkaRakaat && angkaRakaat !== '-'
+            ? `${data.label} <span class="text-white fw-normal">${angkaRakaat}</span>`
+            : data.label;
+        const suratBannerHtml = typeof tautkanNamaSurat === 'function'
+            ? tautkanNamaSurat(rkt.suratRingkas, true)
+            : rkt.suratRingkas;
+
+        return `<tr onclick="bukaNiatSholatSpesifik('${kataAman}')" role="button" class="border-bottom border-white border-opacity-10" style="cursor: pointer;">` +
+            `<td class="text-center text-white-50 align-top" style="width: 21px;">${idx + 1}</td>` +
+            `<td class="fw-bold text-warning align-top text-nowrap">${labelDenganAngka}</td>` +
+            `<td class="text-white align-top">${suratBannerHtml}</td>` +
+        `</tr>`;
+    }).join('');
+
+    const teksTombol = tampilkanSemuaBannerSholat
+        ? `🔼 Ringkes (Sesuai Bâkto)`
+        : `📋 Tampilkan Semua Sholat (${DAFTAR_SHOLAT.length})`;
+
+    wadahBanner.innerHTML =
+        `<div class="rounded-3 border border-white border-opacity-25 overflow-hidden" style="background-color:rgba(0,0,0,.41); ">` +
+            `<div class="table-responsive">` +
+                `<table class="table table-sm table-borderless align-middle mb-0 text-white" style="font-size: 12px; --bs-table-bg: transparent;">` +
+                    `<thead class="border-bottom border-white border-opacity-25 text-white text-uppercase">` +
+                        `<tr>` +
+                            `<th class="text-center text-white" style="width: 21px;">NO</th>` +
+                            `<th class="text-start text-white">NAMA</th>` +
                             `<th class="text-start text-white">BACAAN SURAT TIAP ROKAAT</th>` +
                         `</tr>` +
                     `</thead>` +
