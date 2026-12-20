@@ -5,6 +5,9 @@ on:
     branches: [ main, master ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -22,6 +25,23 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+
+      - name: Set Nomor Versi Otomatis ke pwa-init.js
+        id: versi
+        run: |
+          NO_URUT=$((138 + ${{ github.run_number }}))
+          VER_NAME="9.${NO_URUT}"
+          VER_CODE="9${NO_URUT}"
+
+          echo "ver_name=${VER_NAME}" >> $GITHUB_OUTPUT
+          echo "ver_code=${VER_CODE}" >> $GITHUB_OUTPUT
+
+          FILE_PWA=$(find www -name "pwa-init.js" | head -n 1)
+          if [ -n "$FILE_PWA" ]; then
+            sed -i -E "s/versionCode:\s*[0-9]+/versionCode: ${VER_CODE}/" "$FILE_PWA"
+            sed -i -E "s/versionName:\s*\"[^\"]+\"/versionName: \"${VER_NAME}\"/" "$FILE_PWA"
+            echo "Berhasil menyuntikkan v${VER_NAME} (${VER_CODE}) ke ${FILE_PWA}"
+          fi
 
       - name: Instal Plugin Capacitor
         run: npm install
@@ -44,52 +64,27 @@ jobs:
       - name: Suntikkan Kode Native Notifikasi Detik
         run: python3 setup_native.py
 
-      - name: Pasang Keystore Tetap & Naikkan VersionCode
-        env:
-          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
-          RUN_NUM: ${{ github.run_number }}
-        run: |
-          if [ -z "$KEYSTORE_BASE64" ]; then
-            echo "ERROR: Secret KEYSTORE_BASE64 belum diatur di GitHub Secrets!"
-            exit 1
-          fi
-          echo "$KEYSTORE_BASE64" | base64 -d > android/app/9naga.keystore
-          python3 -c '
-          import os, re
-          path = "android/app/build.gradle"
-          with open(path, "r") as f:
-              txt = f.read()
-
-          run_num = os.environ.get("RUN_NUM", "122")
-          txt = re.sub(r"versionCode\s+\d+", f"versionCode {run_num}", txt)
-          txt = re.sub(r"versionName\s+\"[^\"]+\"", f"versionName \"1.0.{run_num}\"", txt)
-
-          signing_block = """    signingConfigs {
-                  release {
-                      storeFile file("9naga.keystore")
-                      storePassword "barokaallah99"
-                      keyAlias "9naga_key"
-                      keyPassword "barokaallah99"
-                  }
-              }
-          """
-          if "signingConfigs" not in txt:
-              txt = re.sub(r"(\n\s*buildTypes\s*\{)", "\n" + signing_block + r"\1", txt, count=1)
-              txt = re.sub(r"(buildTypes\s*\{\s*release\s*\{)", r"\1\n            signingConfig = signingConfigs.release", txt, count=1)
-
-          with open(path, "w") as f:
-              f.write(txt)
-          '
-
       - name: Kompilasi File APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk app/build/outputs/apk/release/9Naghâh-BarokaAllah-v9.${{ github.run_number }}.apk
+          ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk app/build/outputs/apk/debug/9Naghah-BarokaAllah-v${{ steps.versi.outputs.ver_name }}.apk
 
-      - name: Unggah Hasil APK
+      - name: Unggah Hasil APK (Artifact)
         uses: actions/upload-artifact@v4
         with:
-          name: 9Naga-BarokaAllah-APK
-          path: android/app/build/outputs/apk/release/9Naghâh-BarokaAllah-v9.${{ github.run_number }}.apk
+          name: 9Naga-BarokaAllah-v${{ steps.versi.outputs.ver_name }}
+          path: android/app/build/outputs/apk/debug/9Naghah-BarokaAllah-v${{ steps.versi.outputs.ver_name }}.apk
+
+      - name: Terbitkan ke GitHub Releases (Untuk Auto-Update HP)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.versi.outputs.ver_name }}
+          name: 9Naghâh BarokaAllah v${{ steps.versi.outputs.ver_name }}
+          body: |
+            • Pembaruan otomatis versi ${{ steps.versi.outputs.ver_name }}
+            • ${{ github.event.head_commit.message }}
+          files: android/app/build/outputs/apk/debug/9Naghah-BarokaAllah-v${{ steps.versi.outputs.ver_name }}.apk
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
