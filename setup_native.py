@@ -77,7 +77,7 @@ public class PengumumanBandaraHelper {
         }
     }
 
-    public static synchronized void putarPengumuman(Context context, String teks, int volumePersen) {
+        public static synchronized void putarPengumuman(Context context, String teks, int volumePersen) {
         if (RealtimeNotifService.sedangBunyi) return;
         init(context);
         stopSemua();
@@ -98,7 +98,7 @@ public class PengumumanBandaraHelper {
 
         new Thread(() -> {
             if (!sedangPengumuman) return;
-            mainkanBelSintetis(1.0f);
+            mainkanBelSintetis(1.0f, true);
 
             handler.post(() -> {
                 if (!sedangPengumuman) return;
@@ -113,7 +113,7 @@ public class PengumumanBandaraHelper {
                                 new Thread(() -> {
                                     try { Thread.sleep(300); } catch (InterruptedException ignored) {}
                                     if (sedangPengumuman) {
-                                        mainkanBelSintetis(1.0f);
+                                        mainkanBelSintetis(1.0f, false);
                                     }
                                     sedangPengumuman = false;
                                 }).start();
@@ -139,10 +139,15 @@ public class PengumumanBandaraHelper {
         }).start();
     }
 
-    private static void mainkanBelSintetis(float volume) {
+    private static void mainkanBelSintetis(float volume, boolean isPembuka) {
         int sampleRate = 22050;
-        double[] freqs = {392.00, 523.25, 659.25, 783.99};
-        double[] durasi = {0.42, 0.42, 0.42, 1.40};
+        double[] freqs = isPembuka
+                ? new double[]{392.00, 523.25, 659.25, 783.99}
+                : new double[]{783.99, 659.25, 523.25};
+        double[] durasi = isPembuka
+                ? new double[]{0.38, 0.38, 0.38, 1.30}
+                : new double[]{0.35, 0.35, 1.20};
+
         int totalSamples = 0;
         for (double d : durasi) totalSamples += (int) (d * sampleRate);
 
@@ -151,9 +156,10 @@ public class PengumumanBandaraHelper {
 
         for (int n = 0; n < freqs.length; n++) {
             int len = (int) (durasi[n] * sampleRate);
+            boolean nadaTerakhir = (n == freqs.length - 1);
             for (int i = 0; i < len && (pos + i) < totalSamples; i++) {
                 double t = (double) i / sampleRate;
-                double env = Math.min(1.0, t / 0.02) * Math.exp(-t * (n == 3 ? 1.6 : 2.8));
+                double env = Math.min(1.0, t / 0.02) * Math.exp(-t * (nadaTerakhir ? 1.6 : 2.8));
                 double wave = Math.sin(2.0 * Math.PI * freqs[n] * t)
                             + 0.30 * Math.sin(2.0 * Math.PI * (freqs[n] * 2.0) * t);
                 double sample = wave * env * volume * 0.45;
