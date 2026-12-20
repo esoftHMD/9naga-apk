@@ -124,8 +124,8 @@ if ("serviceWorker" in navigator) {
 // SISTEM UNDUH & CEK UPDATE APK VIA WEBSITE
 // ==========================================
 const VERSI_APLIKASI_SAAT_INI = {
-    versionCode: 9133,
-    versionName: "9.133"
+    versionCode: 9134,
+    versionName: "9.134"
 };
 
 // Ganti kedua URL berikut dengan alamat website / GitHub Pages Anda
@@ -246,7 +246,7 @@ function tampilkanPopupUpdate(data) {
 }
 
 async function cekUpdateDariWebsite(modeManual = false) {
-    if (URL_CEK_UPDATE.includes("domain-anda.com")) {
+    if (!URL_CEK_UPDATE || URL_CEK_UPDATE.includes("domain-anda.com")) {
         if (modeManual) {
             alert("Alamat URL_CEK_UPDATE è file pwa-init.js ghi' ta' èator.");
         }
@@ -254,10 +254,21 @@ async function cekUpdateDariWebsite(modeManual = false) {
     }
 
     try {
-        const respon = await fetch(`${URL_CEK_UPDATE}?t=${Date.now()}`, { cache: "no-store" });
-        if (!respon.ok) throw new Error("Gagal mengambil info versi");
+        const urlDenganWaktu = `${URL_CEK_UPDATE}?t=${Date.now()}`;
+        let dataServer = null;
 
-        const dataServer = await respon.json();
+        // Jalur utama untuk APK Android (anti-blokir CORS)
+        if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === 'function') {
+            const teksJson = window.Android9Naga.ambilJsonPusat(urlDenganWaktu);
+            if (!teksJson) throw new Error("Respon kosong dari server");
+            dataServer = JSON.parse(teksJson);
+        } else {
+            // Jalur fallback untuk browser web
+            const respon = await fetch(urlDenganWaktu, { cache: "no-store" });
+            if (!respon.ok) throw new Error("Gagal mengambil info versi");
+            dataServer = await respon.json();
+        }
+
         const kodeVersiServer = parseInt(dataServer.versionCode, 10) || 0;
 
         if (kodeVersiServer > VERSI_APLIKASI_SAAT_INI.versionCode) {
@@ -281,10 +292,11 @@ async function cekUpdateDariWebsite(modeManual = false) {
         }
     } catch (err) {
         if (modeManual) {
-            alert("Ta' bisa marèksa update. Pastèyaghi HP tasambhung ka internet.");
+            alert("Gagal marèksa update: " + (err.message || "Cek koneksi internet."));
         }
     }
 }
+
 
 window.addEventListener('load', () => {
     setTimeout(() => cekUpdateDariWebsite(false), 3000);
