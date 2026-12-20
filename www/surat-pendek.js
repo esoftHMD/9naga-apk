@@ -474,7 +474,7 @@ function tautkanNamaSurat(teks, modeGelap = false) {
 
     daftarKeyword.forEach((item, idx) => {
         const cariAman = item.cari.replace(/'/g, "\\'");
-        const htmlLink = `<span onclick="event.stopPropagation(); bukaModalSuratPendek('${cariAman}')" class="${kelasChip}">🔖${item.kunci}</span>`;
+        const htmlLink = `<span onclick="event.stopPropagation(); bukaModalSuratPendek('${cariAman}')" class="${kelasChip}">${item.kunci}</span>`;
         hasil = hasil.replaceAll(`@@SURAT_${idx}@@`, htmlLink);
     });
 
