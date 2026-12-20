@@ -121,16 +121,18 @@ if ("serviceWorker" in navigator) {
 }
 
 // ==========================================
-// SISTEM UNDUH & CEK UPDATE APK VIA WEBSITE
+// SISTEM UNDUH & CEK UPDATE OTOMATIS VIA GITHUB RELEASES
 // ==========================================
 const VERSI_APLIKASI_SAAT_INI = {
-    versionCode: 9137,
-    versionName: "9.137"
+    versionCode: 9138,
+    versionName: "9.138"
 };
 
-// Ganti kedua URL berikut dengan alamat website / GitHub Pages Anda
-const URL_HALAMAN_DOWNLOAD = "https://nagheh.barokaallah.net/download.html";
-const URL_CEK_UPDATE       = "https://nagheh.barokaallah.net/version.json";
+const GITHUB_USER = "esoftHMD";
+const GITHUB_REPO = "9naga-apk";
+
+const URL_HALAMAN_DOWNLOAD = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
+const URL_CEK_UPDATE       = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
 
 let dataUpdateTersedia = null;
 let modalUpdateBS = null;
@@ -151,7 +153,7 @@ function aturTampilanTombolMenu() {
 function bukaHalamanDownloadAPK() {
     const urlTarget = (dataUpdateTersedia && dataUpdateTersedia.urlDownload)
         ? dataUpdateTersedia.urlDownload
-        : URL_HALAMAN_DOWNLOAD;
+        : `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
     const versiTarget = (dataUpdateTersedia && dataUpdateTersedia.versionName)
         ? dataUpdateTersedia.versionName
         : "terbaru";
@@ -161,7 +163,6 @@ function bukaHalamanDownloadAPK() {
 function bukaTautanDownloadEksternal(urlTarget, namaVersi = "terbaru") {
     if (!urlTarget || urlTarget === '#') return;
 
-    // Jika dibuka dari APK Android 9Naghâh, unduh di latar belakang & buka installer otomatis
     if (window.Android9Naga && typeof window.Android9Naga.downloadDanInstallAPK === 'function') {
         window.Android9Naga.downloadDanInstallAPK(urlTarget, namaVersi);
         return;
@@ -185,7 +186,7 @@ function pastikanModalUpdateAda() {
     if (document.getElementById('modalUpdateAplikasi')) return;
 
     const keteranganProses = apakahSudahDalamAplikasi()
-        ? "File APK bhâkal èunduh otomatis, lajhu layar instalasi muncul dhibi'."
+        ? "File APK bhâkal èunduh otomatis dâri GitHub, lajhu layar instalasi muncul dhibi'."
         : "File APK bhâkal èunduh lèbât browser HP panjhennengngan.";
 
     const htmlModal = `
@@ -246,32 +247,36 @@ function tampilkanPopupUpdate(data) {
 }
 
 async function cekUpdateDariWebsite(modeManual = false) {
-    if (!URL_CEK_UPDATE || URL_CEK_UPDATE.includes("domain-anda.com")) {
-        if (modeManual) {
-            alert("Alamat URL_CEK_UPDATE è file pwa-init.js ghi' ta' èator.");
-        }
-        return;
-    }
-
     try {
         const urlDenganWaktu = `${URL_CEK_UPDATE}?t=${Date.now()}`;
-        let dataServer = null;
+        const respon = await fetch(urlDenganWaktu, {
+            headers: { "Accept": "application/vnd.github+json" },
+            cache: "no-store"
+        });
+        if (!respon.ok) throw new Error("Gagal mengambil info rilis GitHub");
 
-        // Jalur utama untuk APK Android (anti-blokir CORS)
-        if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === 'function') {
-            const teksJson = window.Android9Naga.ambilJsonPusat(urlDenganWaktu);
-            if (!teksJson) throw new Error("Respon kosong dari server");
-            dataServer = JSON.parse(teksJson);
-        } else {
-            // Jalur fallback untuk browser web
-            const respon = await fetch(urlDenganWaktu, { cache: "no-store" });
-            if (!respon.ok) throw new Error("Gagal mengambil info versi");
-            dataServer = await respon.json();
+        const rilis = await respon.json();
+
+        const asetApk = (rilis.assets || []).find(a => a.name && a.name.toLowerCase().endsWith(".apk"));
+        if (!asetApk) {
+            if (modeManual) alert("File APK ghi' ta' tersedia è rilis palèng anyar.");
+            return;
         }
 
-        const kodeVersiServer = parseInt(dataServer.versionCode, 10) || 0;
+        const sumberVersi = rilis.tag_name || asetApk.name;
+        const cocokVersi = sumberVersi.match(/(\d+\.\d+(?:\.\d+)?)/);
+        const versionNameBaru = cocokVersi ? cocokVersi[1] : sumberVersi.replace(/^v/i, "");
+        const kodeVersiServer = parseInt(versionNameBaru.replace(/\D/g, ""), 10) || 0;
 
         if (kodeVersiServer > VERSI_APLIKASI_SAAT_INI.versionCode) {
+            const dataServer = {
+                versionCode: kodeVersiServer,
+                versionName: versionNameBaru,
+                wajibUpdate: false,
+                urlDownload: asetApk.browser_download_url,
+                urlWebsite: rilis.html_url,
+                catatan: rilis.body || `Pembaruan versi ${versionNameBaru} ampon tersedia.`
+            };
             dataUpdateTersedia = dataServer;
 
             const btnMenuUpdate = document.getElementById('btn-cek-update-apk') || document.getElementById('btn-update-pwa');
@@ -283,7 +288,7 @@ async function cekUpdateDariWebsite(modeManual = false) {
             }
 
             const kunciSesi = `skip_update_v${kodeVersiServer}`;
-            if (dataServer.wajibUpdate || !sessionStorage.getItem(kunciSesi) || modeManual) {
+            if (!sessionStorage.getItem(kunciSesi) || modeManual) {
                 tampilkanPopupUpdate(dataServer);
                 sessionStorage.setItem(kunciSesi, '1');
             }
@@ -292,11 +297,10 @@ async function cekUpdateDariWebsite(modeManual = false) {
         }
     } catch (err) {
         if (modeManual) {
-            alert("Gagal marèksa update: " + (err.message || "Cek koneksi internet."));
+            alert("Gagal marèksa update dâri GitHub: " + (err.message || "Cek koneksi internet."));
         }
     }
 }
-
 
 window.addEventListener('load', () => {
     setTimeout(() => cekUpdateDariWebsite(false), 3000);

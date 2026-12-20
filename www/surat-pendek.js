@@ -463,10 +463,7 @@ function tautkanNamaSurat(teks, modeGelap = false) {
         { kunci: "An-Nas",           cari: "An-Nas" }
     ];
 
-    const gayaLink = modeGelap
-        ? 'text-decoration: none; color: #fc0; cursor: pointer;'
-        : 'text-decoration: none; color: #00595c; font-weight: 600; cursor: pointer;';
-
+    const kelasChip = modeGelap ? 'chip-surat-banner' : 'chip-surat-modal';
 
     let hasil = String(teks);
     daftarKeyword.forEach((item, idx) => {
@@ -477,9 +474,10 @@ function tautkanNamaSurat(teks, modeGelap = false) {
 
     daftarKeyword.forEach((item, idx) => {
         const cariAman = item.cari.replace(/'/g, "\\'");
-        const htmlLink = `<span onclick="event.stopPropagation(); bukaModalSuratPendek('${cariAman}')" title="Klik ka'angghuy maos ${item.kunci}" style="${gayaLink}">${item.kunci}</span>`;
+        const htmlLink = `<span onclick="event.stopPropagation(); bukaModalSuratPendek('${cariAman}')" class="${kelasChip}">${item.kunci}</span>`;
         hasil = hasil.replaceAll(`@@SURAT_${idx}@@`, htmlLink);
     });
 
+    // Hilangkan titik pemisah rapat agar antar-tombol surat tidak saling berhimpitan
     return hasil;
 }

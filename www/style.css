@@ -60,3 +60,18 @@ td > .badge.px-2.py-2{font-size: 11px;}
 /* 5. Toska Emas / Aksen Hangat */
 .btn-toska-emas {background-color: #f59e0b;border: 1px solid #d97706;color: #1e293b;}
 .btn-toska-emas:hover, .btn-toska-emas:active {background-color: #d97706;border-color: #b45309;color: #ffffff;}
+
+
+/* ==========================================
+   TABEL BANNER SHOLAT & TAUTAN SURAT (NYAMAN DI ANDROID)
+   ========================================== */
+.tabel-banner-sholat tbody tr {transition: background-color 0.15s ease;}
+.tabel-banner-sholat tbody tr:active {background-color: rgba(255, 255, 255, 0.16) !important;}
+.tabel-banner-sholat > :not(caption) > * > * {padding-top: 8px !important;padding-bottom: 8px !important;vertical-align: middle !important;line-height: 1.4;}
+.tabel-banner-sholat thead th:last-child, .tabel-banner-sholat tbody td:last-child {text-align: center !important;}
+.chip-surat-banner {display: inline-flex;align-items: center;justify-content: center;gap: 4px;text-align: center;min-height: 32px;padding: 4px 0px;margin: 2px 0px;border-radius: 8px;background-color: transparent;border: none;color: #a7f3d0 !important;font-weight: 700;font-size: 12px;text-decoration: none !important;cursor: pointer;user-select: none;transition: transform 0.12s ease, background-color 0.12s ease;}
+.chip-surat-banner:active {transform: scale(0.95);background-color: rgba(255, 255, 255, 0.14);}
+.chip-surat-modal {display: inline-flex;align-items: center;justify-content: center;gap: 4px;text-align: center;min-height: 32px;padding: 4px 0px;margin: 2px 0px;border-radius: 8px;background-color: transparent;border: none;color: #00595c !important;font-weight: 700;font-size: 12px;text-decoration: none !important;cursor: pointer;user-select: none;transition: transform 0.12s ease, background-color 0.12s ease;}
+.chip-surat-modal:active {transform: scale(0.95);background-color: rgba(0, 89, 92, 0.1);}
+.btn-toggle-banner-sholat {min-height: 38px;padding: 6px 16px !important;font-size: 12px !important;border-radius: 8px !important;background: transparent !important;border: none !important;color: #ffffff !important;display: inline-flex;align-items: center;justify-content: center;gap: 6px;transition: transform 0.12s ease, background-color 0.12s ease;}
+.btn-toggle-banner-sholat:active {transform: scale(0.96);background: rgba(255, 255, 255, 0.15) !important;}

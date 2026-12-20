@@ -125,6 +125,20 @@
             transform: scale(0.98);
         }
 
+        .btn-web-app {
+            display: block;
+            text-align: center;
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #cbd5e1;
+            color: var(--toska-utama);
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 13px;
+            background: #f8fafc;
+        }
+
         .info-ukuran {
             text-align: center;
             font-size: 11.5px;
@@ -214,17 +228,23 @@
     <div class="card">
         <div class="versi-badge-row">
             <span>Versi Terbaru (Android APK)</span>
-            <span class="badge-versi" id="tampil-versi">v1.0.0</span>
+            <span class="badge-versi" id="tampil-versi">v9.134</span>
         </div>
 
-        <a id="tombol-unduh-apk" href="9naghah-terbaru.apk" download class="btn-download">
+        <a id="tombol-unduh-apk" href="9naghah.apk" download="9Naghah-BarokaAllah.apk" class="btn-download">
             📲 Unduh Aplikasi (APK)
+        </a>
+        <a href="index.html" class="btn-web-app">
+            🌐 Buka Versi Web Langsung
         </a>
         <div class="info-ukuran" id="info-rilis">Gratis • Bebas Iklan • Bisa Digunakan Offline</div>
 
         <div style="margin-top: 18px;">
             <div class="section-title">🆕 Pembaruan Versi Ini</div>
-            <div class="changelog-box" id="tampil-catatan">Memuat catatan pembaruan...</div>
+            <div class="changelog-box" id="tampil-catatan">• Panel kontrol cepat 3 kolom (Koreksi Hijriah, 6 Hajat, &amp; Aksi Cepat)
+• Tambahan fitur Surat-Surat Pendek &amp; Ayat Pilihan
+• Klik langsung nama surat di tabel sholat
+• Sistem cek &amp; pasang update otomatis langsung dari aplikasi</div>
         </div>
     </div>
 
@@ -254,25 +274,25 @@
 </div>
 
 <script>
-    // Otomatis membaca data terbaru dari version.json di folder yang sama
-    fetch('version.json?t=' + Date.now())
-        .then(res => res.json())
-        .then(data => {
-            if (data.versionName) {
-                document.getElementById('tampil-versi').textContent = 'v' + data.versionName;
-            }
-            if (data.urlDownload) {
-                document.getElementById('tombol-unduh-apk').href = data.urlDownload;
-            }
-            if (data.catatan) {
-                document.getElementById('tampil-catatan').textContent = data.catatan;
-            }
-        })
-        .catch(() => {
-            document.getElementById('tampil-catatan').textContent =
-                "• Hisab Falak & Jadwal Sholat Otomatis\n• Panduan Sholat Aswaja & Surat Pendek\n• Kompas Arah Kiblat Digital";
-        });
+    fetch('https://github.com' + Date.now(), {
+        headers: { 'Accept': 'application/vnd.github+json' }
+    })
+    .then(res => res.json())
+    .then(rilis => {
+        const asetApk = (rilis.assets || []).find(a => a.name && a.name.toLowerCase().endsWith('.apk'));
+        if (rilis.tag_name) {
+            document.getElementById('tampil-versi').textContent = rilis.tag_name;
+        }
+        if (asetApk && asetApk.browser_download_url) {
+            document.getElementById('tombol-unduh-apk').href = asetApk.browser_download_url;
+        }
+        if (rilis.body) {
+            document.getElementById('tampil-catatan').textContent = rilis.body;
+        }
+    })
+    .catch(() => {});
 </script>
+
 
 </body>
 </html>

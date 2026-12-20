@@ -1754,7 +1754,7 @@ function perbaruiBannerNotifSholat() {
     wadahBanner.innerHTML =
         `<div class="rounded-3 border border-white border-opacity-25 overflow-hidden" style="background-color:rgba(0,0,0,.41); ">` +
             `<div class="table-responsive">` +
-                `<table class="table table-sm table-borderless align-middle mb-0 text-white" style="font-size: 11px; --bs-table-bg: transparent;">` +
+                `<table class="table table-sm table-borderless align-middle mb-0 text-white tabel-banner-sholat" style="font-size: 11.5px; --bs-table-bg: transparent;">` +
                     `<thead class="border-bottom border-white border-opacity-25 text-white text-uppercase">` +
                         `<tr>` +
                             `<th class="text-center text-white" style="width: 24px;">NO</th>` +
@@ -1769,12 +1769,13 @@ function perbaruiBannerNotifSholat() {
                 `</table>` +
             `</div>` +
             `<div class="border-top border-white border-opacity-25 text-center py-1">` +
-                `<button type="button" onclick="ubahModeSemuaBannerSholat()" class="btn btn-sm text-white fw-semibold py-0 px-2" style="font-size: 10px; background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.25);">` +
+                `<button type="button" onclick="ubahModeSemuaBannerSholat()" class="btn btn-sm fw-semibold btn-toggle-banner-sholat">` +
                     `${teksTombol}` +
                 `</button>` +
             `</div>` +
         `</div>`;
 }
+
 function perbaruiBannerNotifSholat() {
     const wadahBanner  = document.getElementById('notif-sholat-aktif');
     const elNamaTarget = document.getElementById('sholat-berikut-nama');
@@ -1810,9 +1811,9 @@ function perbaruiBannerNotifSholat() {
     const barisTabel = daftarTampil.map((data, idx) => {
         const kataAman = data.cari.replace(/'/g, "\\'");
         const rkt = ekstrakSuratRakaatRingkas(data.itemAsli);
-        const angkaRakaat = (rkt.jmlRakaat || '').replace(/\s*(Raka'at|Takbir)/gi, '').trim();
+        const angkaRakaat = (rkt.jmlRakaat || '');
         const labelDenganAngka = angkaRakaat && angkaRakaat !== '-'
-            ? `${data.label} <span class="text-white fw-normal">${angkaRakaat}</span>`
+            ? `${data.label}<br><span class="text-white fw-normal">${angkaRakaat}</span>`
             : data.label;
         const suratBannerHtml = typeof tautkanNamaSurat === 'function'
             ? tautkanNamaSurat(rkt.suratRingkas, true)
@@ -1836,8 +1837,8 @@ function perbaruiBannerNotifSholat() {
                     `<thead class="border-bottom border-white border-opacity-25 text-white text-uppercase">` +
                         `<tr>` +
                             `<th class="text-center text-white" style="width: 21px;">NO</th>` +
-                            `<th class="text-start text-white">NAMA</th>` +
-                            `<th class="text-start text-white">BACAAN SURAT TIAP ROKAAT</th>` +
+                            `<th class="text-start text-white">SHOLAT</th>` +
+                            `<th class="text-start text-white">BACAAN SURAT TIAP ROKAAT (•)</th>` +
                         `</tr>` +
                     `</thead>` +
                     `<tbody>` +
