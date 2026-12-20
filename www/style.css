@@ -1,36 +1,62 @@
 body { background-color: #f5f5f4; color: #292524; font-size: 13px !important; line-height: 15px; font-family: calibri;}
-        .app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom:9px; }
-        .bg-toska,.text-bg-success { background-color: #00595c !important; color: #ffffff !important; }
-        .btn-toska { background-color: #00595c; border-color: #00595c; color: #ffffff; }
-        .btn-toska:hover { background-color: #004446; border-color: #004446; color: #ffffff; }
-        .text-toska { color: #00595c !important; }
-        .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
-        .cursor-pointer { cursor: pointer; }
-        .baris-jadwal:hover { background-color: #f0fdfa !important; }
-        .baris-terpilih { background-color: rgba(0, 153, 158, 0.12) !important; border-left: 4px solid #00999E; }
-        .kartu-shadow {box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(0, 0, 0, 0.25) !important;}
-        .bg-grad-tosca {background: linear-gradient(141deg, #001a1b 21px, #008f94 99px, #005c5f 141px, #008f94 171px, #008f94 191px, #00595c 241px, #00595c 313px, #008f94 393px, #00595c 499px) !important;color: #ffffff !important;}
-        .bg-grad-hijau {background: linear-gradient(141deg, #146c43 33%, #00595c 41%) !important;color: #ffffff !important;}
-        .bg-grad-biru {background: linear-gradient(141deg, #1d4ed8 33%, #00595c 41%) !important;color: #ffffff !important;}
-        .bg-grad-orange {background: linear-gradient(141deg, #b45309 33%, #00595c 41%) !important;color: #ffffff !important;}
-        .bg-grad-merah {background: linear-gradient(141deg, #881337 33%,#00595c 41%) !important;color: #ffffff !important;}
-        .header-nav-pill {background: transparent;border: none;padding: 0;display: inline-flex;align-items: center;gap: 4px;}
-        .btn-header-icon {width: 41px;height: 41px;padding: 0;display: inline-flex;align-items: center;justify-content: center;border-radius: 5px;border: none;background: transparent;color: rgba(255, 255, 255, 0.9);transition: all 0.18s ease;position: relative;}
-        .btn-header-icon:hover, .btn-header-icon:active {background: rgba(255, 255, 255, 0.22);color: #ffffff;transform: scale(1.06);}
-        .btn-header-icon.aktif {background: rgba(255, 255, 255, 0.22);color: #facc15 !important;}
-        .header-divider {width: 1px;height: 18px;background: rgba(255, 255, 255, 0.25);margin: 0 2px;}
-        td > .badge.px-2.py-2{font-size: 11px;}
-        @media (max-width: 420px) {.header-nav-pill { gap: 1px; }.btn-header-icon { width: 32px; height: 32px; }.btn-header-icon svg { width: 18px; height: 18px; }}
-        .kartu-kalender-bawah {background-color: #00595c;color: #ffffff;border-radius: 9px;padding: 20px 16px 16px 16px;box-shadow: 0 10px 25px rgba(14, 42, 48, 0.22);}
-        .kal-grid-hari, .kal-grid-tanggal {display: grid;grid-template-columns: repeat(7, 1fr);text-align: center;gap: 4px 2px;}
-        .kal-grid-hari {margin-bottom: 8px;font-size: 11px;font-weight: 700;color: #cbd5e1;}
-        .kal-sel-tgl {position: relative;height: 38px;display: flex;flex-direction: column;align-items: center;justify-content: center;border-radius: 9px;font-size: 18px;font-weight: 700;cursor: pointer;transition: all 0.15s ease;user-select: none;}
-        .kal-sel-tgl:hover {background-color: rgba(255, 255, 255, 0.08);}
-        .kal-sel-tgl.luar-bulan {color: #52686e;}
-        .kal-sel-tgl.aktif {background-color: #ffffff;color: #0e2a30;font-weight: 900;box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);}
-        .kal-titik-sae {width: 5px;height: 5px;border-radius: 50%;background-color: #facc15;position: absolute;bottom: 4px;}
-        .kal-sel-tgl.aktif .kal-titik-sae {background-color: #0e2a30;}
-        @font-face {font-family: 'FontArabKalender';src: url('./Amiri-Bold.ttf') format('truetype');font-weight: 700;font-style: normal;font-display: swap;}
-        .teks-arab-kalender {font-family: 'FontArabKalender', serif;letter-spacing: 0;}
-        .btn-skor-klik {min-width: 64px;justify-content: center;box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;transition: transform 0.12s ease, box-shadow 0.12s ease;user-select: none;}
-        .btn-skor-klik:active {transform: scale(0.93) translateY(1px);box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;}
+.app-shell { max-width: 480px; margin: 0 auto; min-height: 100vh; padding-bottom:9px; }
+.bg-toska,.text-bg-success { background-color: #00595c !important; color: #ffffff !important; }
+.btn-toska { background-color: #00595c; border-color: #00595c; color: #ffffff; }
+.btn-toska:hover { background-color: #004446; border-color: #004446; color: #ffffff; }
+.text-toska { color: #00595c !important; }
+.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+.cursor-pointer { cursor: pointer; }
+.baris-jadwal:hover { background-color: #f0fdfa !important; }
+.baris-terpilih { background-color: rgba(0, 153, 158, 0.12) !important; border-left: 4px solid #00999E; }
+.kartu-shadow {box-shadow: 0 8px 20px rgba(0, 0, 0, 0.18), inset 0 1px 2px rgba(255, 255, 255, 0.35), inset 0 -3px 8px rgba(0, 0, 0, 0.25) !important;}
+.bg-grad-tosca {background: linear-gradient(141deg, #001a1b 21px, #008f94 99px, #005c5f 141px, #008f94 171px, #008f94 191px, #00595c 241px, #00595c 313px, #008f94 393px, #00595c 499px) !important;color: #ffffff !important;}
+.bg-grad-hijau {background: linear-gradient(141deg, #146c43 33%, #00595c 41%) !important;color: #ffffff !important;}
+.bg-grad-biru {background: linear-gradient(141deg, #1d4ed8 33%, #00595c 41%) !important;color: #ffffff !important;}
+.bg-grad-orange {background: linear-gradient(141deg, #b45309 33%, #00595c 41%) !important;color: #ffffff !important;}
+.bg-grad-merah {background: linear-gradient(141deg, #881337 33%,#00595c 41%) !important;color: #ffffff !important;}
+.header-nav-pill {background: transparent;border: none;padding: 0;display: inline-flex;align-items: center;gap: 4px;}
+.btn-header-icon {width: 41px;height: 41px;padding: 0;display: inline-flex;align-items: center;justify-content: center;border-radius: 5px;border: none;background: transparent;color: rgba(255, 255, 255, 0.9);transition: all 0.18s ease;position: relative;}
+.btn-header-icon:hover, .btn-header-icon:active {background: rgba(255, 255, 255, 0.22);color: #ffffff;transform: scale(1.06);}
+.btn-header-icon.aktif {background: rgba(255, 255, 255, 0.22);color: #facc15 !important;}
+.header-divider {width: 1px;height: 18px;background: rgba(255, 255, 255, 0.25);margin: 0 2px;}
+td > .badge.px-2.py-2{font-size: 11px;}
+@media (max-width: 420px) {.header-nav-pill { gap: 1px; }.btn-header-icon { width: 32px; height: 32px; }.btn-header-icon svg { width: 18px; height: 18px; }}
+.kartu-kalender-bawah {background-color: #00595c;color: #ffffff;border-radius: 9px;padding: 20px 16px 16px 16px;box-shadow: 0 10px 25px rgba(14, 42, 48, 0.22);}
+.kal-grid-hari, .kal-grid-tanggal {display: grid;grid-template-columns: repeat(7, 1fr);text-align: center;gap: 4px 2px;}
+.kal-grid-hari {margin-bottom: 8px;font-size: 11px;font-weight: 700;color: #cbd5e1;}
+.kal-sel-tgl {position: relative;height: 38px;display: flex;flex-direction: column;align-items: center;justify-content: center;border-radius: 9px;font-size: 18px;font-weight: 700;cursor: pointer;transition: all 0.15s ease;user-select: none;}
+.kal-sel-tgl:hover {background-color: rgba(255, 255, 255, 0.08);}
+.kal-sel-tgl.luar-bulan {color: #52686e;}
+.kal-sel-tgl.aktif {background-color: #ffffff;color: #0e2a30;font-weight: 900;box-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);}
+.kal-titik-sae {width: 5px;height: 5px;border-radius: 50%;background-color: #facc15;position: absolute;bottom: 4px;}
+.kal-sel-tgl.aktif .kal-titik-sae {background-color: #0e2a30;}
+@font-face {font-family: 'FontArabKalender';src: url('./Amiri-Bold.ttf') format('truetype');font-weight: 700;font-style: normal;font-display: swap;}
+.teks-arab-kalender {font-family: 'FontArabKalender', serif;letter-spacing: 0;}
+.btn-skor-klik {min-width: 64px;justify-content: center;box-shadow: 0 3px 6px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.3) !important;transition: transform 0.12s ease, box-shadow 0.12s ease;user-select: none;}
+.btn-skor-klik:active {transform: scale(0.93) translateY(1px);box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2) !important;}
+
+/* ==========================================
+   PANEL KONTROL CEPAT & VARIASI TOMBOL TOSKA
+   ========================================== */
+.panel-kontrol-cepat .btn-panel {height: 32px;font-size: 13px;padding: 0 4px;display: flex;align-items: center;justify-content: center;gap: 4px;font-weight: 700;white-space: nowrap;border-radius: 0.375rem;transition: all 0.15s ease;}
+.panel-kontrol-cepat .btn-panel .ikon {font-size: 14px;line-height: 1;}
+
+/* 1. Toska Utama */
+.btn-toska-utama {background-color: #00595c;border-color: #00595c;color: #ffffff;}
+.btn-toska-utama:hover, .btn-toska-utama:active {background-color: #004346;border-color: #004346;color: #ffffff;}
+
+/* 2. Toska Cerah / Teal */
+.btn-toska-cerah {background-color: #0d9488;border-color: #0d9488;color: #ffffff;}
+.btn-toska-cerah:hover, .btn-toska-cerah:active {background-color: #0f766e;border-color: #0f766e;color: #ffffff;}
+
+/* 3. Toska Lembut / Soft */
+.btn-toska-soft {background-color: #e6f4f1;border: 1px solid #99d5c9;color: #00595c;}
+.btn-toska-soft:hover, .btn-toska-soft:active {background-color: #ccebe4;border-color: #00595c;color: #004346;}
+
+/* 4. Outline Toska */
+.btn-outline-toska {background-color: #ffffff;border: 1px solid #80b8b5;color: #00595c;}
+.btn-outline-toska:hover, .btn-outline-toska:active {background-color: #f0f9f8;border-color: #00595c;color: #004346;}
+
+/* 5. Toska Emas / Aksen Hangat */
+.btn-toska-emas {background-color: #f59e0b;border: 1px solid #d97706;color: #1e293b;}
+.btn-toska-emas:hover, .btn-toska-emas:active {background-color: #d97706;border-color: #b45309;color: #ffffff;}

@@ -348,7 +348,79 @@
 </div>
 
 
-    
+
+
+        <!-- PANEL KONTROL 3 KOLOM RATA & BERJARAK (SENADA TOSKA) -->
+    <div class="panel-kontrol-cepat px-2 pt-2 pb-3 bg-white rounded-top-3 position-relative" style="margin-top: -12px;">
+        <input type="hidden" id="input-hajat" value="umum">
+
+        <div class="row g-2 align-items-stretch">
+            <!-- KOLOM 1 (KIRI): KOREKSI HIJRIAH -->
+            <div class="col-2">
+                <div class="h-100 d-flex flex-column justify-content-between gap-1 bg-light border rounded-3 p-1 text-center">
+                    <div class="d-flex flex-column align-items-center justify-content-center" style="height: 32px;">
+                        <span class="text-secondary fw-semibold lh-1" style="font-size: 9px;">🌙 Koreksi</span>
+                        <strong id="label-koreksi-cepat" class="text-toska lh-1 mt-1" style="font-size: 10.5px;">+1 Arè</strong>
+                    </div>
+                    <button type="button" onclick="ubahKoreksiHijriahCepat(1)" title="Tambâ 1 Arè" class="btn btn-outline-toska btn-sm w-100 btn-panel">
+                        <span class="ikon">➕</span>
+                    </button>
+                    <button type="button" onclick="ubahKoreksiHijriahCepat(-1)" title="Korangè 1 Arè" class="btn btn-outline-toska btn-sm w-100 btn-panel">
+                        <span class="ikon">➖</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- KOLOM 2 (TENGAH): 6 TOMBOL HAJAT -->
+            <div class="col-6">
+                <div class="h-100 d-flex flex-column justify-content-between gap-1 bg-light border rounded-3 p-1" id="grup-tombol-hajat">
+                    <div class="d-flex gap-1">
+                        <button type="button" onclick="pilihHajatCepat('umum', this)" class="btn btn-toska btn-sm w-50 btn-panel">
+                            <span class="ikon">🏠</span> Kalowar
+                        </button>
+                        <button type="button" onclick="pilihHajatCepat('nikah', this)" class="btn btn-outline-secondary btn-sm w-50 btn-panel">
+                            <span class="ikon">💍</span> Nikah
+                        </button>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <button type="button" onclick="pilihHajatCepat('dagang', this)" class="btn btn-outline-secondary btn-sm w-50 btn-panel">
+                            <span class="ikon">🏪</span> Dagang
+                        </button>
+                        <button type="button" onclick="pilihHajatCepat('safar', this)" class="btn btn-outline-secondary btn-sm w-50 btn-panel">
+                            <span class="ikon">🧭</span> Safar
+                        </button>
+                    </div>
+                    <div class="d-flex gap-1">
+                        <button type="button" onclick="pilihHajatCepat('bangun', this)" class="btn btn-outline-secondary btn-sm w-50 btn-panel">
+                            <span class="ikon">🏗️</span> Maddek
+                        </button>
+                        <button type="button" onclick="pilihHajatCepat('melaut', this)" class="btn btn-outline-secondary btn-sm w-50 btn-panel">
+                            <span class="ikon">⛵</span> Alajâr
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- KOLOM 3 (KANAN): 3 TOMBOL AKSI CEPAT -->
+            <div class="col-4">
+                <div class="h-100 d-flex flex-column justify-content-between gap-1 bg-light border rounded-3 p-1">
+                    <button type="button" onclick="setWaktuSekarang()" class="btn btn-toska-soft btn-sm w-100 btn-panel">
+                        <span class="ikon">🕒</span> Samangkèn
+                    </button>
+                    <button type="button" onclick="lompatKeWaktuTerbaik()" class="btn btn-toska-cerah btn-sm w-100 btn-panel shadow-sm">
+                        <span class="ikon">⚡</span> Bâkto Saè
+                    </button>
+                    <button type="button" onclick="bukaDaftarWaktuSae()" class="btn btn-toska-utama btn-sm w-100 btn-panel">
+                        <span class="ikon">✨</span> 30 Arè
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+
+
 
 
 

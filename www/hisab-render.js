@@ -176,7 +176,9 @@ function bangunInfoSingkatBlok(analisa, tglMasehi) {
 
 }
 
-function prosesHitung(event) {
+
+function prosesHitung(e) {
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     if (event) {
         event.preventDefault();
         toggleFormHisab();
@@ -490,18 +492,6 @@ function prosesHitung(event) {
                         <strong>${jamInput} WIB</strong>
                     </div>
 
-                    <!-- 3 IKON AKSI CEPAT DI TENGAH JAM -->
-                    <div class="d-flex align-items-center justify-content-center gap-2 font-sans">
-                        <button type="button" onclick="setWaktuSekarang()" title="Bâkto Samangkèn (Reset)" class="btn btn-sm text-white no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
-                            🕒
-                        </button>
-                        <button type="button" onclick="lompatKeWaktuTerbaik()" title="Bâkto Saè Saterrossa" class="btn btn-sm text-warning no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
-                            ⚡
-                        </button>
-                        <button type="button" onclick="bukaDaftarWaktuSae()" title="Daftar Bâkto Saè (30 Arè)" class="btn btn-sm text-white no-border rounded-2 d-flex align-items-center justify-content-center p-0 shadow-sm" style="width: 55px; height: 33px; background: rgba(0,0,0,0.41); font-size: 16px;">
-                            ✨
-                        </button>
-                    </div>
 
                     <div class="text-end">
                         <span class="d-block text-uppercase opacity-75 font-sans" style="font-size: 10px;">Jhâm Istiwak</span>
@@ -686,7 +676,10 @@ function pilihBlokWaktu(tanggalMasehi, jamLokal) {
     document.getElementById("input-tanggal").value = tanggalMasehi;
     document.getElementById("input-jam").value = jamLokal;
     prosesHitung();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    const kartuUtama = document.getElementById("hasil-container");
+    if (kartuUtama) {
+        kartuUtama.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
 }
 
 let modalWaktuSaeBS = null;
@@ -694,9 +687,20 @@ let modalWaktuSaeBS = null;
 function bukaDaftarWaktuSae() {
     let tglInput   = document.getElementById('input-tanggal').value;
     let jamInput   = document.getElementById('input-jam').value;
+    
+    const petaNamaHajat = {
+        umum: "Kabhutoan Umum / Kalowar Bengko",
+        nikah: "Akad Nikah / Bâkalan",
+        dagang: "Adâghâng / Mokka' Usaha Anyar",
+        safar: "Ajhâlân Jhâu (Safar)",
+        bangun: "Maddek Bengko / Ngallè",
+        melaut: "Alajâr / Nyarè Jhuko' (Tasè')"
+    };
     let hajatEl    = document.getElementById('input-hajat');
-    let hajatInput = hajatEl.value;
-    let namaHajat  = hajatEl.options[hajatEl.selectedIndex].text;
+    let hajatInput = hajatEl ? hajatEl.value : 'umum';
+    let namaHajat  = petaNamaHajat[hajatInput] || "Kabhutoan Umum";
+
+
     let latInput   = parseFloat(document.getElementById('input-lat').value) || -7.01;
     let lonInput   = parseFloat(document.getElementById('input-lon').value) || 113.86;
     let koreksi    = getKoreksiAktif();
@@ -902,3 +906,67 @@ document.addEventListener("click", function(e) {
     if (labelJumlah) labelJumlah.textContent = hitungTampil;
 });
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+function pilihHajatCepat(nilaiHajat, btnEl) {
+    const inputHajat = document.getElementById('input-hajat');
+    if (inputHajat) inputHajat.value = nilaiHajat;
+
+    document.querySelectorAll('#grup-tombol-hajat button').forEach(btn => {
+        btn.classList.remove('btn-toska');
+        btn.classList.add('btn-outline-secondary');
+    });
+
+    if (btnEl) {
+        btnEl.classList.remove('btn-outline-secondary');
+        btnEl.classList.add('btn-toska');
+    }
+
+    if (typeof prosesHitung === 'function') prosesHitung();
+}
+
+function perbaruiLabelKoreksiCepat() {
+    const selKoreksi = document.getElementById('input-koreksi');
+    const lblCepat   = document.getElementById('label-koreksi-cepat');
+    if (!selKoreksi || !lblCepat) return;
+    const val = parseInt(selKoreksi.value, 10) || 0;
+    lblCepat.textContent = (val > 0 ? `+${val}` : `${val}`) + ' Arè';
+}
+
+
+function ubahKoreksiHijriahCepat(delta) {
+    const selKoreksi = document.getElementById('input-koreksi');
+    if (!selKoreksi) return;
+
+    const nilaiSekarang = parseInt(selKoreksi.value, 10) || 0;
+    const nilaiBaru = Math.max(-3, Math.min(3, nilaiSekarang + delta));
+    if (nilaiBaru === nilaiSekarang) return;
+
+    // Ubah nilai sementara pada sesi ini tanpa menyimpan permanen ke localStorage
+    selKoreksi.value = String(nilaiBaru);
+    perbaruiLabelKoreksiCepat();
+
+    if (typeof updateLiveClock === 'function') updateLiveClock();
+    if (typeof prosesHitung === 'function') prosesHitung();
+    if (typeof cekPerubahanWaktuNotif === 'function') cekPerubahanWaktuNotif(false);
+}
+
+
+window.addEventListener('DOMContentLoaded', () => {
+    setTimeout(perbaruiLabelKoreksiCepat, 150);
+});
