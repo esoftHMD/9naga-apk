@@ -51,6 +51,7 @@
                     ⚙️
                 </button>
 
+
                 <!-- 4. Menu Titik Tiga (Menampung Fitur Tambahan) -->
                 <div class="dropdown">
                     <button class="btn btn-link text-white text-decoration-none fw-bold d-inline-flex align-items-center justify-content-center rounded-circle fs-5" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Menu Lainnya" style="min-width: 42px; min-height: 42px;">
@@ -58,13 +59,13 @@
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end shadow border-0">
                         <li>
-                            <button type="button" id="btn-install-pwa" class="dropdown-item py-2 px-3 d-none text-success fw-bold">
-                                📲 Install Aplikasi
+                            <button type="button" id="btn-unduh-apk-menu" onclick="bukaHalamanDownloadAPK()" class="dropdown-item py-2 px-3 text-success fw-bold">
+                                📲 Unduh Aplikasi (APK)
                             </button>
                         </li>
                         <li>
-                            <button type="button" id="btn-update-pwa" class="dropdown-item py-2 px-3 d-none text-primary fw-bold">
-                                🔄 Anyarraghi Versi (Update)
+                            <button type="button" id="btn-update-pwa" onclick="cekUpdateDariWebsite(true)" class="dropdown-item py-2 px-3">
+                                🔄 Parèksa Update
                             </button>
                         </li>
                         <li>
@@ -72,6 +73,7 @@
                                 📜 Cek Tampilan Notif
                             </button>
                         </li>
+
                         <li><hr class="dropdown-divider my-1"></li>
                         <li class="px-3 py-1">
                             <span class="d-block text-muted mb-1" style="font-size: 11px;">🔠 Okoran Tolèsan</span>
@@ -458,5 +460,6 @@
 <script src="notifikasi-live.js"></script>
 <script src="pwa-init.js"></script>
 <script src="kalender-hijriah.js"></script>
+
 </body>
 </html>

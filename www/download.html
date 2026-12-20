@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unduh Aplikasi 9Naghâh — BarokaAllah</title>
+    <link rel="icon" type="image/png" href="logo.png">
+    <style>
+        :root {
+            --toska-gelap: #004346;
+            --toska-utama: #00595c;
+            --toska-muda: #0d9488;
+            --emas: #facc15;
+            --teks-gelap: #1e293b;
+            --teks-abu: #64748b;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(160deg, var(--toska-gelap) 0%, var(--toska-utama) 45%, #f1f5f9 45.2%, #f1f5f9 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 28px 16px;
+            color: var(--teks-gelap);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 460px;
+        }
+
+        .header-app {
+            text-align: center;
+            color: #ffffff;
+            margin-bottom: 22px;
+        }
+
+        .logo-box {
+            width: 78px;
+            height: 78px;
+            background: #ffffff;
+            border-radius: 20px;
+            padding: 8px;
+            margin: 0 auto 12px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .logo-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .header-app h1 {
+            font-size: 24px;
+            font-weight: 800;
+            letter-spacing: 0.3px;
+        }
+
+        .header-app p {
+            font-size: 13px;
+            color: #ccfbf1;
+            margin-top: 2px;
+        }
+
+        .card {
+            background: #ffffff;
+            border-radius: 18px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+            margin-bottom: 16px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .versi-badge-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            padding: 10px 14px;
+            border-radius: 12px;
+            margin-bottom: 16px;
+            font-size: 13px;
+        }
+
+        .badge-versi {
+            background: var(--toska-utama);
+            color: #ffffff;
+            font-weight: 700;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .btn-download {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            background: linear-gradient(135deg, var(--toska-utama), var(--toska-muda));
+            color: #ffffff;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 15px;
+            padding: 14px 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 15px rgba(0, 89, 92, 0.3);
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .btn-download:active {
+            transform: scale(0.98);
+        }
+
+        .info-ukuran {
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--teks-abu);
+            margin-top: 8px;
+        }
+
+        .section-title {
+            font-size: 14px;
+            font-weight: 700;
+            color: var(--toska-utama);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .changelog-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            padding: 12px;
+            font-size: 12.5px;
+            line-height: 1.6;
+            color: #334155;
+            white-space: pre-line;
+        }
+
+        .fitur-list {
+            list-style: none;
+            font-size: 13px;
+            line-height: 1.7;
+            color: #334155;
+        }
+
+        .fitur-list li {
+            padding-left: 22px;
+            position: relative;
+            margin-bottom: 4px;
+        }
+
+        .fitur-list li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: var(--toska-muda);
+            font-weight: bold;
+        }
+
+        .panduan-install {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-radius: 12px;
+            padding: 14px;
+            font-size: 12px;
+            line-height: 1.55;
+            color: #78350f;
+        }
+
+        .panduan-install strong {
+            display: block;
+            margin-bottom: 4px;
+            font-size: 13px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 11.5px;
+            color: var(--teks-abu);
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- HEADER -->
+    <div class="header-app">
+        <div class="logo-box">
+            <img src="logo.png" alt="Logo 9Naghâh" onerror="this.style.display='none'; this.parentElement.innerHTML='🕌'; this.parentElement.style.fontSize='36px';">
+        </div>
+        <h1>9Naghâh</h1>
+        <p>BarokaAllah • Hisab Falak, Jadwal Sholat &amp; Panduan Aswaja</p>
+    </div>
+
+    <!-- KARTU DOWNLOAD UTAMA -->
+    <div class="card">
+        <div class="versi-badge-row">
+            <span>Versi Terbaru (Android APK)</span>
+            <span class="badge-versi" id="tampil-versi">v1.0.0</span>
+        </div>
+
+        <a id="tombol-unduh-apk" href="9naghah-terbaru.apk" download class="btn-download">
+            📲 Unduh Aplikasi (APK)
+        </a>
+        <div class="info-ukuran" id="info-rilis">Gratis • Bebas Iklan • Bisa Digunakan Offline</div>
+
+        <div style="margin-top: 18px;">
+            <div class="section-title">🆕 Pembaruan Versi Ini</div>
+            <div class="changelog-box" id="tampil-catatan">Memuat catatan pembaruan...</div>
+        </div>
+    </div>
+
+    <!-- FITUR UNGGULAN -->
+    <div class="card">
+        <div class="section-title">✨ Fitur Utama Aplikasi</div>
+        <ul class="fitur-list">
+            <li>Hisab Falak Madura &amp; Penentuan Waktu Terbaik (30 Hari)</li>
+            <li>Jadwal Sholat Akurat GPS, Jam Istiwak, Sholawat &amp; Adzan Otomatis</li>
+            <li>Kompas Digital Falak Penunjuk Arah Kiblat</li>
+            <li>Panduan Sholat Aswaja Lengkap (Adzan, Wudhu, Niat, Bacaan &amp; Surat Pendek)</li>
+            <li>Kalender Hijriah dengan Koreksi Rukyat</li>
+        </ul>
+    </div>
+
+    <!-- PANDUAN INSTALL APK DI ANDROID -->
+    <div class="panduan-install">
+        <strong>📌 Cara Memasang Aplikasi di HP Android:</strong>
+        1. Tekan tombol <b>Unduh Aplikasi (APK)</b> di atas.<br>
+        2. Buka file <b>.apk</b> yang selesai diunduh melalui notifikasi atau folder <i>Download</i>.<br>
+        3. Jika muncul peringatan keamanan, pilih <b>Setelan / Izinkan dari sumber ini</b>, lalu tekan <b>Instal</b>.
+    </div>
+
+    <div class="footer">
+        &copy; 2026 9Naghâh — BarokaAllah
+    </div>
+</div>
+
+<script>
+    // Otomatis membaca data terbaru dari version.json di folder yang sama
+    fetch('version.json?t=' + Date.now())
+        .then(res => res.json())
+        .then(data => {
+            if (data.versionName) {
+                document.getElementById('tampil-versi').textContent = 'v' + data.versionName;
+            }
+            if (data.urlDownload) {
+                document.getElementById('tombol-unduh-apk').href = data.urlDownload;
+            }
+            if (data.catatan) {
+                document.getElementById('tampil-catatan').textContent = data.catatan;
+            }
+        })
+        .catch(() => {
+            document.getElementById('tampil-catatan').textContent =
+                "• Hisab Falak & Jadwal Sholat Otomatis\n• Panduan Sholat Aswaja & Surat Pendek\n• Kompas Arah Kiblat Digital";
+        });
+</script>
+
+</body>
+</html>

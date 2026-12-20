@@ -1,22 +1,15 @@
-// js/pwa-init.js - Inisialisasi Aplikasi, Sinkronisasi Resume & Service Worker
+// js/pwa-init.js - Inisialisasi Aplikasi, Sinkronisasi Resume, Service Worker & Update APK
 
 let waktuTerakhirSync = 0;
 
 function segarkanSaatAplikasiAktif() {
     const sekarangMs = Date.now();
-    // Pengaman jeda 2 detik agar tidak dieksekusi ganda saat visibilitychange & focus berjalan bersamaan
     if (sekarangMs - waktuTerakhirSync < 2000) return;
     waktuTerakhirSync = sekarangMs;
 
-    if (typeof setWaktuSekarang === "function") {
-        setWaktuSekarang();
-    }
-    if (typeof updateLiveClock === "function") {
-        updateLiveClock();
-    }
-    if (typeof cekPerubahanWaktuNotif === "function") {
-        cekPerubahanWaktuNotif(false);
-    }
+    if (typeof setWaktuSekarang === "function") setWaktuSekarang();
+    if (typeof updateLiveClock === "function") updateLiveClock();
+    if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(false);
 }
 
 window.addEventListener("DOMContentLoaded", function() {
@@ -27,10 +20,12 @@ window.addEventListener("DOMContentLoaded", function() {
 
     // 2. Hitung & tampilkan waktu saat ini
     waktuTerakhirSync = Date.now();
-    setWaktuSekarang();
-    updateLiveClock();
-    setInterval(updateLiveClock, 1000);
-    cekPerubahanWaktuNotif(false);
+    if (typeof setWaktuSekarang === "function") setWaktuSekarang();
+    if (typeof updateLiveClock === "function") {
+        updateLiveClock();
+        setInterval(updateLiveClock, 1000);
+    }
+    if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(false);
 
     // 3. Ambil koordinat GPS & sinkronisasi koreksi server
     if (typeof ambilGPS === "function") ambilGPS();
@@ -42,13 +37,13 @@ window.addEventListener("DOMContentLoaded", function() {
         const sisaMs = ((60 - sekarang.getSeconds()) * 1000) - sekarang.getMilliseconds() + 50;
 
         setTimeout(function() {
-            cekPerubahanWaktuNotif(false);
+            if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(false);
             jalankanSinkronMenit();
         }, sisaMs);
     }
     jalankanSinkronMenit();
 
-    // 5. Segarkan skor & tampilan otomatis saat aplikasi dibuka kembali dari latar belakang
+    // 5. Segarkan tampilan otomatis saat aplikasi dibuka kembali dari latar belakang
     document.addEventListener("visibilitychange", function() {
         if (!document.hidden) {
             segarkanSaatAplikasiAktif();
@@ -56,9 +51,7 @@ window.addEventListener("DOMContentLoaded", function() {
         }
     });
 
-    window.addEventListener("focus", function() {
-        segarkanSaatAplikasiAktif();
-    });
+    window.addEventListener("focus", segarkanSaatAplikasiAktif);
 
     document.addEventListener("resume", function() {
         segarkanSaatAplikasiAktif();
@@ -76,8 +69,8 @@ window.addEventListener("DOMContentLoaded", function() {
         if (titikNotif) {
             titikNotif.className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
         }
-        setTimeout(function() { cekPerubahanWaktuNotif(false); }, 1500);
-        setInterval(function() { cekPerubahanWaktuNotif(false); }, 5000);
+        setTimeout(function() { if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(false); }, 1500);
+        setInterval(function() { if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(false); }, 5000);
     } else if (localStorage.getItem("9naga_notif_aktif") === "1" && "Notification" in window && Notification.permission === "granted") {
         notifAktif = true;
         const btnNotif = document.getElementById("btn-notif-waktu");
@@ -90,35 +83,32 @@ window.addEventListener("DOMContentLoaded", function() {
         if (titikNotif) {
             titikNotif.className = "position-absolute top-0 start-100 translate-middle p-1 bg-success border border-light rounded-circle";
         }
-        cekPerubahanWaktuNotif(true);
+        if (typeof cekPerubahanWaktuNotif === "function") cekPerubahanWaktuNotif(true);
     }
+
+    // 7. Atur tampilan tombol menu unduh/update APK
+    aturTampilanTombolMenu();
 });
 
 // ==========================================
-// MANAJEMEN SERVICE WORKER & UPDATE PWA
+// MANAJEMEN SERVICE WORKER (AUTO-UPDATE CACHE WEB)
 // ==========================================
-let swBaruMenunggu = null;
-
 if ("serviceWorker" in navigator) {
     window.addEventListener("load", function() {
         navigator.serviceWorker.register("./sw.js").then(function(reg) {
             if (reg.waiting) {
-                swBaruMenunggu = reg.waiting;
-                tampilkanBannerUpdate();
+                reg.waiting.postMessage({ type: "SKIP_WAITING" });
             }
-
             reg.addEventListener("updatefound", function() {
                 const swInstall = reg.installing;
                 if (!swInstall) return;
-
                 swInstall.addEventListener("statechange", function() {
                     if (swInstall.state === "installed" && navigator.serviceWorker.controller) {
-                        swBaruMenunggu = swInstall;
-                        tampilkanBannerUpdate();
+                        swInstall.postMessage({ type: "SKIP_WAITING" });
                     }
                 });
             });
-        });
+        }).catch(function() {});
 
         let sedangReload = false;
         navigator.serviceWorker.addEventListener("controllerchange", function() {
@@ -130,64 +120,172 @@ if ("serviceWorker" in navigator) {
     });
 }
 
-function tampilkanBannerUpdate() {
-    const btnUpdate = document.getElementById("btn-update-pwa");
-    if (!btnUpdate) return;
-    btnUpdate.classList.remove("d-none");
+// ==========================================
+// SISTEM UNDUH & CEK UPDATE APK VIA WEBSITE
+// ==========================================
+const VERSI_APLIKASI_SAAT_INI = {
+    versionCode: 9133,
+    versionName: "9.133"
+};
+
+// Ganti kedua URL berikut dengan alamat website / GitHub Pages Anda
+const URL_HALAMAN_DOWNLOAD = "https://nagheh.barokaallah.net/";
+const URL_CEK_UPDATE       = "https://nagheh.barokaallah.net/";
+
+let dataUpdateTersedia = null;
+let modalUpdateBS = null;
+
+function apakahSudahDalamAplikasi() {
+    const isWebViewAndroid = Boolean(window.Android9Naga) || /wv\)/.test(navigator.userAgent);
+    const isStandalone     = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+    return isWebViewAndroid || isStandalone;
 }
 
-document.addEventListener("click", function(e) {
-    const btn = e.target.closest("#btn-update-pwa");
-    if (!btn) return;
+function aturTampilanTombolMenu() {
+    const btnUnduhApk = document.getElementById('btn-unduh-apk-menu');
+    if (btnUnduhApk && apakahSudahDalamAplikasi()) {
+        btnUnduhApk.closest('li').classList.add('d-none');
+    }
+}
 
-    btn.disabled = true;
-    btn.title = "Nganyarraghi...";
-    btn.innerHTML = `<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>`;
+function bukaHalamanDownloadAPK() {
+    const urlTarget = (dataUpdateTersedia && dataUpdateTersedia.urlDownload)
+        ? dataUpdateTersedia.urlDownload
+        : URL_HALAMAN_DOWNLOAD;
+    const versiTarget = (dataUpdateTersedia && dataUpdateTersedia.versionName)
+        ? dataUpdateTersedia.versionName
+        : "terbaru";
+    bukaTautanDownloadEksternal(urlTarget, versiTarget);
+}
 
-    if (swBaruMenunggu) {
-        swBaruMenunggu.postMessage({ type: "SKIP_WAITING" });
+function bukaTautanDownloadEksternal(urlTarget, namaVersi = "terbaru") {
+    if (!urlTarget || urlTarget === '#') return;
+
+    // Jika dibuka dari APK Android 9Naghâh, unduh di latar belakang & buka installer otomatis
+    if (window.Android9Naga && typeof window.Android9Naga.downloadDanInstallAPK === 'function') {
+        window.Android9Naga.downloadDanInstallAPK(urlTarget, namaVersi);
+        return;
     }
 
-    setTimeout(function() {
-        window.location.reload();
-    }, 600);
-});
+    if (window.Android9Naga && typeof window.Android9Naga.bukaBrowser === 'function') {
+        window.Android9Naga.bukaBrowser(urlTarget);
+        return;
+    }
 
-// ==========================================
-// PROMPT INSTALL APLIKASI (ADD TO HOME SCREEN)
-// ==========================================
-let deferredPrompt;
-const btnInstall = document.getElementById("btn-install-pwa");
-
-function tampilkanBannerInstall() {
-    if (!btnInstall) return;
-    btnInstall.classList.remove("d-none");
+    const a = document.createElement('a');
+    a.href = urlTarget;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
 }
 
-function tutupBannerInstall() {
-    if (!btnInstall) return;
-    btnInstall.classList.add("d-none");
+function pastikanModalUpdateAda() {
+    if (document.getElementById('modalUpdateAplikasi')) return;
+
+    const keteranganProses = apakahSudahDalamAplikasi()
+        ? "File APK bhâkal èunduh otomatis, lajhu layar instalasi muncul dhibi'."
+        : "File APK bhâkal èunduh lèbât browser HP panjhennengngan.";
+
+    const htmlModal = `
+    <div class="modal fade" id="modalUpdateAplikasi" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content rounded-4 border-0 shadow">
+                <div class="modal-header bg-toska text-white py-2">
+                    <h5 class="modal-title fs-6 fw-bold mb-0">🔄 Versi Anyar 9Naghâh Tersedia!</h5>
+                    <button type="button" id="btn-close-update" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Totop"></button>
+                </div>
+                <div class="modal-body small">
+                    <div class="d-flex justify-content-between align-items-center bg-light p-2 rounded border mb-2">
+                        <span>Versi Samangkèn: <strong>v${VERSI_APLIKASI_SAAT_INI.versionName}</strong></span>
+                        <span class="badge bg-success" id="badge-versi-baru">v-</span>
+                    </div>
+                    <strong class="d-block text-toska mb-1">📋 Pembaruan è Versi Anyar:</strong>
+                    <div id="isi-catatan-update" class="p-2 rounded bg-light border text-dark mb-3" style="white-space: pre-line; font-size: 11.5px; line-height: 1.55;"></div>
+                    <button type="button" id="btn-eksekusi-download-apk" class="btn btn-toska w-100 fw-bold py-2">
+                        📲 Unduh &amp; Pasang Update (APK)
+                    </button>
+                    <small class="text-muted d-block text-center mt-2" style="font-size: 10.5px;">
+                        ${keteranganProses}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>`;
+
+    document.body.insertAdjacentHTML('beforeend', htmlModal);
 }
 
-window.addEventListener("beforeinstallprompt", function(e) {
-    e.preventDefault();
-    deferredPrompt = e;
-    tampilkanBannerInstall();
-});
+function tampilkanPopupUpdate(data) {
+    pastikanModalUpdateAda();
 
-if (btnInstall) {
-    btnInstall.addEventListener("click", function() {
-        if (!deferredPrompt) return;
-        deferredPrompt.prompt();
-        deferredPrompt.userChoice.then(function(res) {
-            if (res.outcome === "accepted") {
-                tutupBannerInstall();
-            }
-            deferredPrompt = null;
+    document.getElementById('badge-versi-baru').textContent = `v${data.versionName}`;
+    document.getElementById('isi-catatan-update').textContent = data.catatan || "Perbaikan performa & fitur anyar.";
+
+    const urlTujuan = data.urlDownload || data.urlWebsite || URL_HALAMAN_DOWNLOAD;
+    const btnDownload = document.getElementById('btn-eksekusi-download-apk');
+    if (btnDownload) {
+        btnDownload.onclick = () => bukaTautanDownloadEksternal(urlTujuan, data.versionName);
+    }
+
+    const btnClose = document.getElementById('btn-close-update');
+    if (btnClose) {
+        btnClose.style.display = data.wajibUpdate ? 'none' : 'block';
+    }
+
+    const modalEl = document.getElementById('modalUpdateAplikasi');
+    if (modalEl) {
+        if (modalUpdateBS) modalUpdateBS.dispose();
+        modalUpdateBS = new bootstrap.Modal(modalEl, {
+            backdrop: data.wajibUpdate ? 'static' : true,
+            keyboard: !data.wajibUpdate
         });
-    });
+        modalUpdateBS.show();
+    }
 }
 
-window.addEventListener("appinstalled", function() {
-    tutupBannerInstall();
+async function cekUpdateDariWebsite(modeManual = false) {
+    if (URL_CEK_UPDATE.includes("domain-anda.com")) {
+        if (modeManual) {
+            alert("Alamat URL_CEK_UPDATE è file pwa-init.js ghi' ta' èator.");
+        }
+        return;
+    }
+
+    try {
+        const respon = await fetch(`${URL_CEK_UPDATE}?t=${Date.now()}`, { cache: "no-store" });
+        if (!respon.ok) throw new Error("Gagal mengambil info versi");
+
+        const dataServer = await respon.json();
+        const kodeVersiServer = parseInt(dataServer.versionCode, 10) || 0;
+
+        if (kodeVersiServer > VERSI_APLIKASI_SAAT_INI.versionCode) {
+            dataUpdateTersedia = dataServer;
+
+            const btnMenuUpdate = document.getElementById('btn-cek-update-apk') || document.getElementById('btn-update-pwa');
+            if (btnMenuUpdate) {
+                btnMenuUpdate.classList.remove('d-none');
+                btnMenuUpdate.classList.add('text-primary', 'fw-bold');
+                btnMenuUpdate.innerHTML = `🔄 Update v${dataServer.versionName}`;
+                btnMenuUpdate.onclick = () => tampilkanPopupUpdate(dataServer);
+            }
+
+            const kunciSesi = `skip_update_v${kodeVersiServer}`;
+            if (dataServer.wajibUpdate || !sessionStorage.getItem(kunciSesi) || modeManual) {
+                tampilkanPopupUpdate(dataServer);
+                sessionStorage.setItem(kunciSesi, '1');
+            }
+        } else if (modeManual) {
+            alert(`Aplikasi 9Naghâh ampon versi palèng anyar (v${VERSI_APLIKASI_SAAT_INI.versionName}).`);
+        }
+    } catch (err) {
+        if (modeManual) {
+            alert("Ta' bisa marèksa update. Pastèyaghi HP tasambhung ka internet.");
+        }
+    }
+}
+
+window.addEventListener('load', () => {
+    setTimeout(() => cekUpdateDariWebsite(false), 3000);
 });
