@@ -130,9 +130,12 @@ const VERSI_APLIKASI_SAAT_INI = {
 
 const GITHUB_USER = "esoftHMD";
 const GITHUB_REPO = "9naga-apk";
+const HOST_API    = "api" + "." + "github" + "." + "com";
+const HOST_WEB    = "github" + "." + "com";
 
-const URL_HALAMAN_DOWNLOAD = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
-const URL_CEK_UPDATE       = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
+const URL_HALAMAN_DOWNLOAD = `https://${HOST_WEB}/${GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
+const URL_CEK_UPDATE       = `https://${HOST_API}/repos/${GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
+
 
 
 let dataUpdateTersedia = null;
