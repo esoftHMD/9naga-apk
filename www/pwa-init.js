@@ -129,8 +129,8 @@ const VERSI_APLIKASI_SAAT_INI = {
 };
 
 // Ganti kedua URL berikut dengan alamat website / GitHub Pages Anda
-const URL_HALAMAN_DOWNLOAD = "https://nagheh.barokaallah.net/";
-const URL_CEK_UPDATE       = "https://nagheh.barokaallah.net/";
+const URL_HALAMAN_DOWNLOAD = "https://nagheh.barokaallah.net/download.html";
+const URL_CEK_UPDATE       = "https://nagheh.barokaallah.net/version.json";
 
 let dataUpdateTersedia = null;
 let modalUpdateBS = null;
