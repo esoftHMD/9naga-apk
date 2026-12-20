@@ -50,8 +50,8 @@ function putarPengumuman9Naga(teksUcapan, volumePersen = 80) {
     } catch (e) {}
   }
 
-  // Jalur 2: Browser Web
-  bunyiBelBandara(vol, () => {
+  // Jalur 2: Browser Web (Bel Pembuka = true / nada naik)
+  bunyiBelBandara(vol, true, () => {
     if (!("speechSynthesis" in window)) return;
 
     const ucapan = new SpeechSynthesisUtterance(teksBersih);
@@ -66,7 +66,8 @@ function putarPengumuman9Naga(teksUcapan, volumePersen = 80) {
 
     ucapan.onend = () => {
       timerBelPenutup = setTimeout(() => {
-        bunyiBelBandara(vol);
+        // Bel Penutup = false (nada turun)
+        bunyiBelBandara(vol, false);
       }, 300);
     };
 
@@ -74,7 +75,7 @@ function putarPengumuman9Naga(teksUcapan, volumePersen = 80) {
   });
 }
 
-function bunyiBelBandara(volumePersen = 80, callback = null) {
+function bunyiBelBandara(volumePersen = 80, isPembuka = true, callback = null) {
   const skalaVol = Math.max(0, Math.min(100, Number(volumePersen) || 0)) / 100;
   if (skalaVol <= 0) {
     if (callback) callback();
@@ -114,12 +115,20 @@ function bunyiBelBandara(volumePersen = 80, callback = null) {
   feedback.connect(delay);
   filterGema.connect(ctx.destination);
 
-  const nadaBandara = [
-    { freq: 392.00, jeda: 0.00, ekor: 1.5, vol: 0.32 * skalaVol },
-    { freq: 523.25, jeda: 0.42, ekor: 1.5, vol: 0.32 * skalaVol },
-    { freq: 659.25, jeda: 0.84, ekor: 1.5, vol: 0.32 * skalaVol },
-    { freq: 783.99, jeda: 1.26, ekor: 2.3, vol: 0.36 * skalaVol }
-  ];
+  // Pembuka: Nada naik (G4 - C5 - E5 - G5)
+  // Penutup: Nada turun (G5 - E5 - C5)
+  const nadaBandara = isPembuka
+    ? [
+        { freq: 392.00, jeda: 0.00, ekor: 1.5, vol: 0.32 * skalaVol },
+        { freq: 523.25, jeda: 0.42, ekor: 1.5, vol: 0.32 * skalaVol },
+        { freq: 659.25, jeda: 0.84, ekor: 1.5, vol: 0.32 * skalaVol },
+        { freq: 783.99, jeda: 1.26, ekor: 2.3, vol: 0.36 * skalaVol }
+      ]
+    : [
+        { freq: 783.99, jeda: 0.00, ekor: 1.3, vol: 0.32 * skalaVol },
+        { freq: 659.25, jeda: 0.38, ekor: 1.3, vol: 0.32 * skalaVol },
+        { freq: 523.25, jeda: 0.76, ekor: 2.1, vol: 0.35 * skalaVol }
+      ];
 
   nadaBandara.forEach((n) => {
     const harmonik = [
@@ -148,6 +157,7 @@ function bunyiBelBandara(volumePersen = 80, callback = null) {
   });
 
   if (callback) {
-    timerBelPembuka = setTimeout(callback, 2750);
+    const durasiTunggu = isPembuka ? 2750 : 2100;
+    timerBelPembuka = setTimeout(callback, durasiTunggu);
   }
 }
