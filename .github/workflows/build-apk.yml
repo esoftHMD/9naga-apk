@@ -64,8 +64,40 @@ jobs:
       - name: Suntikkan Kode Native Notifikasi Detik
         run: python3 setup_native.py
 
-      - name: Kompilasi File APK
+      - name: Muat atau Buat Keystore Tetap (Agar Update Tidak Gagal)
+        id: cache-keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/9naga-tetap.jks
+          key: 9naga-signing-keystore-v1
+
+      - name: Kompilasi File APK (Dengan Tanda Tangan Tetap)
         run: |
+          mkdir -p ~/.android
+          if [ ! -f ~/.android/9naga-tetap.jks ]; then
+            keytool -genkeypair -v -keystore ~/.android/9naga-tetap.jks -keyalg RSA -keysize 2048 -validity 10000 \
+              -alias 9naga -storepass 9nagaBarokaAllah -keypass 9nagaBarokaAllah \
+              -dname "CN=9Naghah, OU=BarokaAllah, O=esoftHMD, L=Sumenep, ST=JawaTimur, C=ID"
+          fi
+
+          cp ~/.android/9naga-tetap.jks android/app/debug.keystore
+          python3 -c '
+          p = "android/app/build.gradle"
+          txt = open(p).read()
+          cfg = """
+          signingConfigs {
+              debug {
+                  storeFile file("debug.keystore")
+                  storePassword "9nagaBarokaAllah"
+                  keyAlias "9naga"
+                  keyPassword "9nagaBarokaAllah"
+              }
+          }
+          """
+          txt = txt.replace("buildTypes {", cfg + "\n    buildTypes {")
+          open(p, "w").write(txt)
+          '
+
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
