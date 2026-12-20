@@ -134,6 +134,7 @@ const GITHUB_REPO = "9naga-apk";
 const URL_HALAMAN_DOWNLOAD = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
 const URL_CEK_UPDATE       = `https://github.com{GITHUB_USER}/${GITHUB_REPO}/releases/latest`;
 
+
 let dataUpdateTersedia = null;
 let modalUpdateBS = null;
 
@@ -248,30 +249,34 @@ function tampilkanPopupUpdate(data) {
 
 async function cekUpdateDariWebsite(modeManual = false) {
     try {
-        const urlDenganWaktu = `${URL_CEK_UPDATE}?t=${Date.now()}`;
-        let rilis = null;
+        let teksJson = "";
 
-        // 1. Jika dibuka dari APK Android, ambil via HTTP Native (anti-blokir CORS)
+        // 1. Ambil via HTTP Native Android (bebas blokir CORS)
         if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === 'function') {
-            const teksJson = window.Android9Naga.ambilJsonPusat(urlDenganWaktu);
-            if (!teksJson) throw new Error("Respon kosong dari server GitHub");
+            teksJson = window.Android9Naga.ambilJsonPusat(URL_CEK_UPDATE);
+        }
+
+        let rilis = null;
+        if (teksJson && teksJson.trim().startsWith('{')) {
             rilis = JSON.parse(teksJson);
         } else {
-            // 2. Fallback untuk browser web biasa
-            const respon = await fetch(urlDenganWaktu, {
+            // 2. Fallback ke fetch standar browser (GitHub API mendukung CORS secara bawaan)
+            const respon = await fetch(URL_CEK_UPDATE, {
                 headers: { "Accept": "application/vnd.github+json" },
                 cache: "no-store"
             });
-            if (!respon.ok) throw new Error("Gagal mengambil info rilis GitHub");
+            if (!respon.ok) throw new Error(`HTTP ${respon.status} dari GitHub`);
             rilis = await respon.json();
         }
 
+        // Cari aset file .apk terbaru di dalam GitHub Release
         const asetApk = (rilis.assets || []).find(a => a.name && a.name.toLowerCase().endsWith(".apk"));
         if (!asetApk) {
             if (modeManual) alert("File APK ghi' ta' tersedia è rilis palèng anyar.");
             return;
         }
 
+        // Ekstrak angka versi dari tag atau nama file (contoh: "v9.281" -> "9.281" -> 9281)
         const sumberVersi = rilis.tag_name || asetApk.name;
         const cocokVersi = sumberVersi.match(/(\d+\.\d+(?:\.\d+)?)/);
         const versionNameBaru = cocokVersi ? cocokVersi[1] : sumberVersi.replace(/^v/i, "");
@@ -310,6 +315,7 @@ async function cekUpdateDariWebsite(modeManual = false) {
         }
     }
 }
+
 
 window.addEventListener('load', () => {
     setTimeout(() => cekUpdateDariWebsite(false), 3000);
