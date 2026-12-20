@@ -249,13 +249,22 @@ function tampilkanPopupUpdate(data) {
 async function cekUpdateDariWebsite(modeManual = false) {
     try {
         const urlDenganWaktu = `${URL_CEK_UPDATE}?t=${Date.now()}`;
-        const respon = await fetch(urlDenganWaktu, {
-            headers: { "Accept": "application/vnd.github+json" },
-            cache: "no-store"
-        });
-        if (!respon.ok) throw new Error("Gagal mengambil info rilis GitHub");
+        let rilis = null;
 
-        const rilis = await respon.json();
+        // 1. Jika dibuka dari APK Android, ambil via HTTP Native (anti-blokir CORS)
+        if (window.Android9Naga && typeof window.Android9Naga.ambilJsonPusat === 'function') {
+            const teksJson = window.Android9Naga.ambilJsonPusat(urlDenganWaktu);
+            if (!teksJson) throw new Error("Respon kosong dari server GitHub");
+            rilis = JSON.parse(teksJson);
+        } else {
+            // 2. Fallback untuk browser web biasa
+            const respon = await fetch(urlDenganWaktu, {
+                headers: { "Accept": "application/vnd.github+json" },
+                cache: "no-store"
+            });
+            if (!respon.ok) throw new Error("Gagal mengambil info rilis GitHub");
+            rilis = await respon.json();
+        }
 
         const asetApk = (rilis.assets || []).find(a => a.name && a.name.toLowerCase().endsWith(".apk"));
         if (!asetApk) {
