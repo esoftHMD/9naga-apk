@@ -185,7 +185,115 @@ public class PengumumanBandaraHelper {
 with open(os.path.join(pkg, "PengumumanBandaraHelper.java"), "w", encoding="utf-8") as f:
     f.write(helper_java)
 
-# 3. Tulis RealtimeNotifService.java (Anti-crash di onCreate & fallback startForeground)
+# 3. Tulis AppUpdaterHelper.java (In-App Download APK & Auto-Buka Installer)
+updater_java = """package net.barokaallah.sembilannaga;
+
+import android.app.DownloadManager;
+import android.content.BroadcastReceiver;
+import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.Settings;
+import android.widget.Toast;
+import androidx.core.content.FileProvider;
+import java.io.File;
+
+public class AppUpdaterHelper {
+    private static long downloadIdAktif = -1L;
+    private static File fileApkTarget = null;
+    private static BroadcastReceiver receiverTerdaftar = null;
+
+    public static void mulaiDownloadDanInstall(Context context, String urlApk, String namaVersi) {
+        try {
+            Context appCtx = context.getApplicationContext();
+
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (!appCtx.getPackageManager().canRequestPackageInstalls()) {
+                    Toast.makeText(appCtx, "Aktifaghi izin 'Pasang aplikasi' ka'angghuy 9Naghâh, lajhu cobâ pole.", Toast.LENGTH_LONG).show();
+                    Intent intentIzin = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                    intentIzin.setData(Uri.parse("package:" + appCtx.getPackageName()));
+                    intentIzin.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    appCtx.startActivity(intentIzin);
+                    return;
+                }
+            }
+
+            String versiBersih = (namaVersi != null && !namaVersi.trim().isEmpty())
+                    ? namaVersi.replaceAll("[^0-9A-Za-z._-]", "")
+                    : "update";
+            String namaFile = "9Naghah-v" + versiBersih + ".apk";
+
+            File dirDownload = appCtx.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+            if (dirDownload != null && !dirDownload.exists()) dirDownload.mkdirs();
+
+            fileApkTarget = new File(dirDownload, namaFile);
+            if (fileApkTarget.exists()) {
+                fileApkTarget.delete();
+            }
+
+            DownloadManager dm = (DownloadManager) appCtx.getSystemService(Context.DOWNLOAD_SERVICE);
+            if (dm == null) return;
+
+            DownloadManager.Request req = new DownloadManager.Request(Uri.parse(urlApk));
+            req.setTitle("Ngunduh Update 9Naghâh v" + versiBersih);
+            req.setDescription("Nantos sakejjhâ', layar instalasi bhâkal muncul otomatis...");
+            req.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationUri(Uri.fromFile(fileApkTarget));
+            req.setMimeType("application/vnd.android.package-archive");
+
+            if (receiverTerdaftar == null) {
+                receiverTerdaftar = new BroadcastReceiver() {
+                    @Override
+                    public void onReceive(Context ctx, Intent intent) {
+                        long idSelesai = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L);
+                        if (idSelesai == downloadIdAktif && fileApkTarget != null && fileApkTarget.exists()) {
+                            bukaInstallerApk(ctx, fileApkTarget);
+                        }
+                    }
+                };
+                IntentFilter filter = new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    appCtx.registerReceiver(receiverTerdaftar, filter, Context.RECEIVER_EXPORTED);
+                } else {
+                    appCtx.registerReceiver(receiverTerdaftar, filter);
+                }
+            }
+
+            downloadIdAktif = dm.enqueue(req);
+            Toast.makeText(appCtx, "Ngunduh update è latar belakang...", Toast.LENGTH_SHORT).show();
+        } catch (Exception e) {
+            try {
+                Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse(urlApk));
+                browserIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                context.getApplicationContext().startActivity(browserIntent);
+            } catch (Exception ignored) {}
+        }
+    }
+
+    private static void bukaInstallerApk(Context context, File fileApk) {
+        try {
+            Uri apkUri = FileProvider.getUriForFile(
+                context,
+                context.getPackageName() + ".fileprovider",
+                fileApk
+            );
+            Intent installIntent = new Intent(Intent.ACTION_VIEW);
+            installIntent.setDataAndType(apkUri, "application/vnd.android.package-archive");
+            installIntent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            installIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            context.startActivity(installIntent);
+        } catch (Exception ignored) {}
+    }
+}
+"""
+
+with open(os.path.join(pkg, "AppUpdaterHelper.java"), "w", encoding="utf-8") as f:
+    f.write(updater_java)
+
+# 4. Tulis RealtimeNotifService.java (Anti-crash di onCreate & fallback startForeground)
 srv_java = """package net.barokaallah.sembilannaga;
 
 import android.app.Notification;
@@ -691,7 +799,7 @@ public class RealtimeNotifService extends Service {
 with open(os.path.join(pkg, "RealtimeNotifService.java"), "w", encoding="utf-8") as f:
     f.write(srv_java)
 
-# 4. Tulis BootReceiver.java
+# 5. Tulis BootReceiver.java
 boot_java = """package net.barokaallah.sembilannaga;
 
 import android.content.BroadcastReceiver;
@@ -722,7 +830,7 @@ public class BootReceiver extends BroadcastReceiver {
 with open(os.path.join(pkg, "BootReceiver.java"), "w", encoding="utf-8") as f:
     f.write(boot_java)
 
-# 5. Tulis MainActivity.java (Urutan izin & dialog tidak bentrok + try-catch menyeluruh)
+# 6. Tulis MainActivity.java (Urutan izin tidak bentrok + In-App Updater APK)
 main_java = """package net.barokaallah.sembilannaga;
 
 import android.Manifest;
@@ -815,6 +923,20 @@ public class MainActivity extends BridgeActivity {
                 }
 
                 @JavascriptInterface
+                public void downloadDanInstallAPK(String urlApk, String namaVersi) {
+                    AppUpdaterHelper.mulaiDownloadDanInstall(MainActivity.this, urlApk, namaVersi);
+                }
+
+                @JavascriptInterface
+                public void bukaBrowser(String urlStr) {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(urlStr));
+                        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception ignored) {}
+                }
+
+                @JavascriptInterface
                 public String ambilJsonPusat(String urlStr) {
                     try {
                         java.net.URL url = new java.net.URL(urlStr);
@@ -896,7 +1018,7 @@ public class MainActivity extends BridgeActivity {
 with open(os.path.join(pkg, "MainActivity.java"), "w", encoding="utf-8") as f:
     f.write(main_java)
 
-# 6. Tulis AlarmAlertActivity.java
+# 7. Tulis AlarmAlertActivity.java
 alert_java = """package net.barokaallah.sembilannaga;
 
 import android.app.Activity;
@@ -952,13 +1074,27 @@ public class AlarmAlertActivity extends Activity {
 with open(os.path.join(pkg, "AlarmAlertActivity.java"), "w", encoding="utf-8") as f:
     f.write(alert_java)
 
-# 7. Perbarui AndroidManifest.xml (Ambil namespace asli & bersihkan tag rusak)
+# 8. Pastikan res/xml/file_paths.xml mendukung folder Download untuk FileProvider APK
+xml_dir = "android/app/src/main/res/xml"
+os.makedirs(xml_dir, exist_ok=True)
+fp_path = os.path.join(xml_dir, "file_paths.xml")
+fp_xml = """<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="http://android.com">
+    <external-files-path name="my_downloads" path="Download/" />
+    <external-path name="my_images" path="." />
+    <cache-path name="my_cache_images" path="." />
+</paths>
+"""
+with open(fp_path, "w", encoding="utf-8") as f:
+    f.write(fp_xml)
+
+# 9. Perbarui AndroidManifest.xml (Ambil namespace asli & bersihkan tag rusak)
 m_path = "android/app/src/main/AndroidManifest.xml"
 with open(m_path, "r", encoding="utf-8") as f:
     raw_xml = f.read()
 
 ns_match = re.search(r'xmlns:android="([^"]+)"', raw_xml)
-ANDROID_NS = ns_match.group(1) if ns_match else ("http" + "://https://android.com")
+ANDROID_NS = ns_match.group(1) if ns_match else "http://android.com"
 ET.register_namespace("android", ANDROID_NS)
 
 tree = ET.parse(m_path)
@@ -995,6 +1131,7 @@ daftar_izin = [
     "android.permission.MODIFY_AUDIO_SETTINGS",
     "android.permission.RECEIVE_BOOT_COMPLETED",
     "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",
+    "android.permission.REQUEST_INSTALL_PACKAGES",
 ]
 
 izin_ada = {el.get(a("name")) for el in root.findall("uses-permission")}
@@ -1037,4 +1174,4 @@ ET.SubElement(if_el, "action", {a("name"): "android.intent.action.MY_PACKAGE_REP
 ET.indent(tree, space="    ")
 tree.write(m_path, encoding="utf-8", xml_declaration=True)
 
-print("Konfigurasi native anti-crash (Android 14+ & multi-ROM) berhasil!")
+print("Konfigurasi native + In-App Updater APK berhasil diterapkan!")
