@@ -25,6 +25,7 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '17'
+          cache: 'gradle'
 
       - name: Set Nomor Versi Otomatis ke pwa-init.js
         id: versi
