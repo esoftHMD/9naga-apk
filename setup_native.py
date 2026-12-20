@@ -1079,7 +1079,7 @@ xml_dir = "android/app/src/main/res/xml"
 os.makedirs(xml_dir, exist_ok=True)
 fp_path = os.path.join(xml_dir, "file_paths.xml")
 fp_xml = """<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://android.com">
+<paths xmlns:android="http://schemas.android.com/apk/res/android">
     <external-files-path name="my_downloads" path="Download/" />
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
@@ -1087,6 +1087,7 @@ fp_xml = """<?xml version="1.0" encoding="utf-8"?>
 """
 with open(fp_path, "w", encoding="utf-8") as f:
     f.write(fp_xml)
+
 
 # 9. Perbarui AndroidManifest.xml (Ambil namespace asli & bersihkan tag rusak)
 m_path = "android/app/src/main/AndroidManifest.xml"
