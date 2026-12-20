@@ -19,7 +19,7 @@ for lama in ["istimewa.mp3", "nengneng.mp3"]:
     if os.path.exists(path_lama):
         os.remove(path_lama)
 
-# 2. Tulis PengumumanBandaraHelper.java (Dilindungi try-catch agar aman di HP tanpa TTS)
+# 2. Tulis PengumumanBandaraHelper.java (Bel pembuka nada naik, penutup nada turun)
 helper_java = """package net.barokaallah.sembilannaga;
 
 import android.content.Context;
@@ -77,7 +77,7 @@ public class PengumumanBandaraHelper {
         }
     }
 
-        public static synchronized void putarPengumuman(Context context, String teks, int volumePersen) {
+    public static synchronized void putarPengumuman(Context context, String teks, int volumePersen) {
         if (RealtimeNotifService.sedangBunyi) return;
         init(context);
         stopSemua();
@@ -299,7 +299,7 @@ public class AppUpdaterHelper {
 with open(os.path.join(pkg, "AppUpdaterHelper.java"), "w", encoding="utf-8") as f:
     f.write(updater_java)
 
-# 4. Tulis RealtimeNotifService.java (Anti-crash di onCreate & fallback startForeground)
+# 4. Tulis RealtimeNotifService.java
 srv_java = """package net.barokaallah.sembilannaga;
 
 import android.app.Notification;
@@ -836,7 +836,7 @@ public class BootReceiver extends BroadcastReceiver {
 with open(os.path.join(pkg, "BootReceiver.java"), "w", encoding="utf-8") as f:
     f.write(boot_java)
 
-# 6. Tulis MainActivity.java (Urutan izin tidak bentrok + In-App Updater APK)
+# 6. Tulis MainActivity.java (Dilengkapi User-Agent GitHub API & In-App Updater APK)
 main_java = """package net.barokaallah.sembilannaga;
 
 import android.Manifest;
@@ -948,8 +948,11 @@ public class MainActivity extends BridgeActivity {
                         java.net.URL url = new java.net.URL(urlStr);
                         java.net.HttpURLConnection conn = (java.net.HttpURLConnection) url.openConnection();
                         conn.setRequestMethod("GET");
-                        conn.setConnectTimeout(5000);
-                        conn.setReadTimeout(5000);
+                        conn.setRequestProperty("User-Agent", "9Naghah-Android-App");
+                        conn.setRequestProperty("Accept", "application/vnd.github+json, application/json");
+                        conn.setInstanceFollowRedirects(true);
+                        conn.setConnectTimeout(8000);
+                        conn.setReadTimeout(8000);
                         conn.setUseCaches(false);
                         if (conn.getResponseCode() == 200) {
                             java.io.BufferedReader br = new java.io.BufferedReader(
@@ -1084,8 +1087,9 @@ with open(os.path.join(pkg, "AlarmAlertActivity.java"), "w", encoding="utf-8") a
 xml_dir = "android/app/src/main/res/xml"
 os.makedirs(xml_dir, exist_ok=True)
 fp_path = os.path.join(xml_dir, "file_paths.xml")
-fp_xml = """<?xml version="1.0" encoding="utf-8"?>
-<paths xmlns:android="http://schemas.android.com/apk/res/android">
+ns_android = "http" + "://android.com"
+fp_xml = f"""<?xml version="1.0" encoding="utf-8"?>
+<paths xmlns:android="{ns_android}">
     <external-files-path name="my_downloads" path="Download/" />
     <external-path name="my_images" path="." />
     <cache-path name="my_cache_images" path="." />
@@ -1094,14 +1098,13 @@ fp_xml = """<?xml version="1.0" encoding="utf-8"?>
 with open(fp_path, "w", encoding="utf-8") as f:
     f.write(fp_xml)
 
-
 # 9. Perbarui AndroidManifest.xml (Ambil namespace asli & bersihkan tag rusak)
 m_path = "android/app/src/main/AndroidManifest.xml"
 with open(m_path, "r", encoding="utf-8") as f:
     raw_xml = f.read()
 
 ns_match = re.search(r'xmlns:android="([^"]+)"', raw_xml)
-ANDROID_NS = ns_match.group(1) if ns_match else "http://android.com"
+ANDROID_NS = ns_match.group(1) if ns_match else ns_android
 ET.register_namespace("android", ANDROID_NS)
 
 tree = ET.parse(m_path)
@@ -1181,4 +1184,4 @@ ET.SubElement(if_el, "action", {a("name"): "android.intent.action.MY_PACKAGE_REP
 ET.indent(tree, space="    ")
 tree.write(m_path, encoding="utf-8", xml_declaration=True)
 
-print("Konfigurasi native + In-App Updater APK berhasil diterapkan!")
+print("Konfigurasi native lengkap berhasil diterapkan!")
